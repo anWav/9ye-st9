@@ -182,26 +182,53 @@ fn powershell(script: &str) {
     let _ = cmd.status();
 }
 
-/// La primera vez, Abyss Suite se copia a `%LOCALAPPDATA%\Abyss\suite`, crea sus accesos
-/// directos y se vuelve a abrir desde ahí. Devuelve true si hay que cerrar esta copia.
-pub fn instalarse() -> bool {
+/// Se pasa a la versión nueva al abrirla después de actualizarse (espera a que la vieja se cierre).
+pub const ACTUALIZADA: &str = "--actualizada";
+
+/// Abyss Suite vive en `%LOCALAPPDATA%\Abyss\suite`. Si se abre otra copia (por ejemplo la que
+/// se descargó de la página), solo se copia allá si es más nueva que la instalada; si no, abre
+/// la instalada. Devuelve true si hay que cerrar esta copia.
+pub fn instalarse(version: &str) -> bool {
     if !cfg!(windows) {
         return false;
     }
     let Ok(actual) = std::env::current_exe() else { return false };
     let dir = base().join("suite");
     let destino = dir.join(NOMBRE_EXE);
+    let marca = dir.join("version.txt");
     // Restos de una actualización anterior.
     let _ = fs::remove_file(dir.join("AbyssSuite.vieja.exe"));
     let misma = fs::canonicalize(&actual).ok() == fs::canonicalize(&destino).ok();
     if misma {
+        let _ = fs::write(&marca, version);
         return false;
     }
-    if fs::create_dir_all(&dir).is_err() || fs::copy(&actual, &destino).is_err() {
-        return false;
+    let instalada = fs::read_to_string(&marca).ok().map(|v| v.trim().to_string());
+    let copiar = !destino.exists()
+        || match &instalada {
+            Some(v) => crate::catalogo::mas_nueva(version, v),
+            None => true, // la 0.3.0 y anteriores no dejaban su versión: esta es más nueva
+        };
+    if copiar {
+        if fs::create_dir_all(&dir).is_err() || fs::copy(&actual, &destino).is_err() {
+            // No se pudo (la instalada está abierta): abrir la instalada, que se trae al frente.
+            return destino.exists() && abrir_suite(&destino, &dir);
+        }
+        let _ = fs::write(&marca, version);
+        acceso_directo("Abyss Suite", &destino, true);
     }
-    acceso_directo("Abyss Suite", &destino, true);
-    std::process::Command::new(&destino).current_dir(&dir).spawn().is_ok()
+    abrir_suite(&destino, &dir)
+}
+
+/// ¿Se acaba de actualizar? La versión anterior queda como `AbyssSuite.vieja.exe` y no se puede
+/// borrar mientras siga abierta (también cubre las actualizaciones hechas por la 0.3.1 y anteriores).
+pub fn recien_actualizada() -> bool {
+    std::env::args().any(|a| a == ACTUALIZADA)
+        || std::env::current_exe().ok().and_then(|e| e.parent().map(|d| d.join("AbyssSuite.vieja.exe").exists())).unwrap_or(false)
+}
+
+fn abrir_suite(exe: &Path, dir: &Path) -> bool {
+    std::process::Command::new(exe).current_dir(dir).spawn().is_ok()
 }
 
 /// Descarga la versión nueva de Abyss Suite, la pone en lugar de esta y la abre.
@@ -218,6 +245,6 @@ pub fn actualizarse(url: &str, sha256: &str, progreso: impl FnMut(u64, u64)) -> 
         let _ = fs::rename(&vieja, &actual);
         return Err(format!("No se pudo actualizar: {e}"));
     }
-    std::process::Command::new(&actual).current_dir(&dir).spawn().map_err(|e| e.to_string())?;
+    std::process::Command::new(&actual).arg(ACTUALIZADA).current_dir(&dir).spawn().map_err(|e| e.to_string())?;
     Ok(())
 }

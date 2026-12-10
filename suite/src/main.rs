@@ -14,6 +14,7 @@
 mod catalogo;
 mod instalar;
 mod sitio;
+mod ventanas;
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -45,6 +46,8 @@ enum Evento {
     Estado,
     /// Abyss Suite se actualizó y ya abrió la versión nueva.
     Salir,
+    /// Ya se sabe qué página mostrar (la de internet o la copia interna).
+    Cargar(String),
 }
 
 /// Lo que hace un programa ahora mismo.
@@ -225,6 +228,16 @@ impl Suite {
     /// Abre el programa y espera (en otro hilo) a que se cierre, para saber si sigue abierto.
     fn abrir(&self, id: &str) {
         let Some(p) = self.programa(id) else { return };
+        // Cada programa se abre una sola vez: si ya está abierto, se trae su ventana al frente.
+        let abiertos = ventanas::procesos(&p.ejecutable);
+        if !abiertos.is_empty() {
+            ventanas::traer(&abiertos);
+            self.cambiar(|d| {
+                d.abiertos.entry(p.id.clone()).or_insert(1);
+            });
+            self.avisar(format!("{} ya está abierto.", p.nombre));
+            return;
+        }
         match instalar::abrir(&p) {
             Ok(mut hijo) => {
                 self.cambiar(|d| {
@@ -255,7 +268,8 @@ impl Suite {
         if ocupado {
             return;
         }
-        if self.datos.lock().map(|d| d.abiertos.get(id).copied().unwrap_or(0) > 0).unwrap_or(false) {
+        let abierto = self.datos.lock().map(|d| d.abiertos.get(id).copied().unwrap_or(0) > 0).unwrap_or(false);
+        if abierto || !ventanas::procesos(&p.ejecutable).is_empty() {
             self.cambiar(|d| {
                 d.tareas.insert(p.id.clone(), Tarea::Error(format!("Cierra {} para poder desinstalarlo.", p.nombre)));
             });
@@ -354,10 +368,14 @@ fn abrir_en_navegador(url: &str) {
     let _ = cmd.spawn();
 }
 
-/// ¿Responde la página en internet? Si no, se usa la copia interna.
+/// ¿Responde la página en internet? Si no, se usa la copia interna. Se pregunta en otro hilo
+/// para que la ventana no se congele mientras tanto.
 fn pagina_inicial() -> String {
     let url = format!("{}/suite.html", sitio());
-    let agente = ureq::AgentBuilder::new().timeout(Duration::from_secs(6)).build();
+    let agente = ureq::AgentBuilder::new()
+        .timeout_connect(Duration::from_secs(3))
+        .timeout(Duration::from_secs(4))
+        .build();
     match agente.get(&url).call() {
         Ok(r) if r.status() == 200 => url,
         _ => format!("{LOCAL}/suite.html"),
@@ -371,9 +389,11 @@ fn icono() -> Option<Icon> {
 }
 
 fn main() {
-    if instalar::instalarse() {
+    if instalar::instalarse(VERSION) {
         return;
     }
+    // Una sola Abyss Suite: si ya hay una abierta, se trae al frente y esta se cierra.
+    let Some(_unica) = ventanas::unica(instalar::recien_actualizada()) else { return };
     let bucle = EventLoopBuilder::<Evento>::with_user_event().build();
     let suite = Suite { datos: Arc::new(Mutex::new(Datos::default())), aviso: bucle.create_proxy() };
 
@@ -389,10 +409,9 @@ fn main() {
     };
 
     let mut contexto = WebContext::new(Some(instalar::base().join("webview")));
-    let inicio = pagina_inicial();
     let s_ipc = suite.clone();
     let constructor = WebViewBuilder::new_with_web_context(&mut contexto)
-        .with_url(&inicio)
+        .with_url("about:blank")
         .with_background_color((0, 0, 0, 255))
         .with_custom_protocol("abyss".into(), |_id, pedido| sitio::responder(pedido.uri().path()))
         .with_ipc_handler(move |pedido| s_ipc.mensaje(&pedido.uri().to_string(), pedido.body()))
@@ -434,6 +453,10 @@ fn main() {
     };
 
     suite.buscar();
+    let proxy = bucle.create_proxy();
+    std::thread::spawn(move || {
+        let _ = proxy.send_event(Evento::Cargar(pagina_inicial()));
+    });
 
     bucle.run(move |evento, _, control| {
         *control = ControlFlow::Wait;
@@ -441,6 +464,9 @@ fn main() {
             Event::UserEvent(Evento::Estado) => {
                 let js = format!("window.abyssEstado && window.abyssEstado({})", suite.json());
                 let _ = vista.evaluate_script(&js);
+            }
+            Event::UserEvent(Evento::Cargar(url)) => {
+                let _ = vista.load_url(&url);
             }
             Event::UserEvent(Evento::Salir) => *control = ControlFlow::Exit,
             Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => *control = ControlFlow::Exit,
