@@ -125,13 +125,13 @@ pub fn desinstalar(p: &Programa) -> Result<(), String> {
     Ok(())
 }
 
-pub fn abrir(p: &Programa) -> Result<(), String> {
+pub fn abrir(p: &Programa) -> Result<std::process::Child, String> {
     let dir = carpeta(&p.id);
     let exe = dir.join(&p.ejecutable);
     if !exe.exists() {
         return Err(format!("No se encontró {}. Vuelve a instalarlo.", p.ejecutable));
     }
-    std::process::Command::new(&exe).current_dir(&dir).spawn().map(|_| ()).map_err(|e| format!("No se pudo abrir {}: {e}", p.nombre))
+    std::process::Command::new(&exe).current_dir(&dir).spawn().map_err(|e| format!("No se pudo abrir {}: {e}", p.nombre))
 }
 
 /// Carpeta "Abyss" del menú Inicio.

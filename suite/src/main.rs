@@ -52,6 +52,7 @@ enum Evento {
 enum Tarea {
     Descargando { hecho: u64, total: u64 },
     Instalando,
+    Desinstalando,
     Error(String),
 }
 
@@ -60,6 +61,7 @@ impl Tarea {
         match self {
             Tarea::Descargando { hecho, total } => json!({"fase": "descargando", "hecho": hecho, "total": total}),
             Tarea::Instalando => json!({"fase": "instalando"}),
+            Tarea::Desinstalando => json!({"fase": "desinstalando"}),
             Tarea::Error(m) => json!({"fase": "error", "mensaje": m}),
         }
     }
@@ -73,6 +75,10 @@ struct Datos {
     error: Option<String>,
     aviso: Option<String>,
     tareas: HashMap<String, Tarea>,
+    /// Cuántas ventanas de cada programa abrió la suite y siguen abiertas.
+    abiertos: HashMap<String, u32>,
+    /// Para borrar el aviso de la barra unos segundos después (cada aviso nuevo suma 1).
+    aviso_n: u64,
     instalados: HashMap<String, String>,
     suite: Option<Tarea>,
 }
@@ -92,6 +98,25 @@ impl Suite {
         let _ = self.aviso.send_event(Evento::Estado);
     }
 
+    /// Muestra un aviso en la barra y lo quita a los pocos segundos.
+    fn avisar(&self, texto: String) {
+        let mut n = 0;
+        self.cambiar(|d| {
+            d.aviso_n += 1;
+            n = d.aviso_n;
+            d.aviso = Some(texto);
+        });
+        let s = self.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_secs(5));
+            s.cambiar(|d| {
+                if d.aviso_n == n {
+                    d.aviso = None;
+                }
+            });
+        });
+    }
+
     /// El estado como lo lee la página (`window.abyssEstado`).
     fn json(&self) -> Value {
         let Ok(d) = self.datos.lock() else { return json!({}) };
@@ -105,6 +130,7 @@ impl Suite {
                         "tamano": p.tamano,
                         "instalada": d.instalados.get(&p.id),
                         "tarea": d.tareas.get(&p.id).map(Tarea::json),
+                        "abierto": d.abiertos.get(&p.id).copied().unwrap_or(0) > 0,
                     }),
                 );
             }
@@ -178,46 +204,81 @@ impl Suite {
                     });
                 }
             });
+            let listo = r.is_ok();
             s.cambiar(|d| match r {
                 Ok(()) => {
                     d.tareas.remove(&p.id);
                     if let Some(v) = instalar::version_instalada(&p.id) {
                         d.instalados.insert(p.id.clone(), v);
                     }
-                    d.aviso = Some(format!("{} está listo.", p.nombre));
                 }
                 Err(e) => {
                     d.tareas.insert(p.id.clone(), Tarea::Error(e));
                 }
             });
+            if listo {
+                s.avisar(format!("{} está listo.", p.nombre));
+            }
         });
     }
 
+    /// Abre el programa y espera (en otro hilo) a que se cierre, para saber si sigue abierto.
     fn abrir(&self, id: &str) {
         let Some(p) = self.programa(id) else { return };
-        let r = instalar::abrir(&p);
-        self.cambiar(|d| match r {
-            Ok(()) => {
-                d.tareas.remove(&p.id);
-                d.aviso = Some(format!("Abriendo {}…", p.nombre));
+        match instalar::abrir(&p) {
+            Ok(mut hijo) => {
+                self.cambiar(|d| {
+                    d.tareas.remove(&p.id);
+                    *d.abiertos.entry(p.id.clone()).or_default() += 1;
+                });
+                self.avisar(format!("Abriendo {}…", p.nombre));
+                let s = self.clone();
+                std::thread::spawn(move || {
+                    let _ = hijo.wait();
+                    s.cambiar(|d| {
+                        if let Some(n) = d.abiertos.get_mut(&p.id) {
+                            *n = n.saturating_sub(1);
+                        }
+                    });
+                });
             }
-            Err(e) => {
+            Err(e) => self.cambiar(|d| {
                 d.tareas.insert(p.id.clone(), Tarea::Error(e));
-            }
-        });
+            }),
+        }
     }
 
+    /// Borra el programa en otro hilo (la ventana no se congela mientras tanto).
     fn desinstalar(&self, id: &str) {
         let Some(p) = self.programa(id) else { return };
-        let r = instalar::desinstalar(&p);
-        self.cambiar(|d| match r {
-            Ok(()) => {
-                d.instalados.remove(&p.id);
-                d.tareas.remove(&p.id);
-                d.aviso = Some(format!("{} se desinstaló.", p.nombre));
-            }
-            Err(e) => {
-                d.tareas.insert(p.id.clone(), Tarea::Error(e));
+        let ocupado = self.datos.lock().map(|d| d.tareas.contains_key(id) && !matches!(d.tareas.get(id), Some(Tarea::Error(_)))).unwrap_or(true);
+        if ocupado {
+            return;
+        }
+        if self.datos.lock().map(|d| d.abiertos.get(id).copied().unwrap_or(0) > 0).unwrap_or(false) {
+            self.cambiar(|d| {
+                d.tareas.insert(p.id.clone(), Tarea::Error(format!("Cierra {} para poder desinstalarlo.", p.nombre)));
+            });
+            return;
+        }
+        self.cambiar(|d| {
+            d.tareas.insert(p.id.clone(), Tarea::Desinstalando);
+        });
+        let s = self.clone();
+        std::thread::spawn(move || {
+            let r = instalar::desinstalar(&p);
+            let listo = r.is_ok();
+            s.cambiar(|d| match r {
+                Ok(()) => {
+                    d.instalados.remove(&p.id);
+                    d.tareas.remove(&p.id);
+                }
+                Err(e) => {
+                    d.tareas.insert(p.id.clone(), Tarea::Error(e));
+                }
+            });
+            if listo {
+                s.avisar(format!("{} se desinstaló.", p.nombre));
             }
         });
     }

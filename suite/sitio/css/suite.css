@@ -48,29 +48,38 @@ button.boton-abrir {
   min-width: 260px;
 }
 
-/* Abrir / Desinstalar, debajo del botón */
-.suite-enlaces {
-  display: flex;
-  gap: 18px;
-}
+/* Bloque de un programa instalado (igual que "Elige cómo usar"):
+   Abrir arriba; Desinstalar y Actualizar abajo, divididos */
+.suite-bloque { width: 100%; max-width: 360px; }
 
-.suite-enlaces button {
-  padding: 0;
+button.catalogo-descarga__encabezado,
+button.catalogo-descarga__opcion {
+  width: 100%;
   border: 0;
-  background: none;
-  color: var(--tinta-suave);
-  font: 13px var(--fuente-texto);
   cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: transparent;
-  transition: color .2s ease, text-decoration-color .2s ease;
 }
 
-.suite-enlaces button:hover {
-  color: var(--tinta);
-  text-decoration-color: currentColor;
+.suite-bloque__abrir {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: background .25s ease, color .25s ease;
 }
+
+.suite-bloque__abrir svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+.suite-bloque__abrir:hover {
+  background: transparent;
+  color: var(--tinta);
+}
+
+button.catalogo-descarga__opcion { background: none; }
+button.catalogo-descarga__opcion + button.catalogo-descarga__opcion { border-left: 1px solid var(--tinta); }
+button.catalogo-descarga__opcion:hover { background: var(--tinta); color: var(--fondo); }
+
+/* La confirmación de desinstalar tiene dos botones (Abyss Web usa tres) */
+#aviso .aviso__botones { grid-template-columns: 1fr 1fr; }
 
 /* Barra de progreso de una descarga */
 .suite-progreso {
