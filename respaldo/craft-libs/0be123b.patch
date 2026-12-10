@@ -1,0 +1,1048 @@
+diff --git a/crates/behavior/src/canvas/units.rs b/crates/behavior/src/canvas/units.rs
+index 5bdd7b95b..1955cbe7b 100644
+--- a/crates/behavior/src/canvas/units.rs
++++ b/crates/behavior/src/canvas/units.rs
+@@ -16,7 +16,7 @@ pub enum Ticks {
+         /// Keep the step a whole number of units, without 2.5.
+         whole: bool,
+     },
+-    /// The host's table: screen points per unit to (labelled step in units, subdivisions), for DesignCraft's
++    /// The host's table: screen points per unit to (labelled step in units, subdivisions), for Tortuing's
+     /// eighths of an inch and picas in sixths.
+     Custom(fn(f64) -> (f64, u32)),
+ }
+diff --git a/crates/behavior/src/canvas/view.rs b/crates/behavior/src/canvas/view.rs
+index f4269ae05..2620223ba 100644
+--- a/crates/behavior/src/canvas/view.rs
++++ b/crates/behavior/src/canvas/view.rs
+@@ -11,7 +11,7 @@ use kurbo::{Affine, Point, Rect, Vec2};
+ ///
+ /// The document is turned by [`rotation`](Self::rotation) about [`center`](Self::center), after
+ /// [`aspect`](Self::aspect) stretches it along its x axis and before
+-/// [`flip_x`](Self::flip_x) mirrors the result, PhotoCraft's `ViewXform`. DesignCraft's quarter
++/// [`flip_x`](Self::flip_x) mirrors the result, PhotoCraft's `ViewXform`. Tortuing's quarter
+ /// turns are `rotation = 90 × q`; VectorCraft's radians are converted to degrees.
+ #[derive(Clone, Copy, Debug, PartialEq, craft_ui_macros::PlainData)]
+ #[non_exhaustive]
+diff --git a/crates/behavior/src/geometry/quad.rs b/crates/behavior/src/geometry/quad.rs
+index c61e76723..17faea0cc 100644
+--- a/crates/behavior/src/geometry/quad.rs
++++ b/crates/behavior/src/geometry/quad.rs
+@@ -6,7 +6,7 @@
+ //! corner in the box's own frame, ⇧ frees the proportions, ⌥ scales about the reference point,
+ //! ⌘ distorts a corner or skews an edge, ⌘⌥⇧ on a corner adds perspective, a drag outside the box
+ //! rotates about the reference point. [`BoxRules`] picks Edit › Transform's mode, the legacy (or
+-//! DesignCraft and VectorCraft) scaling rule and what the box's content refuses.
++//! Tortuing and VectorCraft) scaling rule and what the box's content refuses.
+ 
+ use craft_keymap::Mods;
+ use kurbo::{Affine, Point, Rect, Vec2};
+@@ -94,7 +94,7 @@ pub enum ScaleRule {
+     /// them.
+     #[default]
+     Proportional,
+-    /// PhotoCraft's Use Legacy Free Transform, DesignCraft and VectorCraft: corners stretch freely
++    /// PhotoCraft's Use Legacy Free Transform, Tortuing and VectorCraft: corners stretch freely
+     /// and ⇧ keeps the proportions; edges stretch their one axis.
+     Free,
+     /// Corners keep their proportions using the larger relative axis change; ⇧ frees them.
+@@ -198,7 +198,7 @@ pub struct BoxRules {
+     pub aspect_linked: bool,
+     /// What the content allows.
+     pub allow: BoxAllow,
+-    /// The angle ⇧ snaps a rotation to, in degrees (PhotoCraft 15; DesignCraft and VectorCraft
++    /// The angle ⇧ snaps a rotation to, in degrees (PhotoCraft 15; Tortuing and VectorCraft
+     /// 45).
+     pub rotate_step: f64,
+     /// The smallest side a scale drag leaves, in document units; 0 sets no minimum. A positive
+diff --git a/crates/browse/src/links/mod.rs b/crates/browse/src/links/mod.rs
+index 4d992a02e..4864df4e9 100644
+--- a/crates/browse/src/links/mod.rs
++++ b/crates/browse/src/links/mod.rs
+@@ -48,7 +48,7 @@ pub struct LinkChange<K> {
+ /// - A finished check whose status differs from the known one is a [`LinkChange`], reported once
+ ///   by [`take_changes`](Self::take_changes); an unchanged one reports nothing.
+ ///
+-/// Replaces VectorCraft's 2 s scan (`link_watch.rs`) and DesignCraft's text-link checks. On wasm32
++/// Replaces VectorCraft's 2 s scan (`link_watch.rs`) and Tortuing's text-link checks. On wasm32
+ /// nothing is watched (`FileWatch` has no paths there) and statuses come from the first check.
+ pub struct LinkMonitor<K> {
+     files: Arc<dyn LinkFiles>,
+diff --git a/crates/color-ui/src/ui/gradient/editor/bar.rs b/crates/color-ui/src/ui/gradient/editor/bar.rs
+index 394dcdfea..cd936b8e6 100644
+--- a/crates/color-ui/src/ui/gradient/editor/bar.rs
++++ b/crates/color-ui/src/ui/gradient/editor/bar.rs
+@@ -74,7 +74,7 @@ fn marker_of(part: PartRef) -> Option<StopRef> {
+ #[derive(Clone, Copy, Debug, PartialEq)]
+ #[non_exhaustive]
+ pub enum StopDrop {
+-    /// On colour stop `i` (DesignCraft and VectorCraft recolour it).
++    /// On colour stop `i` (Tortuing and VectorCraft recolour it).
+     OnStop(usize),
+     /// At a location of the bar, 0..=1, away from the colour stops (they add a stop there).
+     At(f32),
+diff --git a/crates/color-ui/src/ui/pair.rs b/crates/color-ui/src/ui/pair.rs
+index e916f6660..3c97dc818 100644
+--- a/crates/color-ui/src/ui/pair.rs
++++ b/crates/color-ui/src/ui/pair.rs
+@@ -88,7 +88,7 @@ impl PairWell {
+         Self { label: label.into(), paint: paint.into(), ring: false }
+     }
+ 
+-    /// Draws the well as a ring (a stroke, as DesignCraft's stroke well) instead of a filled square. The middle shows
++    /// Draws the well as a ring (a stroke, as Tortuing's stroke well) instead of a filled square. The middle shows
+     /// what is behind it.
+     #[must_use]
+     pub fn ring(mut self, ring: bool) -> Self {
+@@ -209,7 +209,7 @@ impl<P> Outcome for SwatchPairOutput<P> {
+ }
+ 
+ /// Two overlapping colour wells, the active one in front, as PhotoCraft's foreground and background chips and
+-/// DesignCraft's fill and stroke proxy.
++/// Tortuing's fill and stroke proxy.
+ ///
+ /// - The host holds the active well and the colours. A click on a well, or an arrow key while one has the focus,
+ ///   makes it active and returns it as [`SwatchPairOutput::active`]; it is drawn in front with a gap in the colour the
+diff --git a/crates/color-ui/src/ui/pair/stories.rs b/crates/color-ui/src/ui/pair/stories.rs
+index 618cecdde..5989a62c6 100644
+--- a/crates/color-ui/src/ui/pair/stories.rs
++++ b/crates/color-ui/src/ui/pair/stories.rs
+@@ -33,7 +33,7 @@ struct Colors {
+ }
+ 
+ /// A pair editing two colours as a host does: swap exchanges them, the default button sets black and white, and the
+-/// popup's picker edits the well it opened on. With `ring` the secondary well is a ring, as DesignCraft's stroke.
++/// popup's picker edits the well it opened on. With `ring` the secondary well is a ring, as Tortuing's stroke.
+ fn editing(ui: &mut Ui, data: &mut StoryData, names: [&'static str; 2], start: [Srgba; 2], ring: bool) -> StoryOutput {
+     let defaults = [Srgba::rgb(0.0, 0.0, 0.0), Srgba::rgb(1.0, 1.0, 1.0)];
+     let (state, state_at) = data.value_at("colors", Colors { active: Well::Primary, colors: start });
+diff --git a/crates/designcraft-format/src/lib.rs b/crates/designcraft-format/src/lib.rs
+index 9ce481a3b..e28ac1fca 100644
+--- a/crates/designcraft-format/src/lib.rs
++++ b/crates/designcraft-format/src/lib.rs
+@@ -1,4 +1,4 @@
+-//! Versioned JSON and bundle codec for DesignCraft's native document format.
++//! Versioned JSON and bundle codec for Tortuing's native document format.
+ //!
+ //! The application owns its document model. This crate owns the on-disk schema version,
+ //! serialization, legacy JSON upgrades, version inference and the shared ZIP envelope.
+@@ -34,9 +34,9 @@ const BUNDLE: Spec<'static> = Spec {
+ 
+ #[derive(Debug, thiserror::Error)]
+ pub enum Error {
+-    #[error("not a DesignCraft document: {0}")]
++    #[error("not a Tortuing document: {0}")]
+     NotOurs(String),
+-    #[error("document is from a newer DesignCraft (format {0}); please update")]
++    #[error("document is from a newer Tortuing (format {0}); please update")]
+     TooNew(u64),
+     #[error("{0}")]
+     Io(String),
+@@ -117,7 +117,7 @@ pub fn load<T: DeserializeOwned>(bytes: &[u8]) -> Result<Loaded<T>, Error> {
+     Ok(Loaded { document, assets: package.assets, proxies: package.proxies })
+ }
+ 
+-/// Whether `bytes` are a native DesignCraft ZIP package.
++/// Whether `bytes` are a native Tortuing ZIP package.
+ pub fn is_designcraft(bytes: &[u8]) -> bool {
+     craft_document_bundle::has_document(bytes, BUNDLE)
+ }
+diff --git a/crates/designcraft-format/src/tests.rs b/crates/designcraft-format/src/tests.rs
+index 736d2e17c..a4f0a0cf5 100644
+--- a/crates/designcraft-format/src/tests.rs
++++ b/crates/designcraft-format/src/tests.rs
+@@ -7,7 +7,7 @@ fn native_bundle_roundtrips_document_assets_and_preview() -> Result<(), Box<dyn
+     let image = [1u8, 2, 3, 4];
+     let assets = [Asset { id: "7", mime: "image/png", data: &image }];
+     let preview = b"preview png";
+-    let bytes = save(&document, "DesignCraft test", Some(preview), &assets, &[])?;
++    let bytes = save(&document, "Tortuing test", Some(preview), &assets, &[])?;
+ 
+     assert!(is_designcraft(&bytes));
+     assert!(starts_designcraft(&bytes[..bytes.len().min(80)]));
+@@ -21,7 +21,7 @@ fn native_bundle_roundtrips_document_assets_and_preview() -> Result<(), Box<dyn
+ #[test]
+ fn preview_reader_rejects_an_entry_over_its_declared_read_budget() -> Result<(), Box<dyn std::error::Error>> {
+     let oversized = vec![0u8; usize::try_from(MAX_PREVIEW_BYTES + 1)?];
+-    let bytes = save(&json!({}), "DesignCraft test", Some(&oversized), &[], &[])?;
++    let bytes = save(&json!({}), "Tortuing test", Some(&oversized), &[], &[])?;
+     assert_eq!(read_preview(std::io::Cursor::new(bytes)), None);
+     Ok(())
+ }
+@@ -191,7 +191,7 @@ fn preview_uses_the_strict_signature_path_without_losing_cursor_independence() -
+     assert_eq!(read_preview(&mut non_zip), None);
+     assert!(non_zip.bytes_read <= 4);
+ 
+-    let bytes = save(&json!({}), "DesignCraft test", Some(b"png"), &[], &[])?;
++    let bytes = save(&json!({}), "Tortuing test", Some(b"png"), &[], &[])?;
+     let mut cursor = std::io::Cursor::new(&bytes);
+     cursor.set_position(bytes.len() as u64);
+     assert_eq!(read_preview(cursor), Some(b"png".to_vec()));
+diff --git a/crates/docpath/src/links/mod.rs b/crates/docpath/src/links/mod.rs
+index 9328357a8..b7a6d71f3 100644
+--- a/crates/docpath/src/links/mod.rs
++++ b/crates/docpath/src/links/mod.rs
+@@ -199,7 +199,7 @@ pub fn identity_of(file: &mut (impl Read + Seek), size: u64, modified: Option<Sy
+ /// 6. Otherwise [`LinkFiles::identity`]: an error gives `Unreadable`; an equal size and
+ ///    fingerprint give `Ok` (the file was touched, not changed); anything else `Modified`.
+ ///
+-/// DesignCraft's exact byte comparison holds for files up to `2 ×` [`FINGERPRINT_SPAN`], which
++/// Tortuing's exact byte comparison holds for files up to `2 ×` [`FINGERPRINT_SPAN`], which
+ /// are hashed whole; larger files accept the head-and-tail risk (lead call 34).
+ pub fn status<K>(link: &Link<K>, document: Option<&Path>, files: &dyn LinkFiles) -> LinkStatus {
+     // designcraft: crates/engine/src/cmd/links.rs:158 (`status`: embedded, refused, missing, modified).
+diff --git a/crates/docx/src/read.rs b/crates/docx/src/read.rs
+index 3588e4d25..fa9d43129 100644
+--- a/crates/docx/src/read.rs
++++ b/crates/docx/src/read.rs
+@@ -213,7 +213,7 @@ fn read_opened_in(pkg: &Package, chunks: ChunkState) -> Result<(Document, usize,
+     let part = |t: &str| {
+         let related = rels.by_type(t).filter(|x| !x.external).map(|x| x.target.clone()).filter(|p| pkg.get(p).is_some());
+         related.or_else(|| {
+-            // Older DesignCraft imports read these two conventional parts directly. Keep opening
++            // Older Tortuing imports read these two conventional parts directly. Keep opening
+             // those files when a producer omitted the document relationship; the bounded package
+             // reader still applies the same entry and XML limits. An explicit usable relationship
+             // always wins, including when it points outside the conventional `word/` paths.
+diff --git a/crates/docx/tests/it/undefined_style.rs b/crates/docx/tests/it/undefined_style.rs
+index a00ac4323..5094f128a 100644
+--- a/crates/docx/tests/it/undefined_style.rs
++++ b/crates/docx/tests/it/undefined_style.rs
+@@ -104,7 +104,7 @@ fn an_undefined_style_is_written_back_as_it_was_named() {
+ 
+ #[test]
+ fn conventional_styles_and_numbering_parts_without_relationships_are_read() {
+-    // The old DesignCraft reader opened these conventional paths directly. Keep that tolerated
++    // The old Tortuing reader opened these conventional paths directly. Keep that tolerated
+     // input behavior while preferring OPC relationships whenever they resolve successfully.
+     let doc = format!(
+         r#"<w:document xmlns:w="{W}"><w:body><w:p><w:pPr><w:pStyle w:val="Body"/><w:numPr><w:ilvl w:val="0"/><w:numId w:val="7"/></w:numPr></w:pPr><w:r><w:t>text</w:t></w:r></w:p></w:body></w:document>"#
+diff --git a/crates/draw/src/ui/pen/bezier/mod.rs b/crates/draw/src/ui/pen/bezier/mod.rs
+index 84decd814..b30e9bed5 100644
+--- a/crates/draw/src/ui/pen/bezier/mod.rs
++++ b/crates/draw/src/ui/pen/bezier/mod.rs
+@@ -108,7 +108,7 @@ pub enum HandlesShown {
+     /// segment (Illustrator's Direct Selection).
+     #[default]
+     Selected,
+-    /// Every anchor's (DesignCraft).
++    /// Every anchor's (Tortuing).
+     All,
+     /// Handles only while one anchor is selected over all paths.
+     OneAnchor,
+diff --git a/crates/draw/src/ui/pen/bezier/model.rs b/crates/draw/src/ui/pen/bezier/model.rs
+index b3ece745a..3157c7789 100644
+--- a/crates/draw/src/ui/pen/bezier/model.rs
++++ b/crates/draw/src/ui/pen/bezier/model.rs
+@@ -124,7 +124,7 @@ pub struct EditPath {
+     pub key: u64,
+     /// The path's subpaths.
+     pub subpaths: Vec<EditSubpath>,
+-    /// The layer colour its outline, anchors and handles are drawn in (DesignCraft, VectorCraft);
++    /// The layer colour its outline, anchors and handles are drawn in (Tortuing, VectorCraft);
+     /// the overlay's line colour without one.
+     pub color: Option<Srgba>,
+     /// Whether the path takes copies of its subpaths: Direct Selection's ⌥ drag on a segment drags a copy of the
+diff --git a/crates/draw/src/ui/stroke/editor.rs b/crates/draw/src/ui/stroke/editor.rs
+index e43cb8282..569905678 100644
+--- a/crates/draw/src/ui/stroke/editor.rs
++++ b/crates/draw/src/ui/stroke/editor.rs
+@@ -63,7 +63,7 @@ impl Outcome for StrokeEditorOutput {
+     }
+ }
+ 
+-/// The stroke editor's body (PhotoCraft's Stroke Options popover body; VectorCraft's and DesignCraft's stroke panels
++/// The stroke editor's body (PhotoCraft's Stroke Options popover body; VectorCraft's and Tortuing's stroke panels
+ /// with [`StrokeSections::PANEL`]). It edits the host's [`StrokeStyle`] and reports every valid change at once; there
+ /// is no OK button (lead call 21).
+ ///
+diff --git a/crates/draw/src/ui/stroke/mod.rs b/crates/draw/src/ui/stroke/mod.rs
+index 5b9e5ef5e..95a5d9819 100644
+--- a/crates/draw/src/ui/stroke/mod.rs
++++ b/crates/draw/src/ui/stroke/mod.rs
+@@ -1,6 +1,6 @@
+ //! The stroke editor and its button (F09.01): one editor body ([`StrokeEditor`]) that a popover
+ //! ([`StrokeButton`], PhotoCraft's shape options bar) or a docked panel (VectorCraft's Stroke
+-//! panel, DesignCraft's Properties) hosts, with live line samples ([`StrokePreview`]), mixed
++//! panel, Tortuing's Properties) hosts, with live line samples ([`StrokePreview`]), mixed
+ //! values ([`StrokeMixed`]) and app-filled rows ([`StrokeChoiceRow`]) for arrowheads, profiles
+ //! and named stroke types. The editor edits geometry only; width, colour and paint are the host's
+ //! controls. The value is [`StrokeStyle`], re-exported here.
+@@ -37,7 +37,7 @@ pub struct StrokeSections(u8);
+ impl StrokeSections {
+     /// The Solid, Dashed and Dotted preset rows with their line samples.
+     pub const PRESETS: Self = Self(1);
+-    /// The Opacity row, 0–100 % (lead call 18: PhotoCraft has it, VectorCraft and DesignCraft do
++    /// The Opacity row, 0–100 % (lead call 18: PhotoCraft has it, VectorCraft and Tortuing do
+     /// not).
+     pub const OPACITY: Self = Self(1 << 1);
+     /// The "Dashed line" check, the dash and gap fields and Dash offset.
+@@ -183,7 +183,7 @@ impl<'a> ChoicePainter<'a> {
+ }
+ 
+ /// A row the app fills: a label and a `Select` of [`StrokeChoice`]s with painted previews
+-/// (arrowheads at the start and end, a width profile, DesignCraft's named stroke types). The
++/// (arrowheads at the start and end, a width profile, Tortuing's named stroke types). The
+ /// editor owns no arrowhead or profile data (lead call 19); picking reports
+ /// [`StrokeEditorOutput::choice`] with the row's and the choice's ids. The connector bar uses the
+ /// same rows for its caps.
+diff --git a/crates/file-formats/src/lib.rs b/crates/file-formats/src/lib.rs
+index 0c290d93d..8b71222d1 100644
+--- a/crates/file-formats/src/lib.rs
++++ b/crates/file-formats/src/lib.rs
+@@ -51,9 +51,9 @@ pub enum Format {
+     Raw,
+     Pcraft,
+     Idml,
+-    DesignCraft,
+-    /// Legacy DesignCraft documents serialized as one JSON object.
+-    DesignCraftJson,
++    Tortuing,
++    /// Legacy Tortuing documents serialized as one JSON object.
++    TortuingJson,
+     Indd,
+     Docx,
+     /// Legacy OLE Compound File Word document; identified by its extension only.
+@@ -152,8 +152,8 @@ impl Format {
+         Self::Raw,
+         Self::Pcraft,
+         Self::Idml,
+-        Self::DesignCraft,
+-        Self::DesignCraftJson,
++        Self::Tortuing,
++        Self::TortuingJson,
+         Self::Indd,
+         Self::Docx,
+         Self::LegacyDoc,
+@@ -218,8 +218,8 @@ impl Format {
+             ],
+             Self::Pcraft => &["pcraft"],
+             Self::Idml => &["idml"],
+-            Self::DesignCraft => &["designcraft", "dcdoc"],
+-            Self::DesignCraftJson => &[],
++            Self::Tortuing => &["designcraft", "dcdoc"],
++            Self::TortuingJson => &[],
+             Self::Indd => &["indd", "indt"],
+             Self::Docx => &["docx"],
+             Self::LegacyDoc => &["doc"],
+@@ -285,8 +285,8 @@ impl Format {
+             Self::Raw => "image/x-camera-raw",
+             Self::Pcraft => "application/vnd.photocraft+zip",
+             Self::Idml => "application/vnd.adobe.indesign-idml-package",
+-            Self::DesignCraft => "application/vnd.designcraft+zip",
+-            Self::DesignCraftJson => "application/json",
++            Self::Tortuing => "application/vnd.designcraft+zip",
++            Self::TortuingJson => "application/json",
+             Self::Indd => "application/x-indesign",
+             Self::Docx => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+             Self::LegacyDoc => "application/msword",
+@@ -404,7 +404,7 @@ impl Format {
+             Self::Ase => capability(cfg!(feature = "ase"), true, true, false, false),
+             Self::Studio => capability(cfg!(feature = "stencilcraft"), true, false, false, false),
+             Self::Idml | Self::Indd => capability(cfg!(feature = "designcraft"), true, false, false, false),
+-            Self::DesignCraft | Self::DesignCraftJson => capability(cfg!(feature = "designcraft"), true, true, false, false),
++            Self::Tortuing | Self::TortuingJson => capability(cfg!(feature = "designcraft"), true, true, false, false),
+             Self::StencilCraft => capability(cfg!(feature = "stencilcraft"), true, true, false, false),
+             Self::Docx
+             | Self::LegacyDoc
+@@ -441,10 +441,10 @@ pub fn detect(name: &str, bytes: &[u8]) -> Option<Format> {
+         return Some(Format::Idml);
+     }
+     if craft_zip::stored_mimetype(bytes) == Some(b"application/vnd.designcraft+zip") || designcraft_zip_has_document(bytes) {
+-        return Some(Format::DesignCraft);
++        return Some(Format::Tortuing);
+     }
+     if is_designcraft_json(bytes) {
+-        return Some(Format::DesignCraftJson);
++        return Some(Format::TortuingJson);
+     }
+     if bytes.starts_with(&INDD_SIGNATURE) {
+         return Some(Format::Indd);
+@@ -527,7 +527,7 @@ pub fn detect(name: &str, bytes: &[u8]) -> Option<Format> {
+ #[cfg(test)]
+ mod tests;
+ 
+-/// DesignCraft's older ZIPs predate their leading `mimetype`; they are identified by the
++/// Tortuing's older ZIPs predate their leading `mimetype`; they are identified by the
+ /// `document.json` member. The directory is bounded before it is indexed and no entry is inflated.
+ fn designcraft_zip_has_document(bytes: &[u8]) -> bool {
+     if !bytes.starts_with(b"PK") {
+@@ -538,7 +538,7 @@ fn designcraft_zip_has_document(bytes: &[u8]) -> bool {
+ }
+ 
+ /// Read only a bounded prefix, stopping as soon as the model's required top-level keys have
+-/// appeared. This distinguishes legacy DesignCraft JSON from arbitrary JSON without decoding the
++/// appeared. This distinguishes legacy Tortuing JSON from arbitrary JSON without decoding the
+ /// document or walking its arrays and assets.
+ fn is_designcraft_json(bytes: &[u8]) -> bool {
+     const LIMIT: usize = 1 << 20;
+@@ -550,7 +550,7 @@ fn is_designcraft_json(bytes: &[u8]) -> bool {
+         type Value = bool;
+ 
+         fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+-            formatter.write_str("a DesignCraft document object")
++            formatter.write_str("a Tortuing document object")
+         }
+ 
+         fn visit_map<A: serde::de::MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
+diff --git a/crates/file-formats/src/tests.rs b/crates/file-formats/src/tests.rs
+index 504eba727..888aefd27 100644
+--- a/crates/file-formats/src/tests.rs
++++ b/crates/file-formats/src/tests.rs
+@@ -128,8 +128,8 @@ fn registered_mime_and_preferred_extensions_remain_distinct() {
+     assert_eq!(Format::Svg.mime_type(), Format::Svgz.mime_type());
+     assert_eq!(Format::Svg.preferred_extension(), Some("svg"));
+     assert_eq!(Format::Svgz.preferred_extension(), Some("svgz"));
+-    assert_eq!(Format::DesignCraftJson.mime_type(), Some("application/json"));
+-    assert_eq!(Format::DesignCraftJson.preferred_extension(), None);
++    assert_eq!(Format::TortuingJson.mime_type(), Some("application/json"));
++    assert_eq!(Format::TortuingJson.preferred_extension(), None);
+     assert_eq!(Format::TaggedText.preferred_extension(), None);
+     assert_eq!(super::from_extension("not-a-format"), None);
+ }
+diff --git a/crates/idml/src/model/document.rs b/crates/idml/src/model/document.rs
+index bb4bb6a52..07dd9450e 100644
+--- a/crates/idml/src/model/document.rs
++++ b/crates/idml/src/model/document.rs
+@@ -147,7 +147,7 @@ impl CrossReferenceFormatValues {
+         result
+     }
+ 
+-    /// Builds an IDML cross-reference format from DesignCraft's stored token definition.
++    /// Builds an IDML cross-reference format from Tortuing's stored token definition.
+     pub fn to_el(self_id: &str, name: &str, definition: &str) -> El {
+         let mut root = El::new("CrossReferenceFormat").with_attr("Self", self_id).with_attr("Name", name).with_attr("AppliedCharacterStyle", "n");
+         let mut index = 0;
+@@ -249,7 +249,7 @@ pub struct NumberingListValues {
+     pub continue_across_stories: bool,
+ }
+ 
+-/// Parsed cell-style assignments that are independent of DesignCraft's style resolution.
++/// Parsed cell-style assignments that are independent of Tortuing's style resolution.
+ #[derive(Clone, Debug, Default, PartialEq)]
+ pub struct CellStyleValues {
+     pub self_id: Option<String>,
+@@ -339,7 +339,7 @@ impl CellStyleValues {
+     }
+ }
+ 
+-/// Parsed table-style assignments that are independent of DesignCraft's style resolution.
++/// Parsed table-style assignments that are independent of Tortuing's style resolution.
+ #[derive(Clone, Debug, Default, PartialEq)]
+ pub struct TableStyleValues {
+     pub name: Option<String>,
+diff --git a/crates/idml/src/model/story.rs b/crates/idml/src/model/story.rs
+index 1702da56e..3a9c51536 100644
+--- a/crates/idml/src/model/story.rs
++++ b/crates/idml/src/model/story.rs
+@@ -183,7 +183,7 @@ impl StoryAnchor {
+         format!("HyperlinkTextDestination/a{id}")
+     }
+ 
+-    /// Writes an IDML `HyperlinkTextDestination` from a DesignCraft-independent anchor identity.
++    /// Writes an IDML `HyperlinkTextDestination` from a Tortuing-independent anchor identity.
+     pub fn destination_el(id: u64, name: &str) -> El {
+         El::new("HyperlinkTextDestination")
+             .with_attr("Self", Self::destination_self(id))
+@@ -650,7 +650,7 @@ pub struct Cell {
+     pub children: Vec<TextNode>,
+ }
+ 
+-/// Format-level options on an IDML table cell, before DesignCraft maps them into its model.
++/// Format-level options on an IDML table cell, before Tortuing maps them into its model.
+ #[derive(Clone, Debug, Default, PartialEq)]
+ pub struct CellOptions {
+     pub fill_color: Option<String>,
+diff --git a/crates/idml/src/part.rs b/crates/idml/src/part.rs
+index d0d3661c3..683a33c53 100644
+--- a/crates/idml/src/part.rs
++++ b/crates/idml/src/part.rs
+@@ -23,7 +23,7 @@ pub const fn xml_limits() -> craft_xml::Limits {
+ pub const CONTAINER_XML: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<container version=\"1.0\" xmlns=\"urn:oasis:names:tc:opendocument:xmlns:container\">\n\t<rootfiles>\n\t\t<rootfile full-path=\"designmap.xml\" media-type=\"text/xml\"/>\n\t</rootfiles>\n</container>\n";
+ 
+ /// The standard root element for `designmap.xml`, including its required namespace and core
+-/// document identity fields. The caller supplies DesignCraft-independent values; children are
++/// document identity fields. The caller supplies Tortuing-independent values; children are
+ /// appended after construction.
+ pub fn designmap_root(self_id: &str, story_list: &str, name: &str, zero_point: &str, active_layer: &str) -> El {
+     El::new("Document")
+diff --git a/crates/keymap/src/import.rs b/crates/keymap/src/import.rs
+index 11eb1fcc9..5ed203c19 100644
+--- a/crates/keymap/src/import.rs
++++ b/crates/keymap/src/import.rs
+@@ -2,7 +2,7 @@
+ //!
+ //! The app's reader turns a file into a [`ForeignSet`]. [`plan`] matches its entries to the
+ //! keymap's commands without changing anything, and [`ImportPlan::apply`] applies the plan and
+-//! returns an [`ImportReport`]. Matching and the apply rules are ported from the DesignCraft
++//! returns an [`ImportReport`]. Matching and the apply rules are ported from the Tortuing
+ //! InDesign importer (#1180).
+ 
+ pub mod kys;
+@@ -218,7 +218,7 @@ pub enum ContextRule {
+     /// Bindings in this scope.
+     Scope(Scope),
+     /// Bindings in the home scope, only when the entry has no key in a [`ContextRule::Home`]
+-    /// context (DesignCraft reads InDesign's `Text` context this way).
++    /// context (Tortuing reads InDesign's `Text` context this way).
+     HomeWithoutHomeEntry,
+     /// Ignored without a report row.
+     Skip,
+diff --git a/crates/layers/src/ui/tree.rs b/crates/layers/src/ui/tree.rs
+index ead185717..d48ac9d0a 100644
+--- a/crates/layers/src/ui/tree.rs
++++ b/crates/layers/src/ui/tree.rs
+@@ -94,7 +94,7 @@ pub trait LayerTree: PlainData {
+ 
+     /// Whether a drag of rows may drop here. A drop the app refuses shows no marker and takes
+     /// nothing (PhotoCraft: nothing goes below the Background; a multi-selection is not copied
+-    /// onto one of its own rows; DesignCraft: a locked or hidden layer takes drops only with
++    /// onto one of its own rows; Tortuing: a locked or hidden layer takes drops only with
+     /// Cmd/Ctrl, read from `mods`). Accepts every drop by default.
+     fn accepts_drop(&self, mv: &ReorderMove<LayerRowKey<Self::Id>>, mods: Mods) -> bool {
+         let _ = (mv, mods);
+@@ -311,9 +311,9 @@ pub enum LayerKind {
+     Artboard,
+     /// A path (VectorCraft).
+     Path,
+-    /// A placed image (VectorCraft, DesignCraft).
++    /// A placed image (VectorCraft, Tortuing).
+     Image,
+-    /// Any other object row (DesignCraft's object rows under a layer).
++    /// Any other object row (Tortuing's object rows under a layer).
+     Object,
+     /// A frame (PhotoCraft's Frame tool): one row with two thumbnails, the frame's shape
+     /// ([`LayerPart::FrameShape`]) and its content ([`LayerPart::FrameContent`]); targeting
+diff --git a/crates/pages/src/numbering.rs b/crates/pages/src/numbering.rs
+index 2679ed03a..b73eadf95 100644
+--- a/crates/pages/src/numbering.rs
++++ b/crates/pages/src/numbering.rs
+@@ -4,7 +4,7 @@
+ 
+ pub use craft_text::lists::NumberStyle;
+ 
+-/// The styles a page numbering Style menu offers, in DesignCraft's order; each item reads its
++/// The styles a page numbering Style menu offers, in Tortuing's order; each item reads its
+ /// [`NumberStyle::sample`] ("1, 2, 3, 4…").
+ // designcraft: crates/ui-egui/src/section_options.rs:14 `STYLES`.
+ pub const PAGE_NUMBER_STYLES: [NumberStyle; 8] = [
+@@ -26,7 +26,7 @@ pub const PAGE_NUMBER_STYLES: [NumberStyle; 8] = [
+ pub struct PageNumbering {
+     #[allow(missing_docs)]
+     pub style: NumberStyle,
+-    /// The first page's number. 0 is written in each style's zero form, as DesignCraft's
++    /// The first page's number. 0 is written in each style's zero form, as Tortuing's
+     /// `NumberStyle::format` does: Roman "0", letters "", symbols "*", kanji "〇", padded
+     /// Arabic "00", "000", "0000".
+     pub start: u32,
+diff --git a/crates/pages/src/setup.rs b/crates/pages/src/setup.rs
+index 9dd14752f..1706c91bd 100644
+--- a/crates/pages/src/setup.rs
++++ b/crates/pages/src/setup.rs
+@@ -22,7 +22,7 @@ const fn paper(name: &'static str, width: f64, height: f64) -> PaperSize {
+ 
+ /// The paper sizes the page apps offer, in Word's order with InDesign's extras after: Word's twelve
+ /// (WordCraft), then A0–A2, A6, ISO B5, Letter - Half, Legal - Half and US Business Card
+-/// (DesignCraft). An app shows the ones it wants ([`crate::ui::setup::PageSetupDialog::papers`]).
++/// (Tortuing). An app shows the ones it wants ([`crate::ui::setup::PageSetupDialog::papers`]).
+ pub const PAPER_SIZES: &[PaperSize] = &[
+     paper("Letter", 612.0, 792.0),
+     paper("Legal", 612.0, 1008.0),
+@@ -47,7 +47,7 @@ pub const PAPER_SIZES: &[PaperSize] = &[
+ ];
+ 
+ /// The paper in `list` that `width` × `height` is, either way round, within half a point (Word's
+-/// `paper_name`; DesignCraft allows 0.6 pt). `None` for a custom size. Where two names share a
++/// `paper_name`; Tortuing allows 0.6 pt). `None` for a custom size. Where two names share a
+ /// size (Statement and Letter - Half), the first in `list` wins.
+ // wordcraft: crates/geom/src/lib.rs:294 `paper_name`; designcraft:
+ // crates/ui-egui/src/panels/properties/document.rs:26 `preset_name`.
+diff --git a/crates/pages/src/ui/grid.rs b/crates/pages/src/ui/grid.rs
+index c09dbda65..e5b46eb06 100644
+--- a/crates/pages/src/ui/grid.rs
++++ b/crates/pages/src/ui/grid.rs
+@@ -17,12 +17,12 @@ use kurbo::{Point, Rect};
+ pub const DEFAULT_MARGINS: DataColor = DataColor::new(Color32::from_rgb(0xFF, 0x38, 0xFF));
+ /// The default colour of the column rectangles.
+ pub const DEFAULT_COLUMNS: DataColor = DataColor::new(Color32::from_rgb(0xA6, 0x28, 0xFF));
+-/// The default colour of the baseline grid: light blue at 80 % opacity (DesignCraft draws it with
++/// The default colour of the baseline grid: light blue at 80 % opacity (Tortuing draws it with
+ /// `gamma_multiply(0.8)`).
+ pub const DEFAULT_BASELINE: DataColor = DataColor::new(Color32::from_rgba_premultiplied(0x70, 0xA4, 0xB8, 0xCC));
+ 
+ /// The most baseline grid lines drawn on a page: one per point of the tallest page (216 in),
+-/// DesignCraft's `MAX_BASELINES`.
++/// Tortuing's `MAX_BASELINES`.
+ pub const MAX_BASELINES: usize = 216 * 72;
+ 
+ /// The zoom from which the baseline grid shows by default: InDesign's View Threshold, 75 %.
+diff --git a/crates/pages/src/ui/marks.rs b/crates/pages/src/ui/marks.rs
+index 61ffae080..84f51feb3 100644
+--- a/crates/pages/src/ui/marks.rs
++++ b/crates/pages/src/ui/marks.rs
+@@ -17,7 +17,7 @@ use craft_ui::runtime::env::Label;
+ use craft_ui::style::{ComponentStyle, DataColor, StyleColor, StyleCx};
+ use egui::{CornerRadius, Pos2, Response, Vec2};
+ 
+-/// A hidden-character mark's size as a share of the line's ascent (DesignCraft).
++/// A hidden-character mark's size as a share of the line's ascent (Tortuing).
+ pub const MARK_SHARE: f32 = 0.75;
+ 
+ /// The smallest and largest size a hidden-character mark takes at any zoom: limits of document text drawn at a zoom,
+@@ -179,7 +179,7 @@ pub struct TextFrameMarksStyle {
+ /// - Marks are drawn in the frame's layer colour, at `ascent` x [`MARK_SHARE`] x zoom, kept between 6 and 40 points.
+ /// - Ports are squares of the style's `port` side filled with the paper colour and outlined in the layer colour: the
+ ///   in port `port_inset` right of the top-left corner on the top edge, the out port `port_inset` left of the
+-///   bottom-right corner on the bottom edge (DesignCraft's `port_pos`). A threaded port holds a small triangle in the
++///   bottom-right corner on the bottom edge (Tortuing's `port_pos`). A threaded port holds a small triangle in the
+ ///   layer colour; the overset port a +, drawn on every frame that ends an overset story, not only selected ones.
+ /// - Nothing here takes input or focus.
+ #[derive(Component, Props)]
+diff --git a/crates/pages/src/ui/setup.rs b/crates/pages/src/ui/setup.rs
+index b97e73a46..b4f7ed66c 100644
+--- a/crates/pages/src/ui/setup.rs
++++ b/crates/pages/src/ui/setup.rs
+@@ -42,7 +42,7 @@ pub const MARGIN_SCRUB_STEP: f64 = 3.6;
+ const MAX_PAGES: u32 = 9999;
+ 
+ craft_ui::words! {
+-    /// The words of the dialog and the layout menus (WordCraft's strings; DesignCraft's for the pages row).
++    /// The words of the dialog and the layout menus (WordCraft's strings; Tortuing's for the pages row).
+     pub struct PageSetupDialogWords {
+         title: "pageSetupDialog.title" = "Page Setup";
+         document_setup: "pageSetupDialog.documentSetup" = "Document Setup";
+diff --git a/crates/pages/src/ui/table/edges.rs b/crates/pages/src/ui/table/edges.rs
+index 8bf957674..4aed3057e 100644
+--- a/crates/pages/src/ui/table/edges.rs
++++ b/crates/pages/src/ui/table/edges.rs
+@@ -26,7 +26,7 @@ craft_ui::words! {
+         left: "edgePicker.left" = "Left Border";
+         right: "edgePicker.right" = "Right Border";
+         inside_horizontal: "edgePicker.insideHorizontal" = "Inside Horizontal Border";
+-        /// The paragraph picker's name for the inside horizontal line (DesignCraft).
++        /// The paragraph picker's name for the inside horizontal line (Tortuing).
+         between: "edgePicker.between" = "Between";
+         inside_vertical: "edgePicker.insideVertical" = "Inside Vertical Border";
+         all: "edgePicker.all" = "All Borders";
+@@ -36,7 +36,7 @@ craft_ui::words! {
+     }
+ }
+ 
+-/// One of the six edges, in the picker's order (DesignCraft's `EDGE_NAMES`).
++/// One of the six edges, in the picker's order (Tortuing's `EDGE_NAMES`).
+ #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+ #[non_exhaustive]
+ pub enum EdgeKey {
+diff --git a/crates/pages/src/ui/table/properties.rs b/crates/pages/src/ui/table/properties.rs
+index c4a657bf2..ad0c2da45 100644
+--- a/crates/pages/src/ui/table/properties.rs
++++ b/crates/pages/src/ui/table/properties.rs
+@@ -18,7 +18,7 @@ use egui::{Response, Ui};
+ const POINTS_PER_INCH: f64 = 72.0;
+ 
+ craft_ui::words! {
+-    /// The panel's words (DesignCraft's strings).
++    /// The panel's words (Tortuing's strings).
+     #[non_exhaustive]
+     pub struct TablePropertiesWords {
+         /// The name of the panel's group of fields.
+@@ -194,13 +194,13 @@ impl Outcome for TablePropertiesOutput {
+     }
+ }
+ 
+-/// InDesign's Table panel body (look InDesign; behaviour Photoshop's panel fields, then DesignCraft).
++/// InDesign's Table panel body (look InDesign; behaviour Photoshop's panel fields, then Tortuing).
+ ///
+ /// - Counts are `NumberField`s and lengths `NumberField`s in the document's unit, empty where [`TableValues`] has
+ ///   `None`; row height mode, cell alignment and direction are `Select`s; Merge, Unmerge, Insert and Delete are
+ ///   `Button`s, enabled from `several_cells` and `merged`.
+ /// - The number fields have no upper bound (counts from 1, or 0 for header and footer rows; lengths from 0), as
+-///   DesignCraft's table panel; the app refuses what its table can't take.
++///   Tortuing's table panel; the app refuses what its table can't take.
+ /// - Keys: Tab moves through the fields in reading order; each control's own keys.
+ #[must_use = "show the panel with `show`"]
+ #[derive(craft_ui::contract::Pattern)]
+diff --git a/crates/pages/src/ui/table/selection.rs b/crates/pages/src/ui/table/selection.rs
+index e61621a66..b3cf341c1 100644
+--- a/crates/pages/src/ui/table/selection.rs
++++ b/crates/pages/src/ui/table/selection.rs
+@@ -86,7 +86,7 @@ pub struct CellSelectionStyle {
+ ///
+ /// - Every range of the selection tints with the selection fill, the active cell included (InDesign tints it too,
+ ///   unlike Excel), and each range is outlined in the accent colour. A caret or text selection inside one cell draws as
+-///   text (InDesign; DesignCraft).
++///   text (InDesign; Tortuing).
+ /// - Paint only: the app's table tool runs clicks, drags and keys over the shared model (module docs). Not in the
+ ///   accessibility tree: the table's cells are the document's text.
+ #[derive(craft_ui::contract::Component, craft_ui::contract::Props)]
+diff --git a/crates/pdf/tests/font_tables.rs b/crates/pdf/tests/font_tables.rs
+index 30f234668..0eadd597c 100644
+--- a/crates/pdf/tests/font_tables.rs
++++ b/crates/pdf/tests/font_tables.rs
+@@ -1,4 +1,4 @@
+-//! The font programs the writer embeds keep the source font's `OS/2` table (#1781 in DesignCraft):
++//! The font programs the writer embeds keep the source font's `OS/2` table (#1781 in Tortuing):
+ //! its `fsType` is where the font states its embedding rights, and the subsetter writes none.
+ #![cfg(feature = "write")]
+ #![allow(clippy::unwrap_used, clippy::panic)]
+diff --git a/crates/plate-test/scenes/D01-spot-control.json b/crates/plate-test/scenes/D01-spot-control.json
+index 0440f4002..719e64d4c 100644
+--- a/crates/plate-test/scenes/D01-spot-control.json
++++ b/crates/plate-test/scenes/D01-spot-control.json
+@@ -1,7 +1,7 @@
+ {
+   "id": "D01",
+   "title": "Gold alone, no transparency",
+-  "source": "DesignCraft DC01",
++  "source": "Tortuing DC01",
+   "page": [360, 216],
+   "inks": [{"name": "Gold", "cmyk": [0, 20, 60, 20]}],
+   "objects": [{"type": "rect", "rect": [36, 36, 108, 144], "fill": {"spot": "Gold", "tint": 100}}],
+diff --git a/crates/plate-test/scenes/D04-spot-opacity.json b/crates/plate-test/scenes/D04-spot-opacity.json
+index bcf8a25d5..517017bf4 100644
+--- a/crates/plate-test/scenes/D04-spot-opacity.json
++++ b/crates/plate-test/scenes/D04-spot-opacity.json
+@@ -1,7 +1,7 @@
+ {
+   "id": "D04",
+   "title": "Gold at 50% opacity over C100",
+-  "source": "DesignCraft DC04",
++  "source": "Tortuing DC04",
+   "page": [360, 216],
+   "inks": [{"name": "Gold", "cmyk": [0, 20, 60, 20]}],
+   "settings": {"group_cs": "cmyk"},
+diff --git a/crates/plate-test/scenes/D06-stroke-fill-overprint.json b/crates/plate-test/scenes/D06-stroke-fill-overprint.json
+index aa05c33b3..9ce4222c6 100644
+--- a/crates/plate-test/scenes/D06-stroke-fill-overprint.json
++++ b/crates/plate-test/scenes/D06-stroke-fill-overprint.json
+@@ -1,7 +1,7 @@
+ {
+   "id": "D06",
+   "title": "Overprint stroke and overprint fill, process and spot",
+-  "source": "DesignCraft DC06",
++  "source": "Tortuing DC06",
+   "page": [360, 216],
+   "inks": [{"name": "Gold", "cmyk": [0, 20, 60, 20]}],
+   "objects": [
+diff --git a/crates/plate-test/scenes/D08-feather.json b/crates/plate-test/scenes/D08-feather.json
+index 8182a48ee..2fd97f685 100644
+--- a/crates/plate-test/scenes/D08-feather.json
++++ b/crates/plate-test/scenes/D08-feather.json
+@@ -1,7 +1,7 @@
+ {
+   "id": "D08",
+   "title": "Feathered Gold (10 pt soft-mask feather), alone and in a group with cyan",
+-  "source": "DesignCraft DC08",
++  "source": "Tortuing DC08",
+   "page": [360, 216],
+   "inks": [{"name": "Gold", "cmyk": [0, 20, 60, 20]}],
+   "settings": {"group_cs": "cmyk"},
+diff --git a/crates/plate-test/scenes/D10-k100-text.json b/crates/plate-test/scenes/D10-k100-text.json
+index 54330b1bd..998560950 100644
+--- a/crates/plate-test/scenes/D10-k100-text.json
++++ b/crates/plate-test/scenes/D10-k100-text.json
+@@ -1,7 +1,7 @@
+ {
+   "id": "D10",
+   "title": "K100 text (overprint) on a page with transparency, over 50% cyan and over paper",
+-  "source": "DesignCraft DC10",
++  "source": "Tortuing DC10",
+   "page": [360, 216],
+   "settings": {"group_cs": "cmyk"},
+   "objects": [
+diff --git a/crates/plate-test/scenes/S01-black-overprint.json b/crates/plate-test/scenes/S01-black-overprint.json
+index 2cfd10d7e..c3ab8df5a 100644
+--- a/crates/plate-test/scenes/S01-black-overprint.json
++++ b/crates/plate-test/scenes/S01-black-overprint.json
+@@ -1,7 +1,7 @@
+ {
+   "id": "S01",
+   "title": "[Black] rect and text over C100, overprint on",
+-  "source": "research S1, DesignCraft DC06",
++  "source": "research S1, Tortuing DC06",
+   "page": [360, 216],
+   "objects": [
+     {"type": "rect", "rect": [20, 20, 300, 176], "fill": {"cmyk": [100, 0, 0, 0]}},
+diff --git a/crates/plate-test/scenes/S07-spot-multiply.json b/crates/plate-test/scenes/S07-spot-multiply.json
+index 8ca9d9b37..08d01b0f6 100644
+--- a/crates/plate-test/scenes/S07-spot-multiply.json
++++ b/crates/plate-test/scenes/S07-spot-multiply.json
+@@ -1,7 +1,7 @@
+ {
+   "id": "S07",
+   "title": "Gold 100 Multiply over Teal 100 and over C100",
+-  "source": "research S7, DesignCraft DC02",
++  "source": "research S7, Tortuing DC02",
+   "page": [360, 216],
+   "inks": [{"name": "Gold", "cmyk": [0, 20, 60, 20]}, {"name": "Teal", "cmyk": [80, 0, 30, 0]}],
+   "settings": {"group_cs": "cmyk"},
+diff --git a/crates/plate-test/scenes/S08-nonseparable-spot.json b/crates/plate-test/scenes/S08-nonseparable-spot.json
+index 090ccb6a1..1bde9f0dc 100644
+--- a/crates/plate-test/scenes/S08-nonseparable-spot.json
++++ b/crates/plate-test/scenes/S08-nonseparable-spot.json
+@@ -1,7 +1,7 @@
+ {
+   "id": "S08",
+   "title": "M100 in Color blend mode over Gold and over C50",
+-  "source": "research S8, DesignCraft DC09",
++  "source": "research S8, Tortuing DC09",
+   "page": [360, 216],
+   "inks": [{"name": "Gold", "cmyk": [0, 20, 60, 20]}],
+   "settings": {"group_cs": "cmyk"},
+diff --git a/crates/plate-test/scenes/S09-knockout.json b/crates/plate-test/scenes/S09-knockout.json
+index 7c3390d97..8912069ea 100644
+--- a/crates/plate-test/scenes/S09-knockout.json
++++ b/crates/plate-test/scenes/S09-knockout.json
+@@ -1,7 +1,7 @@
+ {
+   "id": "S09",
+   "title": "Knockout group of a 50% cyan and a 50% magenta circle over yellow",
+-  "source": "research S9, DesignCraft DC05",
++  "source": "research S9, Tortuing DC05",
+   "page": [360, 216],
+   "settings": {"group_cs": "cmyk"},
+   "objects": [
+diff --git a/crates/plate-test/scenes/S11-shadow-over-spot.json b/crates/plate-test/scenes/S11-shadow-over-spot.json
+index 37463e649..180588473 100644
+--- a/crates/plate-test/scenes/S11-shadow-over-spot.json
++++ b/crates/plate-test/scenes/S11-shadow-over-spot.json
+@@ -1,7 +1,7 @@
+ {
+   "id": "S11",
+   "title": "K drop shadows (soft mask, Multiply 75%) over Gold and over a CMYK image",
+-  "source": "research S11, DesignCraft DC03, DC11",
++  "source": "research S11, Tortuing DC03, DC11",
+   "page": [360, 216],
+   "inks": [{"name": "Gold", "cmyk": [0, 20, 60, 20]}],
+   "settings": {"group_cs": "cmyk"},
+diff --git a/crates/plate-test/scenes/S14-duotone-gradients.json b/crates/plate-test/scenes/S14-duotone-gradients.json
+index c13d9b6c7..19ce62e42 100644
+--- a/crates/plate-test/scenes/S14-duotone-gradients.json
++++ b/crates/plate-test/scenes/S14-duotone-gradients.json
+@@ -1,7 +1,7 @@
+ {
+   "id": "S14",
+   "title": "DeviceN [Black Gold] duotone ramp, Gold-to-paper and Gold-to-cyan gradients",
+-  "source": "research S14, DesignCraft DC07",
++  "source": "research S14, Tortuing DC07",
+   "page": [360, 216],
+   "inks": [{"name": "Gold", "cmyk": [0, 20, 60, 20]}],
+   "objects": [
+diff --git a/crates/prepress/src/pdfx1a.rs b/crates/prepress/src/pdfx1a.rs
+index 92110166b..a66e57db2 100644
+--- a/crates/prepress/src/pdfx1a.rs
++++ b/crates/prepress/src/pdfx1a.rs
+@@ -48,7 +48,7 @@ pub fn flatten_x1a(pdf: &[u8], dpi: f32, pages: &[PageGraphics]) -> Result<(Vec<
+     let opts = FlattenDocumentOptions {
+         read: ReadOptions { raster_dpi: dpi, ..ReadOptions::default() },
+         flatten: FlattenOptions { raster_dpi: dpi, ..FlattenOptions::default() },
+-        producer: "DesignCraft".into(),
++        producer: "Tortuing".into(),
+         version: PdfVersion::Pdf14,
+         pdfx_version: Some(VERSION.into()),
+         ..FlattenDocumentOptions::default()
+diff --git a/crates/proof/src/hyphen.rs b/crates/proof/src/hyphen.rs
+index ac4d5f76e..c3b248d03 100644
+--- a/crates/proof/src/hyphen.rs
++++ b/crates/proof/src/hyphen.rs
+@@ -6,7 +6,7 @@
+ //!    by Grady Ward (~160k words), stored compactly in craft-i18n's `language-data/en-us/en-us.dic`; simple
+ //!    inflections (`'s`, `-s`, `-es`, `-ed`, `-d`) inherit the breaks of their stem;
+ //! 2. **Liang patterns** ([`Patterns::en_us`]) for words not in the dictionary — our own pattern
+-//!    set, trained from the same list by DesignCraft's patgen (generated by DesignCraft's `hyphgen` example);
++//!    set, trained from the same list by Tortuing's patgen (generated by Tortuing's `hyphgen` example);
+ //! 3. a small syllable **heuristic** for words outside the pattern alphabet.
+ //!
+ //! **Polish**: the exception words, then the TeX Polish patterns ([`Patterns::pl`], by Hanna
+diff --git a/crates/proof/src/patterns.rs b/crates/proof/src/patterns.rs
+index a6640dd1a..ba2bde759 100644
+--- a/crates/proof/src/patterns.rs
++++ b/crates/proof/src/patterns.rs
+@@ -1,7 +1,7 @@
+ //! Liang hyphenation patterns (TeX notation, e.g. `.ab1c`, `4t1ion`): parsing and application.
+ //!
+ //! The bundled English set is *ours*: trained from the public-domain Moby Hyphenator word list by
+-//! DesignCraft's patgen (see `examples/hyphgen.rs`). The Polish set is the TeX one by Hanna
++//! Tortuing's patgen (see `examples/hyphgen.rs`). The Polish set is the TeX one by Hanna
+ //! Kołodziejska, Bogusław Jackowski and Marek Ryćko (hyph-utf8 `hyph-pl.tex`, used under its MIT
+ //! licence option), bundled unmodified: [`Patterns::parse`] reads TeX's `\patterns{…}` and
+ //! `\hyphenation{…}` blocks directly. Patterns are stored in a hash map keyed by the packed letter
+diff --git a/crates/rtf/src/text.rs b/crates/rtf/src/text.rs
+index 7cca12d8e..a6fef8b50 100644
+--- a/crates/rtf/src/text.rs
++++ b/crates/rtf/src/text.rs
+@@ -14,7 +14,7 @@ fn multibyte(code_page: u16) -> Option<&'static encoding_rs::Encoding> {
+ ///
+ /// - `\uN` is one UTF-16 code unit in the signed/unsigned 16-bit range. A high surrogate pairs
+ ///   only with a low surrogate in the very next `\u`; unmatched surrogates and out-of-range
+-///   values are dropped, matching the historical DesignCraft reader.
++///   values are dropped, matching the historical Tortuing reader.
+ /// - After a `\uN`, the next `\ucN` characters are its fallback and are skipped: a text byte,
+ ///   a `\'hh`, a control word and a control symbol each count as one ([`TextDecoder::skip`]).
+ ///   The skipping ends with the group ([`TextDecoder::group`]).
+diff --git a/crates/rtf/tests/read_write.rs b/crates/rtf/tests/read_write.rs
+index 32209b992..39fe0f224 100644
+--- a/crates/rtf/tests/read_write.rs
++++ b/crates/rtf/tests/read_write.rs
+@@ -1,4 +1,4 @@
+-//! The reader and writer against the cases the apps' RTF code was tested with: DesignCraft's
++//! The reader and writer against the cases the apps' RTF code was tested with: Tortuing's
+ //! text import, DeckCraft's outline import and export, PdfCraft's export, and WordCraft's
+ //! reader for code pages and `\u`.
+ 
+@@ -132,7 +132,7 @@ fn nul_is_not_text() {
+ #[test]
+ fn surrogate_pairs() {
+     assert_eq!(text(br"{\rtf1\ansi\uc1 A\u-10179?\u-8704?B \u-10174?\u-8265?\u30000?}"), "A\u{1F600}B \u{20BB7}\u{7530}");
+-    assert_eq!(text(br"{\rtf1 A\u-10179?B\u-8704?C}"), "ABC", "unpaired surrogates are dropped, as in the previous DesignCraft reader");
++    assert_eq!(text(br"{\rtf1 A\u-10179?B\u-8704?C}"), "ABC", "unpaired surrogates are dropped, as in the previous Tortuing reader");
+     assert_eq!(text(br"{\rtf1 A\u-10179?\par\u-8704?C}"), "A\nC", "a pair does not span a paragraph end");
+     assert_eq!(text(br"{\rtf1 A\u-10179?}"), "A");
+ }
+diff --git a/crates/text/examples/hyphgen.rs b/crates/text/examples/hyphgen.rs
+index 9a494b956..850a87909 100644
+--- a/crates/text/examples/hyphgen.rs
++++ b/crates/text/examples/hyphgen.rs
+@@ -159,7 +159,7 @@ fn main() {
+     out.push_str("% Craft US English hyphenation patterns (Liang/TeX notation).\n");
+     out.push_str("% Generated by crates/text/examples/hyphgen.rs: trained with craft-text's patgen-style trainer\n");
+     out.push_str("% from the Moby Hyphenator II word list by Grady Ward (public domain, Project Gutenberg #3204).\n");
+-    out.push_str("% Released into the public domain (CC0-1.0) by the DesignCraft and craft-libs contributors.\n");
++    out.push_str("% Released into the public domain (CC0-1.0) by the Tortuing and craft-libs contributors.\n");
+     for line in pats.to_tex().chunks(12) {
+         out.push_str(&line.join(" "));
+         out.push('\n');
+diff --git a/crates/text/src/lists.rs b/crates/text/src/lists.rs
+index 0fe10e7cb..3b1d4c409 100644
+--- a/crates/text/src/lists.rs
++++ b/crates/text/src/lists.rs
+@@ -21,7 +21,7 @@
+ 
+ /// Numbers past this are written in Arabic digits by the styles that repeat characters (roman
+ /// numerals, letters, symbols), so a hostile start number can't build a huge label
+-/// (DesignCraft's `MAX_REPEATED_FORM`).
++/// (Tortuing's `MAX_REPEATED_FORM`).
+ pub const MAX_REPEATED_FORM: u32 = 3999;
+ 
+ /// The deepest list level; deeper paragraphs count as this one (PowerPoint's nine levels).
+@@ -60,7 +60,7 @@ pub enum NumberStyle {
+ }
+ 
+ impl NumberStyle {
+-    /// Every style, in the order a Style menu lists them: DesignCraft's page numbering order,
++    /// Every style, in the order a Style menu lists them: Tortuing's page numbering order,
+     /// then Symbols and Kanji.
+     pub const ALL: [NumberStyle; 10] = [
+         NumberStyle::Arabic,
+diff --git a/crates/theme/themes/artcraft.json b/crates/theme/themes/artcraft.json
+index c1e511dc1..7d588e5a7 100644
+--- a/crates/theme/themes/artcraft.json
++++ b/crates/theme/themes/artcraft.json
+@@ -2,12 +2,12 @@
+   "schema": "craft-design-theme",
+   "schema_version": 1,
+   "id": "craft.artcraft",
+-  "name": "ArtCraft",
++  "name": "Abyss",
+   "version": 1,
+   "variants": "both",
+   "contrast_intent": "standard",
+   "seeds": {
+-    "accent": "#78adf6",
++    "accent": "#ff6b8f",
+     "neutral": "#535353",
+     "status": {
+       "bad": "#ff8080",
+@@ -19,8 +19,8 @@
+   "shape": null,
+   "light": {
+     "accent.soft": "#d6d6d6",
+-    "accent.solid": "#378ef0",
+-    "accent.text": "#1062c4",
++    "accent.solid": "#e0245a",
++    "accent.text": "#c2185b",
+     "caption.close_hover": "#c42b1c",
+     "caption.close_text": "#ffffff",
+     "line.border": "#d6d6d6",
+@@ -40,8 +40,8 @@
+     "text.on_accent": "#ffffff"
+   },
+   "dark": {
+-    "accent.soft": "#6e6e6e",
+-    "accent.solid": "#378ef0",
++    "accent.soft": "#6e2a3e",
++    "accent.solid": "#ff3366",
+     "caption.close_hover": "#c42b1c",
+     "caption.close_text": "#ffffff",
+     "line.border": "#424242",
+@@ -59,7 +59,8 @@
+     "text.faint": "#c8c8c8",
+     "text.muted": "#dfdfdf",
+     "text.normal": "#eeeeee",
+-    "text.on_accent": "#ffffff"
++    "text.on_accent": "#ffffff",
++    "accent.text": "#ff8fab"
+   },
+   "high_contrast": {
+     "dark": {
+@@ -182,4 +183,4 @@
+       }
+     }
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/crates/ui-canvas/src/canvas/rulers/ticks.rs b/crates/ui-canvas/src/canvas/rulers/ticks.rs
+index 8ed6dd2f9..75cb3e402 100644
+--- a/crates/ui-canvas/src/canvas/rulers/ticks.rs
++++ b/crates/ui-canvas/src/canvas/rulers/ticks.rs
+@@ -7,7 +7,7 @@ use std::ops::RangeInclusive;
+ 
+ /// Word's inch ruler: sixteenths, down to halves.
+ pub const INCH_SIXTEENTHS: [u32; 4] = [16, 8, 4, 2];
+-/// DesignCraft's inch ruler: eighths, down to halves.
++/// Tortuing's inch ruler: eighths, down to halves.
+ pub const INCH_EIGHTHS: [u32; 3] = [8, 4, 2];
+ 
+ /// The least distance between labelled ticks, in points.
+diff --git a/crates/update/src/suite.rs b/crates/update/src/suite.rs
+index 5d6ac9e25..72350e255 100644
+--- a/crates/update/src/suite.rs
++++ b/crates/update/src/suite.rs
+@@ -21,8 +21,8 @@ pub const PDFCRAFT: App = App {
+ };
+ /// EffectCraft, the motion graphics app.
+ pub const EFFECTCRAFT: App = App::new("effectcraft", "EffectCraft", "Motion graphics and visual effects", "storytold/effectcraft");
+-/// DesignCraft, the page layout app.
+-pub const DESIGNCRAFT: App = App::new("designcraft", "DesignCraft", "Page layout and publishing", "storytold/designcraft");
++/// Tortuing, the page layout app.
++pub const DESIGNCRAFT: App = App::new("designcraft", "Tortuing", "Page layout and publishing", "storytold/designcraft");
+ /// FigCraft, the interface design app.
+ pub const FIGCRAFT: App = App::new("figcraft", "FigCraft", "Interface design and prototyping", "storytold/figcraft");
+ /// WordCraft, the writing and document design app.
+diff --git a/crates/xtask/src/assets/tests.rs b/crates/xtask/src/assets/tests.rs
+index 4abb2717c..51b1bd94b 100644
+--- a/crates/xtask/src/assets/tests.rs
++++ b/crates/xtask/src/assets/tests.rs
+@@ -240,7 +240,7 @@ fn union_holds_every_app_list() {
+             "wav",
+             "mp3",
+         ],
+-        // DesignCraft, CADCraft and WordCraft add these to VectorCraft's list without `vectorcraft` and `drawcraft`.
++        // Tortuing, CADCraft and WordCraft add these to VectorCraft's list without `vectorcraft` and `drawcraft`.
+         &["indd", "idml", "designcraft", "dxf", "dwg", "docx", "odt", "rtf"],
+         // DeckCraft
+         &["deckcraft", "pptx", "potx", "ppsx", "thmx", "mov", "webm", "m4a", "ogg", "flac"],
+diff --git a/crates/xtask/src/pins.rs b/crates/xtask/src/pins.rs
+index 255ec45ed..d27173d21 100644
+--- a/crates/xtask/src/pins.rs
++++ b/crates/xtask/src/pins.rs
+@@ -1557,7 +1557,7 @@ mod tests {
+         }
+     }
+ 
+-    /// Fixtures and tests from DesignCraft's `xtask/src/pdf_deps.rs`.
++    /// Fixtures and tests from Tortuing's `xtask/src/pdf_deps.rs`.
+     mod designcraft {
+         use super::super::{FeatureRule, Pin, Policy, Violation, git_source};
+         use super::{validate, violation};

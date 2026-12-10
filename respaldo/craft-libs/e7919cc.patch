@@ -1,0 +1,71 @@
+diff --git a/crates/theme/themes/artcraft.json b/crates/theme/themes/artcraft.json
+index fc76cccc4..bb7a8d0bc 100644
+--- a/crates/theme/themes/artcraft.json
++++ b/crates/theme/themes/artcraft.json
+@@ -2,12 +2,12 @@
+   "schema": "craft-design-theme",
+   "schema_version": 1,
+   "id": "craft.artcraft",
+-  "name": "ArtCraft",
++  "name": "Abyss",
+   "version": 1,
+   "variants": "both",
+   "contrast_intent": "standard",
+   "seeds": {
+-    "accent": "#78adf6",
++    "accent": "#2ef5cf",
+     "neutral": "#535353",
+     "status": {
+       "bad": "#ff8080",
+@@ -19,8 +19,8 @@
+   "shape": null,
+   "light": {
+     "accent.soft": "#d6d6d6",
+-    "accent.solid": "#378ef0",
+-    "accent.text": "#1062c4",
++    "accent.solid": "#01a987",
++    "accent.text": "#017a62",
+     "caption.close_hover": "#c42b1c",
+     "caption.close_text": "#ffffff",
+     "line.border": "#d6d6d6",
+@@ -40,8 +40,8 @@
+     "text.on_accent": "#ffffff"
+   },
+   "dark": {
+-    "accent.soft": "#6e6e6e",
+-    "accent.solid": "#378ef0",
++    "accent.soft": "#1d4f46",
++    "accent.solid": "#02d4ab",
+     "caption.close_hover": "#c42b1c",
+     "caption.close_text": "#ffffff",
+     "line.border": "#424242",
+@@ -59,7 +59,8 @@
+     "text.faint": "#c8c8c8",
+     "text.muted": "#dfdfdf",
+     "text.normal": "#eeeeee",
+-    "text.on_accent": "#ffffff"
++    "text.on_accent": "#03231d",
++    "accent.text": "#5cf2d6"
+   },
+   "high_contrast": {
+     "dark": {
+@@ -204,4 +205,4 @@
+       }
+     }
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/crates/update/src/suite.rs b/crates/update/src/suite.rs
+index 5d6ac9e25..201122785 100644
+--- a/crates/update/src/suite.rs
++++ b/crates/update/src/suite.rs
+@@ -10,7 +10,7 @@ pub const PHOTOCRAFT: App = App::new("photocraft", "PhotoCraft", "Image editing"
+ /// VectorCraft, the vector illustration app.
+ pub const VECTORCRAFT: App = App::new("vectorcraft", "VectorCraft", "Vector illustration", "storytold/vectorcraft");
+ /// FilmCraft, the video editor.
+-pub const FILMCRAFT: App = App::new("filmcraft", "FilmCraft", "Video editing, color and sound", "storytold/filmcraft");
++pub const FILMCRAFT: App = App::new("filmcraft", "Crabting", "Video editing, color and sound", "storytold/filmcraft");
+ /// LightCraft, the photo library and raw developer.
+ pub const LIGHTCRAFT: App = App::new("lightcraft", "LightCraft", "Photo library and raw development", "storytold/lightcraft");
+ /// PdfCraft, the PDF reader and organizer (formerly PrintCraft).

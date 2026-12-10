@@ -1,0 +1,71 @@
+diff --git a/crates/theme/themes/artcraft.json b/crates/theme/themes/artcraft.json
+index fc76cccc4..c790775da 100644
+--- a/crates/theme/themes/artcraft.json
++++ b/crates/theme/themes/artcraft.json
+@@ -2,12 +2,12 @@
+   "schema": "craft-design-theme",
+   "schema_version": 1,
+   "id": "craft.artcraft",
+-  "name": "ArtCraft",
++  "name": "Abyss",
+   "version": 1,
+   "variants": "both",
+   "contrast_intent": "standard",
+   "seeds": {
+-    "accent": "#78adf6",
++    "accent": "#ff5a5a",
+     "neutral": "#535353",
+     "status": {
+       "bad": "#ff8080",
+@@ -19,8 +19,8 @@
+   "shape": null,
+   "light": {
+     "accent.soft": "#d6d6d6",
+-    "accent.solid": "#378ef0",
+-    "accent.text": "#1062c4",
++    "accent.solid": "#d62222",
++    "accent.text": "#b01a1a",
+     "caption.close_hover": "#c42b1c",
+     "caption.close_text": "#ffffff",
+     "line.border": "#d6d6d6",
+@@ -40,8 +40,8 @@
+     "text.on_accent": "#ffffff"
+   },
+   "dark": {
+-    "accent.soft": "#6e6e6e",
+-    "accent.solid": "#378ef0",
++    "accent.soft": "#6a2424",
++    "accent.solid": "#e62828",
+     "caption.close_hover": "#c42b1c",
+     "caption.close_text": "#ffffff",
+     "line.border": "#424242",
+@@ -59,7 +59,8 @@
+     "text.faint": "#c8c8c8",
+     "text.muted": "#dfdfdf",
+     "text.normal": "#eeeeee",
+-    "text.on_accent": "#ffffff"
++    "text.on_accent": "#ffffff",
++    "accent.text": "#ff8a8a"
+   },
+   "high_contrast": {
+     "dark": {
+@@ -204,4 +205,4 @@
+       }
+     }
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/crates/update/src/suite.rs b/crates/update/src/suite.rs
+index 5d6ac9e25..5066ab248 100644
+--- a/crates/update/src/suite.rs
++++ b/crates/update/src/suite.rs
+@@ -32,7 +32,7 @@ pub const SOUNDCRAFT: App = App::new("soundcraft", "SoundCraft", "Recording, edi
+ /// DeckCraft, the presentation app.
+ pub const DECKCRAFT: App = App::new("deckcraft", "DeckCraft", "Presentations and slide shows", "storytold/deckcraft");
+ /// CADCraft, the computer-aided design app.
+-pub const CADCRAFT: App = App::new("cadcraft", "CADCraft", "Computer-aided design and drafting", "storytold/cadcraft");
++pub const CADCRAFT: App = App::new("cadcraft", "Mantling", "Computer-aided design and drafting", "storytold/cadcraft");
+ /// GridCraft, the spreadsheet app.
+ pub const GRIDCRAFT: App = App::new("gridcraft", "GridCraft", "Spreadsheets and data", "storytold/gridcraft");
+ 

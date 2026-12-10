@@ -1,0 +1,2152 @@
+# Español (es) interface catalog for Jellyon (Abyss).
+	1 minute	1 minuto
+	10 minutes	10 minutos
+	2 minutes	2 minutos
+	30 seconds	30 segundos
+	32-bit float	Flotante de 32 bits
+	5 minutes	5 minutos
+	9-Slice Scaling	Escala en 9 sectores
+	? Help for {panel}	? Ayuda de {panel}
+	A 1080 × 1080 post at 30 fps, 15 seconds long, with a safe margin and thirds on a guide layer	Una publicación de 1080 × 1080 a 30 fps, de 15 segundos, con margen seguro y tercios en una capa guía
+	A 300 × 250 web banner at 24 fps, 15 seconds long, with its safe area on a guide layer	Un banner web de 300 × 250 a 24 fps, de 15 segundos, con su área segura en una capa guía
+	A 728 × 90 web banner at 24 fps, 15 seconds long, with its safe area on a guide layer	Un banner web de 728 × 90 a 24 fps, de 15 segundos, con su área segura en una capa guía
+	A Mouth graphic symbol with ten labelled mouth shapes to redraw, placed on a face guide	Un símbolo gráfico Boca con diez formas de boca etiquetadas para redibujar, sobre una guía de cara
+	A round eraser	Un borrador redondo
+	A round or oval tip	Una punta redonda u ovalada
+	A short animation to look at and take apart	Una animación corta para ver y desarmar
+	A square eraser	Un borrador cuadrado
+	A square or flat tip	Una punta cuadrada o plana
+	A template called “{name}” is in this category already: saving asks to replace it.	Ya hay una plantilla llamada “{name}” en esta categoría: al guardar se preguntará si quieres reemplazarla.
+	AI agents	Agentes de IA
+	AI agents can't connect	Los agentes de IA no pueden conectarse
+	AI agents on	Agentes de IA activados
+	About	Acerca de
+	About Jellyon	Acerca de Jellyon
+	About Jellyon Nightly	Acerca de Jellyon Nightly
+	Accumulate	Acumular
+	Actions	Acciones
+	Actions Panel	Panel Acciones
+	Actions…	Acciones…
+	Actual size (100%)	Tamaño real (100 %)
+	Add	Añadir
+	Add Anchor Point	Agregar punto de ancla
+	Add Bone	Añadir hueso
+	Add Bone in Shape	Añadir hueso en la forma
+	Add Camera	Añadir cámara
+	Add Classic Motion Guide	Añadir guía de movimiento clásica
+	Add Colour Effect	Añadir efecto de color
+	Add Corner Point	Añadir punto de esquina
+	Add Ease Point	Añadir punto de suavizado
+	Add Envelope Point	Añadir punto de envolvente
+	Add Guide…	Añadir guía…
+	Add Motion Path Point	Añadir punto a la trayectoria
+	Add Reference Layer	Añadir capa de referencia
+	Add Saved Command from File	Añadir comando guardado desde archivo
+	Add Shape Hint	Añadir consejo de forma
+	Add Swatch	Añadir muestra
+	Add Warp Mesh	Añadir malla de deformación
+	Add Warp Pin	Añadir chincheta de deformación
+	Add a shortcut	Añadir un atajo
+	Add a shortcut for {action}	Añadir un atajo para {action}
+	Add action	Añadir acción
+	Add another shortcut	Añadir otro atajo
+	Add another shortcut for {action}	Añadir otro atajo para {action}
+	Add array stop	Añadir parada de matriz
+	Add camera	Añadir cámara
+	Add change event	Añadir evento de cambio
+	Add colour stop	Añadir parada de color
+	Add event	Añadir evento
+	Add filter	Añadir filtro
+	Add from File…	Añadir desde archivo…
+	Add guide	Añadir guía
+	Add to Applications Menu	Añadir al menú de aplicaciones
+	Add to Menu	Añadir al menú
+	Add {what} to the Library	Añadir {what} a la biblioteca
+	Add {what} to “{folder}”	Añadir {what} a “{folder}”
+	Added “{name}” to your commands	Se añadió “{name}” a tus comandos
+	Adjust colour	Ajustar color
+	Advanced Smooth	Suavizado avanzado
+	Advanced Smooth…	Suavizado avanzado…
+	Advanced Straighten	Enderezado avanzado
+	Advanced Straighten…	Enderezado avanzado…
+	Advertising	Publicidad
+	After	Después
+	After colour	Color después
+	Agent / contributor guide	Guía para agentes y colaboradores
+	Agents	Agentes
+	Align	Alinear
+	Align Panel	Panel Alinear
+	Align centre	Alinear al centro
+	Align left	Alinear a la izquierda
+	Align on Multiple Frames	Alinear en varios fotogramas
+	Align right	Alinear a la derecha
+	Align: to stage	Alinear: al escenario
+	Align: to the selection	Alinear: a la selección
+	All	Todas
+	All frames	Todos los fotogramas
+	All of it	Todo
+	All scenes	Todas las escenas
+	Allow Smoothing	Permitir suavizado
+	Allow smoothing	Permitir suavizado
+	Along Path	A lo largo del trazado
+	Alpha	Alfa
+	Alpha multiplier	Multiplicador alfa
+	Alpha offset	Desplazamiento alfa
+	Always Show Markers	Mostrar siempre marcadores
+	Always snap	Ajustar siempre
+	An Jellyon document, or an Animate .fla or .xfl	Un documento de Jellyon, o un .fla o .xfl de Animate
+	Analyse Sound	Analizar sonido
+	Anchor Markers	Anclar marcadores
+	Angle	Ángulo
+	Animate	Animar
+	Animated GIF	GIF animado
+	Animated PNG	PNG animado
+	Animated WebP	WebP animado
+	Animation Type	Tipo de animación
+	Animation settings appear on Commit.	Los ajustes de animación aparecen al confirmar.
+	Animator	Animador
+	Appearance	Apariencia
+	Applications Menu Status	Estado del menú de aplicaciones
+	Applications menu	Menú de aplicaciones
+	Apply Array and Quit	Aplicar matriz y salir
+	Apply Filter Preset	Aplicar ajuste de filtros
+	Apply Style	Aplicar estilo
+	Apply Swatch	Aplicar muestra
+	Apply a preset	Aplicar un ajuste preestablecido
+	Apply to	Aplicar a
+	Apply to Fill	Aplicar al relleno
+	Apply to Stroke	Aplicar al trazo
+	Apply: {filters} (replaces the filters)	Aplicar: {filters} (reemplaza los filtros)
+	Armature	Esqueleto
+	Armature layer	Capa de esqueleto
+	Armatures	Esqueletos
+	Arrange	Organizar
+	Array	Matriz
+	Array Panel	Panel Matriz
+	Array edit	Edición de matriz
+	Array preview	Vista previa de la matriz
+	Array stop position	Posición de la parada de matriz
+	Array stop properties	Propiedades de la parada de matriz
+	Array type	Tipo de matriz
+	Array: add a property stop	Matriz: añadir una parada de propiedad
+	Arrow keys	Teclas de flecha
+	Artwork on Multiple Frames	Ilustración en varios fotogramas
+	Ascending: click for descending	Ascendente: haz clic para descendente
+	Asset Warp	Deformación de recurso
+	At the loudest	En lo más fuerte
+	Attach	Adjuntar
+	Attach Layer to Camera	Adjuntar capa a la cámara
+	Attach Text to Path	Adjuntar texto al trazado
+	Attach layer to camera	Adjuntar capa a la cámara
+	Attach to Path	Adjuntar al trazado
+	Attach to Path cancelled.	Se canceló Adjuntar al trazado.
+	Attach {layer} to camera	Adjuntar {layer} a la cámara
+	Attach {name} to camera	Adjuntar {name} a la cámara
+	Audio	Audio
+	Audio Scrubbing	Arrastre de audio
+	Audio scrubbing	Arrastre de audio
+	Auto	Auto
+	Auto Lip-Sync	Sincronía labial automática
+	Auto Lip-Sync…	Sincronía labial automática…
+	Auto lip-sync	Sincronía labial automática
+	Automatic	Automático
+	Autosave	Guardado automático
+	Autosave after this many changes	Guardar automáticamente tras este número de cambios
+	Autosave every	Autoguardar cada
+	Autosave is off: {error}	El guardado automático está desactivado: {error}
+	Back to the default ({keys})	Volver al predeterminado ({keys})
+	Back to the document	Volver al documento
+	Back to the theme's colours	Volver a los colores del tema
+	Back to this symbol	Volver a este símbolo
+	Background	Fondo
+	Bake Data to Keyframes	Convertir datos en fotogramas clave
+	Bake to Keyframes	Convertir en fotogramas clave
+	Before	Antes
+	Before colour	Color antes
+	Bend	Curvar
+	Bend Segment	Curvar segmento
+	Between	Entre párrafos
+	Between rows	Entre filas
+	Bevel highlight colour	Color de luz del bisel
+	Bevel offset	Desplazamiento del bisel
+	Bevel shadow colour	Color de sombra del bisel
+	Bind	Unir
+	Bind Points	Vincular puntos
+	Bind Tool	Herramienta Vincular
+	Bind to Data	Vincular a datos
+	Bind to Data…	Vincular a datos…
+	Bind tool	Herramienta Vincular
+	Bit depth	Profundidad de bits
+	Bitmap	Mapa de bits
+	Bitmap fill	Relleno de mapa de bits
+	Bitmap · {width}×{height}	Mapa de bits · {width}×{height}
+	Black and White	Blanco y negro
+	Blank Keyframe	Fotograma clave vacío
+	Blending	Fusión
+	Blue	Azul
+	Blue multiplier	Multiplicador azul
+	Blue offset	Desplazamiento azul
+	Blur	Desenfocar
+	Bold	Negrita
+	Bone	Hueso
+	Bone Spring	Resorte del hueso
+	Bone angle	Ángulo del hueso
+	Bone weight at the point	Peso del hueso en el punto
+	Bone: {name}	Hueso: {name}
+	Both channels	Ambos canales
+	Bottom	Abajo
+	Bottom 9-slice guide	Guía inferior de 9 sectores
+	Bottom corners	Esquinas inferiores
+	Bottom-left corner radius	Radio de la esquina inferior izquierda
+	Bottom-right corner radius	Radio de la esquina inferior derecha
+	Box	Prisma rectangular
+	Break Apart	Separar
+	Break Apart Symbol to Layers	Separar símbolo en capas
+	Brightness	Brillo
+	Bring Forward	Traer adelante
+	Bring to Front	Traer al frente
+	Browse…	Examinar…
+	Brush	Pincel
+	Brush Library	Biblioteca de pinceles
+	Brush Presets	Ajustes de pincel
+	Brush Size Down	Reducir tamaño del pincel
+	Brush Size Up	Aumentar tamaño del pincel
+	Brush Stroke	Trazo de pincel
+	Brush angle	Ángulo del pincel
+	Brush name	Nombre del pincel
+	Brush preset	Ajuste de pincel
+	Brush roundness	Redondez del pincel
+	Brush set	Juego de pinceles
+	Brush size	Tamaño del pincel
+	Brush size ({keys})	Tamaño del pincel ({keys})
+	Brush size {size} px	Tamaño del pincel {size} px
+	Brush smoothing	Suavizado del pincel
+	Built from commit {commit}	Compilado desde el commit {commit}
+	Built-in	Incluido
+	Built-in Presets	Ajustes incluidos
+	Button	Botón
+	Button (unnamed)	Botón (sin nombre)
+	Button “{name}”	Botón “{name}”
+	Button: {name}	Botón: {name}
+	Buttons, movie clips and graphics	Botones, clips de película y gráficos
+	CPU (GPU stopped)	CPU (GPU detenida)
+	CPU (GPU unavailable)	CPU (GPU no disponible)
+	CPU (reference)	CPU (referencia)
+	CPU for {reason}	CPU por {reason}
+	Camera	Cámara
+	Camera Colour Effect	Efecto de color de la cámara
+	Camera Info	Información de la cámara
+	Camera X	Cámara X
+	Camera Y	Cámara Y
+	Camera colour effect style	Estilo del efecto de color de la cámara
+	Camera layer	Capa de cámara
+	Camera rotation	Rotación de la cámara
+	Camera view	Vista de cámara
+	Camera zoom	Zoom de la cámara
+	Can be distant	Puede estar lejos
+	Can't import {file}: {why}	No se puede importar {file}: {why}
+	Can't open {file}: {why}	No se puede abrir {file}: {why}
+	Cancel	Cancelar
+	Cancelled	Cancelada
+	Cap	Extremo
+	Category	Categoría
+	Centre	Centrar
+	Centre Drift	Deriva del centro
+	Centre Drift X	Deriva del centro X
+	Centre Drift Y	Deriva del centro Y
+	Centre X	Centro X
+	Centre Y	Centro Y
+	Change…	Cambiar…
+	Channel	Canal
+	Channel measured	Canal medido
+	Character	Carácter
+	Character position	Posición del carácter
+	Character turnaround	Vistas del personaje
+	Characters	Caracteres
+	Characters to embed	Caracteres para incrustar
+	Check Frame Script	Revisar script del fotograma
+	Check again	Comprobar de nuevo
+	Check for Updates	Buscar actualizaciones
+	Check for Updates…	Buscar actualizaciones…
+	Checking for updates…	Buscando actualizaciones…
+	Choose a Library item.	Elige un elemento de la biblioteca.
+	Choose a font	Elige una fuente
+	Choose a preset	Elige un ajuste preestablecido
+	Choose from the Library	Elegir de la biblioteca
+	Circle	Círculo
+	Class	Clase
+	Classic	Clásico
+	Classic Ease	Suavizado clásico
+	Classic Ease {strength}	Suavizado clásico {strength}
+	Classic Tween	Interpolación clásica
+	Classic ease strength	Intensidad del suavizado clásico
+	Classic tween	Interpolación clásica
+	Clear	Borrar
+	Clear Actions	Borrar acciones
+	Clear Frame Script	Borrar script del fotograma
+	Clear Guides	Borrar guías
+	Clear Keyframe	Borrar fotograma clave
+	Clear Recent Files	Borrar archivos recientes
+	Clear Swatches	Borrar muestras
+	Clear on Multiple Frames	Borrar en varios fotogramas
+	Click	Clic
+	Click a shape…	Haz clic en una forma…
+	Click to set the fill	Haz clic para definir el relleno
+	Click to set the stroke	Haz clic para definir el trazo
+	Clip Content Outside the Stage	Recortar contenido fuera del escenario
+	Clip content outside the stage	Recortar contenido fuera del escenario
+	Close	Cerrar
+	Close All	Cerrar todo
+	Close All Documents	Cerrar todos los documentos
+	Close Document	Cerrar documento
+	Close Envelope	Cerrar envolvente
+	Close Others	Cerrar otros
+	Close Tab Group	Cerrar grupo de pestañas
+	Close Window	Cerrar ventana
+	Close folder	Cerrar carpeta
+	Close large gaps	Cerrar huecos grandes
+	Close medium gaps	Cerrar huecos medianos
+	Close path	Cerrar trazado
+	Close small gaps	Cerrar huecos pequeños
+	Close {name}	Cerrar {name}
+	Close {panel}	Cerrar {panel}
+	Closed	Cerrada
+	Collapse All Folders	Contraer todas las carpetas
+	Collapse the Dock to Icons	Contraer el acoplamiento a iconos
+	Collapse to icons	Contraer a iconos
+	Colour	Color
+	Colour Effect	Efecto de color
+	Colour Panel	Panel Color
+	Colour effect	Efecto de color
+	Colour effect style	Estilo del efecto de color
+	Colour of {name}	Color de {name}
+	Colour picker	Selector de color
+	Colour stop	Parada de color
+	Colour stop position	Posición de la parada de color
+	Colour swatches	Muestras de color
+	Colour threshold	Umbral de color
+	Colour to find	Color a buscar
+	Colour to replace with	Color de reemplazo
+	Colours	Colores
+	Column	Columna
+	Column Spacing (X)	Espacio entre columnas (X)
+	Column X Offset	Desplazamiento X de columna
+	Column Y Offset	Desplazamiento Y de columna
+	Column offset Every N	Desplazamiento de columna cada N
+	Columns	Columnas
+	Combine Objects	Combinar objetos
+	Command Palette…	Paleta de comandos…
+	Command palette	Paleta de comandos
+	Command {n}	Comando {n}
+	Commands	Comandos
+	Commit	Confirmar
+	Commit As	Confirmar como
+	Confirmations	Confirmaciones
+	Constrain	Restringir
+	Constrain rotation	Restringir rotación
+	Constrain shape / 45° line	Restringir forma / línea a 45°
+	Context actions	Acciones contextuales
+	Continue Path	Continuar trazado
+	Contrast	Contraste
+	Control	Control
+	Convert	Convertir
+	Convert Anchor Point	Convertir punto de ancla
+	Convert Anchor Points	Convertir puntos de ancla
+	Convert Audio to Keyframes	Convertir audio en fotogramas clave
+	Convert Audio to Keyframes…	Convertir audio en fotogramas clave…
+	Convert Ease Point	Convertir punto de suavizado
+	Convert Layers to Symbol	Convertir capas en símbolo
+	Convert Lines to Fills	Convertir líneas en rellenos
+	Convert Motion Path Point	Convertir punto de la trayectoria
+	Convert audio to keyframes	Convertir audio en fotogramas clave
+	Convert to Bitmap	Convertir en mapa de bits
+	Convert to Frame-by-Frame Animation	Convertir en animación fotograma a fotograma
+	Convert to Symbol	Convertir en símbolo
+	Convert to Symbol…	Convertir en símbolo…
+	Copied from Jellyon	Copiado de Jellyon
+	Copy	Copiar
+	Copy All Filters	Copiar todos los filtros
+	Copy Ease	Copiar suavizado
+	Copy Filter	Copiar filtro
+	Copy Filters	Copiar filtros
+	Copy Frames	Copiar fotogramas
+	Copy of {name}	Copia de {name}
+	Copy on Multiple Frames	Copiar en varios fotogramas
+	Corner radius	Radio de esquina
+	Corner threshold	Umbral de esquina
+	Corners	Esquinas
+	Could not open {name}: {e}	No se pudo abrir {name}: {e}
+	Could not restore {name}: {error}	No se pudo restaurar {name}: {error}
+	Could not save preferences: {e}	No se pudieron guardar las preferencias: {e}
+	Couldn't check for updates: {error}	No se pudieron buscar actualizaciones: {error}
+	Create	Crear
+	Create Animation	Crear animación
+	Create Classic Tween	Crear interpolación clásica
+	Create Motion Tween	Crear interpolación de movimiento
+	Create New Symbol	Crear símbolo nuevo
+	Create Object	Crear objeto
+	Create Shape Tween	Crear interpolación de forma
+	Create Timeline Animation	Crear animación de línea de tiempo
+	Create Unique Symbols	Crear símbolos únicos
+	Create keyframe	Crear fotograma clave
+	Create new	Crear nuevo
+	Create tween	Crear interpolación
+	Crop	Recortar
+	Current document	Documento actual
+	Current frame	Fotograma actual
+	Curve	Curva
+	Curve fit	Ajuste de curva
+	Custom	Personalizado
+	Custom Ease	Suavizado personalizado
+	Custom height	Alto personalizado
+	Custom size	Tamaño personalizado
+	Custom width	Ancho personalizado
+	Cut	Cortar
+	Cut Frames	Cortar fotogramas
+	Cut on Multiple Frames	Cortar en varios fotogramas
+	Dab spacing	Espaciado de toques
+	Dabs	Toques
+	Damping	Amortiguación
+	Dark (Graphite)	Oscuro (Grafito)
+	Dash	Guion
+	Dash length	Longitud del guion
+	Data	Datos
+	Data Binding	Vinculación de datos
+	Data Bindings	Vinculaciones de datos
+	Data Table	Tabla de datos
+	Data Table Values	Valores de la tabla de datos
+	Data Tables	Tablas de datos
+	Data font	Fuente de datos
+	Data table	Tabla de datos
+	Date added	Fecha de adición
+	Default	Predeterminado
+	Default (bundled: {font})	Predeterminada (incluida: {font})
+	Default ({font})	Predeterminada ({font})
+	Default Swatches	Muestras predeterminadas
+	Delete	Eliminar
+	Delete Anchor Points	Eliminar puntos de ancla
+	Delete Brush	Eliminar pincel
+	Delete Data Table	Eliminar tabla de datos
+	Delete Ease Point	Eliminar punto de suavizado
+	Delete Envelope Point	Eliminar punto de envolvente
+	Delete Filter Preset	Eliminar ajuste de filtros
+	Delete Guide	Eliminar guía
+	Delete Layer	Eliminar capa
+	Delete Motion Path Points	Eliminar puntos de la trayectoria
+	Delete Point	Eliminar punto
+	Delete Points	Eliminar puntos
+	Delete Preset	Eliminar ajuste preestablecido
+	Delete Saved Command	Eliminar comando guardado
+	Delete Saved Ease	Eliminar suavizado guardado
+	Delete Scene	Eliminar escena
+	Delete Sound	Eliminar sonido
+	Delete Swatch	Eliminar muestra
+	Delete Unused Items	Eliminar elementos sin usar
+	Delete Unused Items…	Eliminar elementos sin usar…
+	Delete Width Point	Eliminar punto de anchura
+	Delete for Good	Eliminar para siempre
+	Delete layer	Eliminar capa
+	Delete template {name}	Eliminar la plantilla {name}
+	Delete the selected swatch	Eliminar la muestra seleccionada
+	Delete this autosaved copy	Eliminar esta copia guardada automáticamente
+	Delete this guide	Eliminar esta guía
+	Delete this keyframe's script	Eliminar el script de este fotograma clave
+	Delete this template and its picture (asks first)	Eliminar esta plantilla y su imagen (pregunta antes)
+	Delete whole fills and lines	Eliminar rellenos y líneas completos
+	Delete {axis} guide {n}	Eliminar la guía {axis} {n}
+	Delete “{name}”	Eliminar “{name}”
+	Deleted the preset “{name}”	Se eliminó el ajuste “{name}”
+	Deleted “{name}”	Se eliminó “{name}”
+	Delete…	Eliminar…
+	Depth	Profundidad
+	Depth key	Tecla de profundidad
+	Depth of {layer}	Profundidad de {layer}
+	Descending: click for ascending	Descendente: haz clic para ascendente
+	Deselect All	Deseleccionar todo
+	Deselected {name}	Se deseleccionó {name}
+	Designer	Diseñador
+	Desktop app (source)	App de escritorio (código)
+	Dim Stage	Atenuar escenario
+	DirectX 12	DirectX 12
+	Direction	Dirección
+	Disable All	Desactivar todo
+	Discard	Descartar
+	Discard Array and Quit	Descartar matriz y salir
+	Discard {name}…	Descartar {name}…
+	Discarded the autosaved copy	Se descartó la copia guardada automáticamente
+	Discard…	Descartar…
+	Distance	Distancia
+	Distort	Distorsionar
+	Distribute Horizontal Centers	Distribuir centros horizontales
+	Distribute Vertical Centers	Distribuir centros verticales
+	Distribute to Keyframes	Distribuir en fotogramas clave
+	Distribute to Layers	Distribuir en capas
+	Distribution	Distribución
+	Dock	Acoplar
+	Dock Above the Stage	Acoplar encima del escenario
+	Dock Below the Stage	Acoplar debajo del escenario
+	Dock Left	Acoplar a la izquierda
+	Dock Right	Acoplar a la derecha
+	Document	Documento
+	Document Settings	Ajustes del documento
+	Document class	Clase del documento
+	Document swatches (Window › Swatches)	Muestras del documento (Ventana › Muestras)
+	Documents	Documentos
+	Documents you open or save show here, with a picture of their first frame.	Los documentos que abras o guardes aparecen aquí, con una imagen de su primer fotograma.
+	Don't Save	No guardar
+	Don't ask again this session	No volver a preguntar en esta sesión
+	Don't close gaps	No cerrar huecos
+	Dot spacing	Espaciado de puntos
+	Down	Abajo
+	Downloading and verifying the update…	Descargando y verificando la actualización…
+	Drag	Arrastrar
+	Drag Bone	Arrastrar hueso
+	Draw without this colour	Dibujar sin este color
+	Drawing	Dibujo
+	Drawing Object	Objeto de dibujo
+	Drawing, image or sound	Dibujo, imagen o sonido
+	Draws a regular polygon.	Dibuja un polígono regular.
+	Draws a star.	Dibuja una estrella.
+	Drift	Deriva
+	Drop	Gota
+	Duplicate	Duplicar
+	Duplicate Scene	Duplicar escena
+	Duplicate Swatch	Duplicar muestra
+	Duplicate Symbol	Duplicar símbolo
+	Duplicate the selected swatch	Duplicar la muestra seleccionada
+	Duration (frames)	Duración (fotogramas)
+	Duration (seconds)	Duración (segundos)
+	Dynamic text	Texto dinámico
+	Each object's centre	Centro de cada objeto
+	Each object's own point	Punto propio de cada objeto
+	Earlier	Antes
+	Earlier frames	Fotogramas anteriores
+	Ease	Suavizado
+	Ease Properties Separately	Suavizar propiedades por separado
+	Ease each property separately	Suavizar cada propiedad por separado
+	Ease point	Punto de suavizado
+	Eased separately: {groups}	Suavizado por separado: {groups}
+	Eases	Suavizados
+	Easing	Suavizado
+	Easing mode	Modo de suavizado
+	Edit	Edición
+	Edit Document	Editar documento
+	Edit Ease…	Editar suavizado…
+	Edit Envelope — {name}	Editar envolvente — {name}
+	Edit Envelope…	Editar envolvente…
+	Edit Grid	Editar cuadrícula
+	Edit Grid…	Editar cuadrícula…
+	Edit Guides	Editar guías
+	Edit Guides…	Editar guías…
+	Edit Motion Path	Editar trayectoria
+	Edit Multiple Frames	Editar varios fotogramas
+	Edit Multiple Frames: {first}–{last}	Editar varios fotogramas: {first}–{last}
+	Edit Path	Editar trazado
+	Edit Symbol	Editar símbolo
+	Edit Symbols	Editar símbolos
+	Edit Text	Editar texto
+	Edit actions	Editar acciones
+	Edit event	Editar evento
+	Edit script	Editar script
+	Edit sound envelope	Editar envolvente de sonido
+	Edit the property curves	Editar las curvas de propiedades
+	Edit this saved ease	Editar este suavizado guardado
+	Editing	Edición
+	Edit…	Editar…
+	Effect	Efecto
+	Embed	Incrustar
+	Embed characters	Incrustar caracteres
+	Empty text	Texto vacío
+	Enable	Activar
+	Enable All	Activar todo
+	Enable Filter	Activar filtro
+	Enable Springs	Activar resortes
+	Enable guides for 9-slice scaling	Activar guías de escala en 9 sectores
+	Enable springs	Activar resortes
+	End	Fin
+	End X	X final
+	End Y	Y final
+	End angle	Ángulo final
+	Engine crates (source)	Crates del motor (código)
+	Enter confirms · Esc cancels	Intro confirma · Esc cancela
+	Enter saves · Esc cancels	Intro guarda · Esc cancela
+	Entry	Entrada
+	Entry point	Punto de entrada
+	Envelope	Envolvente
+	Envelope Point	Punto de envolvente
+	Erase Everything	Borrar todo
+	Erase Everything…	Borrar todo…
+	Erase mode	Modo de borrado
+	Erased. {undo} to undo.	Borrado. {undo} para deshacer.
+	Eraser	Borrador
+	Eraser size	Tamaño del borrador
+	Eraser size ({keys})	Tamaño del borrador ({keys})
+	Eraser size {size} px	Tamaño del borrador {size} px
+	Essentials	Esenciales
+	Events	Eventos
+	Every	Cada
+	Every N	Cada N
+	Every frame of the movie	Cada fotograma de la película
+	Every frame of the timeline	Cada fotograma de la línea de tiempo
+	Exit	Salir
+	Expand	Expandir
+	Expand All Folders	Expandir todas las carpetas
+	Expand Fill	Expandir relleno
+	Expand Fill…	Expandir relleno…
+	Expand the Dock	Expandir el acoplamiento
+	Expand the dock	Expandir el acoplamiento
+	Export	Exportar
+	Export Audio…	Exportar audio…
+	Export Brushes	Exportar pinceles
+	Export Current Theme	Exportar tema actual
+	Export Filter Presets	Exportar ajustes de filtros
+	Export PNG sequence to folder	Exportar secuencia PNG a carpeta
+	Export Presets…	Exportar ajustes…
+	Export SVG sequence to folder	Exportar secuencia SVG a carpeta
+	Export Swatches	Exportar muestras
+	Export Swatches…	Exportar muestras…
+	Export animated GIF	Exportar GIF animado
+	Export animated WebP (lossless, transparent)	Exportar WebP animado (sin pérdida, transparente)
+	Export cancelled: nothing was written	Exportación cancelada: no se escribió nada
+	Export frame as PNG	Exportar fotograma como PNG
+	Export frame as SVG	Exportar fotograma como SVG
+	Export swatches (a swatch file)	Exportar muestras (un archivo de muestras)
+	Export to	Exportar a
+	Export {format}	Exportar {format}
+	Exported {path}	Se exportó {path}
+	Exported {path} ({secs} s).	Se exportó {path} ({secs} s).
+	Exported {path} ({size} KB)	Se exportó {path} ({size} KB)
+	Exported {path} to your downloads	Se exportó {path} a tus descargas
+	Export…	Exportar…
+	Extend	Alargar
+	Extra start gap	Espacio inicial extra
+	Eyedropper	Cuentagotas
+	Fade by Distance	Desvanecer por distancia
+	Failed	No superada
+	Farther	Más lejos
+	Faucet	Grifo
+	Few corners	Pocas esquinas
+	Field height	Alto del campo
+	Field size	Tamaño del campo
+	Field width	Ancho del campo
+	File	Archivo
+	File dialogs	Diálogos de archivo
+	File › Save as Template keeps the open document here, with a picture, to start from again.	Archivo › Guardar como plantilla guarda aquí el documento abierto, con una imagen, para volver a empezar desde él.
+	File › Start Screen brings it back	Archivo › Pantalla de inicio la vuelve a mostrar
+	Files	Archivos
+	Fill	Relleno
+	Fill Colour	Color de relleno
+	Fill alpha	Alfa del relleno
+	Fill bitmap	Mapa de bits de relleno
+	Fill colour	Color de relleno
+	Fill colour picker	Selector de color de relleno
+	Fill on/off	Relleno activado/desactivado
+	Fill type: {kind}	Tipo de relleno: {kind}
+	Fills	Rellenos
+	Filter Presets	Ajustes de filtros
+	Filter blur	Desenfoque del filtro
+	Filter by name or key…	Filtrar por nombre o tecla…
+	Filter colour	Color del filtro
+	Filter colour keyframe	Fotograma clave del color del filtro
+	Filter fonts	Filtrar fuentes
+	Filter fonts…	Filtrar fuentes…
+	Filter offset	Desplazamiento del filtro
+	Filter options	Opciones del filtro
+	Filter preset file	Archivo de ajustes de filtros
+	Filter preset name	Nombre del ajuste de filtros
+	Filter quality	Calidad del filtro
+	Filter shortcuts	Filtrar atajos
+	Filter strength	Intensidad del filtro
+	Filter type	Tipo de filtro
+	Filters	Filtros
+	Find	Buscar
+	Find Next	Buscar siguiente
+	Find Previous	Buscar anterior
+	Find and Replace	Buscar y reemplazar
+	First frame	Primer fotograma
+	First frame of the span	Primer fotograma del tramo
+	First key of the span	Primera clave del tramo
+	First-line indent	Sangría de primera línea
+	Fit	Ajustar
+	Fit Stage in Window	Ajustar escenario a la ventana
+	Fit in Window	Encajar en la ventana
+	Fit in window	Ajustar a la ventana
+	Fit stage in window	Ajustar escenario a la ventana
+	Flip	Voltear
+	Flip Horizontal	Voltear horizontalmente
+	Flip Vertical	Voltear verticalmente
+	Flip on Reverse	Voltear al invertir
+	Float	Coma flotante
+	Float in a Window	Flotar en una ventana
+	Focal point	Punto focal
+	Focused point	Punto enfocado
+	Fold Group	Plegar grupo
+	Fold this panel group	Plegar este grupo de paneles
+	Fold {filter}	Plegar {filter}
+	Folder	Carpeta
+	Follow system	Seguir al sistema
+	Follows	Sigue
+	Font	Fuente
+	Font size	Tamaño de fuente
+	Font to find	Fuente a buscar
+	Font to replace with	Fuente de reemplazo
+	Fonts	Fuentes
+	Formats	Formatos
+	Frame	Marco
+	Frame Colour Effect	Efecto de color del fotograma
+	Frame Effects	Efectos del fotograma
+	Frame Label	Etiqueta del fotograma
+	Frame Picker	Selector de fotogramas
+	Frame Picker Panel	Panel Selector de fotogramas
+	Frame for the {mouth} mouth	Fotograma para la boca {mouth}
+	Frame label	Etiqueta del fotograma
+	Frame labels	Etiquetas de fotogramas
+	Frame number	Número de fotograma
+	Frame rate	Velocidad de fotogramas
+	Frame script	Script del fotograma
+	Frame scripts and instance actions	Scripts de fotogramas y acciones de instancias
+	Frame shown	Fotograma mostrado
+	Frame shown on the stage	Fotograma mostrado en el escenario
+	Frame step	Paso de fotograma
+	Frame to publish	Fotograma a publicar
+	Frame view	Vista de fotogramas
+	Frame zoom	Zoom de fotogramas
+	Frame {a}	Fotograma {a}
+	Frame {done} of {total}	Fotograma {done} de {total}
+	Frame {frame}	Fotograma {frame}
+	Frame {frame}: {label}	Fotograma {frame}: {label}
+	Frame {n}	Fotograma {n}
+	Frame {n}: {label}	Fotograma {n}: {label}
+	Frames	Fotogramas
+	Frames between keys	Fotogramas entre claves
+	Frames in the document	Fotogramas del documento
+	Frames in the span	Fotogramas del tramo
+	Frames of {name}	Fotogramas de {name}
+	Frames read	Fotogramas leídos
+	Frames shown each second	Fotogramas mostrados por segundo
+	Frames to show	Fotogramas a mostrar
+	Frames {a}–{b}	Fotogramas {a}–{b}
+	Free Transform	Transformación libre
+	From {file}	De {file}
+	Front, three-quarter, side and back views side by side, on head-height guides eight heads tall	Vistas de frente, tres cuartos, perfil y espalda una junto a otra, con guías de ocho cabezas de alto
+	Full HD video	Video Full HD
+	GPU starting	Iniciando GPU
+	Gap length	Longitud del hueco
+	Gap size	Tamaño del hueco
+	Get Layer Effects	Obtener efectos de la capa
+	Get Layer Properties	Obtener propiedades de la capa
+	Give the workspace a name	Ponle un nombre al espacio de trabajo
+	Global	Global
+	Glow options	Opciones de resplandor
+	Go to	Ir a
+	Go to First Frame	Ir al primer fotograma
+	Go to Found Item	Ir al elemento encontrado
+	Go to Frame	Ir al fotograma
+	Go to Last Frame	Ir al último fotograma
+	Go to Scene	Ir a la escena
+	Go to the next result	Ir al siguiente resultado
+	Go to the previous result	Ir al resultado anterior
+	Gradient	Degradado
+	Gradient Transform	Transformar degradado
+	Gradient swatch: {name}	Muestra de degradado: {name}
+	Gradient swatches	Muestras de degradado
+	Gradient: add a colour stop	Degradado: añadir una parada de color
+	Graphic	Gráfico
+	Graphic: missing	Gráfico: falta
+	Graphic: {name}	Gráfico: {name}
+	Graphics card (GPU)	Tarjeta gráfica (GPU)
+	Graphite	Grafito
+	Green	Verde
+	Green multiplier	Multiplicador verde
+	Green offset	Desplazamiento verde
+	Grid	Cuadrícula
+	Grid colour	Color de la cuadrícula
+	Group	Agrupar
+	Guide	Guía
+	Guide colour	Color de las guías
+	Guide layer	Capa guía
+	Guided	Guiada
+	Guides	Guías
+	Guides in this scene	Guías en esta escena
+	Guides x	Guías x
+	Guides y	Guías y
+	HD video	Video HD
+	HTML canvas	Lienzo HTML
+	Hand	Mano
+	Height	Altura
+	Help	Ayuda
+	Help for This	Ayuda sobre esto
+	Hex colour	Color hexadecimal
+	Hex colour: #rrggbb	Color hexadecimal: #rrggbb
+	Hide Array Handles	Ocultar tiradores de matriz
+	Hide Built-in Filter Preset	Ocultar ajuste de filtros incluido
+	Hide Edges	Ocultar bordes
+	Hide Panels	Ocultar paneles
+	Hide Panels / Show Panels	Ocultar / mostrar paneles
+	Hide all layers	Ocultar todas las capas
+	Hide object	Ocultar objeto
+	High	Alta
+	High contrast	Alto contraste
+	Highlight	Iluminación
+	History	Historial
+	History Panel	Panel Historial
+	Hit	Zona activa
+	Hold Keyframes	Mantener fotogramas clave
+	Hold each mouth	Mantener cada boca
+	Horizontal	Horizontal
+	Horizontal Center	Centro horizontal
+	Horizontal ruler	Regla horizontal
+	Horizontal spacing	Espaciado horizontal
+	Hue	Tono
+	Image added to the Library	Imagen añadida a la biblioteca
+	Immediate	Inmediato
+	Import	Importar
+	Import Again…	Importar de nuevo…
+	Import Brushes	Importar pinceles
+	Import Data Table…	Importar tabla de datos…
+	Import Filter Presets	Importar ajustes de filtros
+	Import Presets…	Importar ajustes preestablecidos…
+	Import Swatches	Importar muestras
+	Import Swatches…	Importar muestras…
+	Import Video	Importar video
+	Import as	Importar como
+	Import cancelled. Nothing was changed.	Importación cancelada. No se cambió nada.
+	Import the sound track	Importar la pista de sonido
+	Import to Library…	Importar a la biblioteca…
+	Imported	Importado
+	Importing Video	Importando video
+	Import…	Importar…
+	In	Acercar
+	In point	Punto de entrada
+	In silence	En silencio
+	In {folder}	En {folder}
+	Include sound	Incluir sonido
+	Include sounds	Incluir sonidos
+	Indent	Aumentar sangría
+	Ink	Tinta
+	Ink Bottle	Bote de tinta
+	Inner	Interior
+	Inner radius	Radio interior
+	Input text	Texto de entrada
+	Input text (unnamed)	Texto de entrada (sin nombre)
+	Input text “{name}”	Texto de entrada “{name}”
+	Insert	Insertar
+	Insert blank keyframe	Insertar fotograma clave vacío
+	Insert frame	Insertar fotograma
+	Insert keyframe	Insertar fotograma clave
+	Inset	Recuadro
+	Inside and outside the edge	Dentro y fuera del borde
+	Inside the artwork's edge	Dentro del borde de la ilustración
+	Install Plug-in…	Instalar plugin…
+	Install plug-in (.wasm file)	Instalar complemento (archivo .wasm)
+	Instance	Instancia
+	Instance Name	Nombre de instancia
+	Instance name	Nombre de instancia
+	Instance names	Nombres de instancia
+	Instances	Instancias
+	Interface font	Fuente de la interfaz
+	Interface language	Idioma de la interfaz
+	Interface scale	Escala de la interfaz
+	Intersect	Intersecar
+	Italic	Cursiva
+	Item to find	Elemento a buscar
+	Item to replace with	Elemento de reemplazo
+	Jellyon couldn't start	Jellyon no pudo iniciar
+	Jellyon document	Documento de Jellyon
+	Jellyon has no settings folder.	Jellyon no tiene carpeta de ajustes.
+	Jellyon: Apache License 2.0	Jellyon: Licencia Apache 2.0
+	Jellyon: MIT License	Jellyon: Licencia MIT
+	Join	Unir
+	Join Motion	Unir movimiento
+	Joint Limits	Límites de la articulación
+	Joint Translation	Traslación de la articulación
+	Joint X translation	Traslación X de la articulación
+	Joint X translation maximum	Traslación X máxima de la articulación
+	Joint X translation minimum	Traslación X mínima de la articulación
+	Joint Y translation	Traslación Y de la articulación
+	Joint Y translation maximum	Traslación Y máxima de la articulación
+	Joint Y translation minimum	Traslación Y mínima de la articulación
+	Joint maximum angle	Ángulo máximo de la articulación
+	Joint minimum angle	Ángulo mínimo de la articulación
+	Joint slide X	Deslizamiento X de la articulación
+	Joint slide Y	Deslizamiento Y de la articulación
+	Keep	Conservar
+	Keep Area	Mantener área
+	Keep Editing	Seguir editando
+	Keep Settings	Mantener ajustes
+	Keep area	Mantener área
+	Keep area: follows Scale X	Mantener área: sigue a Escala X
+	Keep area: follows Scale Y	Mantener área: sigue a Escala Y
+	Keep it at the top of the list	Mantenerlo arriba en la lista
+	Key	Clave
+	Key column	Columna clave
+	Key every	Clave cada
+	Keyboard Shortcuts	Métodos abreviados de teclado
+	Keyboard shortcuts (this editor)	Atajos de teclado (este editor)
+	Keyframe	Fotograma clave
+	Keyframes	Fotogramas clave
+	Keyframes Only	Solo fotogramas clave
+	Keyframes only	Solo fotogramas clave
+	Keys	Teclas
+	Kind	Tipo
+	Knockout	Extraer
+	Label	Etiqueta
+	Language	Idioma
+	Large	Grande
+	Largest size	Tamaño máximo
+	Largest size (pixels)	Tamaño máximo (píxeles)
+	Lasso	Lazo
+	Lasso Selection	Selección con lazo
+	Last frame	Último fotograma
+	Last key of the span	Última clave del tramo
+	Later	Más tarde
+	Later frames	Fotogramas posteriores
+	Layer	Capa
+	Layer Colour	Color de la capa
+	Layer Colour Effect	Efecto de color de la capa
+	Layer Depth	Profundidad de capa
+	Layer Depth Panel	Panel Profundidad de capa
+	Layer Depths	Profundidades de capa
+	Layer Effects	Efectos de capa
+	Layer Height	Alto de la capa
+	Layer Opacity	Opacidad de la capa
+	Layer Parents	Padres de capa
+	Layer Properties	Propiedades de capa
+	Layer Type	Tipo de capa
+	Layer Volume	Volumen de la capa
+	Layer colour	Color de la capa
+	Layer colour as hex	Color de la capa en hexadecimal
+	Layer colour {hex}	Color de la capa {hex}
+	Layer depth	Profundidad de capa
+	Layer effects	Efectos de capa
+	Layer height	Alto de la capa
+	Layer name	Nombre de la capa
+	Layer names	Nombres de capas
+	Layer opacity	Opacidad de la capa
+	Layer opacity (percent)	Opacidad de la capa (porcentaje)
+	Layer that gets the keys	Capa que recibe las claves
+	Layer volume	Volumen de la capa
+	Layer {layer}	Capa {layer}
+	Layers	Capas
+	Layers and frames	Capas y fotogramas
+	Leaderboard banner	Banner horizontal
+	Left	Izquierda
+	Left 9-slice guide	Guía izquierda de 9 sectores
+	Left channel	Canal izquierdo
+	Left channel volume	Volumen del canal izquierdo
+	Left margin	Margen izquierdo
+	Left out {files}: {why}	Se omitió {files}: {why}
+	Legal compliance	Cumplimiento legal
+	Length	Longitud
+	Length (seconds, 0 for all)	Duración (segundos, 0 para todo)
+	Length of each dash	Longitud de cada guion
+	Length of each gap	Longitud de cada hueco
+	Let it move down the list again	Dejar que vuelva a bajar en la lista
+	Letter spacing	Espaciado entre letras
+	Letters	Cartas
+	Library	Biblioteca
+	Library (top level)	Biblioteca (nivel superior)
+	Library Panel	Panel Biblioteca
+	Library folder	Carpeta de la biblioteca
+	Library name	Nombre de la biblioteca
+	Library options	Opciones de la biblioteca
+	Library…	Biblioteca…
+	Licenses & Notices	Licencias y avisos
+	Light	Claro
+	Limits	Límites
+	Limits X	Límites X
+	Limits Y	Límites Y
+	Line	Línea
+	Line spacing	Interlineado
+	Line type	Tipo de línea
+	Line {line}, column {column}: {message}	Línea {line}, columna {column}: {message}
+	Linear	Lineal
+	Linear RGB	RGB lineal
+	Linear gradient	Degradado lineal
+	Linear gradient, {n} colours	Degradado lineal, {n} colores
+	Lines	Líneas
+	Link	Vínculo
+	Linkage class	Clase de vinculación
+	Lip Sync…	Sincronía labial…
+	Lip sync	Sincronía labial
+	Lip-sync mouth chart	Tabla de bocas para sincronía labial
+	List	Lista
+	List Actions	Listar acciones
+	List Frame Scripts	Listar scripts de fotogramas
+	List History Steps	Listar pasos del historial
+	List Library	Listar biblioteca
+	Load Default Swatches	Cargar muestras predeterminadas
+	Lock	Bloquear
+	Lock Fill	Bloquear relleno
+	Lock Guides	Bloquear guías
+	Lock all layers	Bloquear todas las capas
+	Lock fill	Bloquear relleno
+	Lock guides	Bloquear guías
+	Lock row and column counts	Bloquear número de filas y columnas
+	Lock scale	Bloquear escala
+	Lock spacing	Bloquear espaciado
+	Lock {name}	Bloquear {name}
+	Lock/Unlock Layer	Bloquear/desbloquear capa
+	Logs	Registros
+	Look in	Buscar en
+	Loop	Bucle
+	Loop Playback	Reproducción en bucle
+	Loop forever	Repetir siempre
+	Loop playback	Reproducción en bucle
+	Looping	Repetición
+	Looping of the selected instance	Repetición de la instancia seleccionada
+	Lottie animation	Animación Lottie
+	Low	Baja
+	Lowercase (a–z)	Minúsculas (a–z)
+	Luminance	Luminancia
+	Magic Wand	Varita mágica
+	Make Corner	Hacer esquina
+	Make Smooth	Hacer suave
+	Manage Plug-ins…	Administrar complementos…
+	Manage Saved Commands	Administrar comandos guardados
+	Manage Saved Commands…	Administrar comandos guardados…
+	Manage Workspaces	Administrar espacios de trabajo
+	Manage Workspaces…	Administrar espacios de trabajo…
+	Many corners	Muchas esquinas
+	Margins	Márgenes
+	Markers	Marcadores
+	Marquee Takes Touched Objects	El marco toma objetos tocados
+	Mask	Máscara
+	Mask Type	Tipo de máscara
+	Mask layer	Capa de máscara
+	Mask type	Tipo de máscara
+	Masked	Enmascarada
+	Match Brush tip	Igualar punta del pincel
+	Match Height	Igualar alto
+	Match Width	Igualar ancho
+	Match Width and Height	Igualar ancho y alto
+	Match case	Match case
+	Max characters	Máximo de caracteres
+	Medium	Media
+	Merge Shapes	Combinar formas
+	Merge on Multiple Frames	Combinar en varios fotogramas
+	Mesh	Malla
+	Mesh resolution	Resolución de la malla
+	Message	Mensaje
+	Metal	Metal
+	Middle-drag	Arrastre con botón central
+	Minimum area	Área mínima
+	Missing	Falta
+	Miter	Inglete
+	Miter limit	Límite de inglete
+	Mixer	Mezclador
+	Mode	Modo
+	Modify	Modificar
+	Mono	Mono
+	More	Más
+	More…	Más…
+	Morphs one shape into another	Transforma una forma en otra
+	Motion	Movimiento
+	Motion Editor	Editor de movimiento
+	Motion Editor Panel	Panel Editor de movimiento
+	Motion Tween	Interpolación de movimiento
+	Motion path start X	Inicio X de la trayectoria
+	Motion path start Y	Inicio Y de la trayectoria
+	Motion tween	Interpolación de movimiento
+	Motion tween curve	Curva de interpolación de movimiento
+	Mouse	Ratón
+	Move	Mover
+	Move 9-Slice Guide	Mover guía de 9 sectores
+	Move Armature	Mover esqueleto
+	Move Camera	Mover cámara
+	Move Down	Bajar
+	Move Ease Handle	Mover tirador de suavizado
+	Move Ease Point	Mover punto de suavizado
+	Move Envelope Point	Mover punto de envolvente
+	Move Filter	Mover filtro
+	Move Guide	Mover guía
+	Move Handle	Mover tirador
+	Move In Point	Mover punto de entrada
+	Move Keyframes	Mover fotogramas clave
+	Move Layer Down	Bajar capa
+	Move Layer To	Mover capa a
+	Move Layer Up	Subir capa
+	Move Motion Path	Mover trayectoria
+	Move Out Point	Mover punto de salida
+	Move Point	Mover punto
+	Move Points	Mover puntos
+	Move Property Keyframes	Mover fotogramas clave de propiedad
+	Move Saved Command	Mover comando guardado
+	Move Scene Earlier	Mover escena antes
+	Move Scene Later	Mover escena después
+	Move Shape Hint	Mover consejo de forma
+	Move Spans	Mover tramos
+	Move Swatch	Mover muestra
+	Move Transformation Point	Mover punto de transformación
+	Move Up	Subir
+	Move Warp Pin	Mover chincheta de deformación
+	Move array stop	Mover parada de matriz
+	Move colour stop	Mover parada de color
+	Move down	Bajar
+	Move layer down	Bajar capa
+	Move layer up	Subir capa
+	Move on Multiple Frames	Mover en varios fotogramas
+	Move property keyframes	Mover fotogramas clave de propiedad
+	Move to	Mover a
+	Move to Folder	Mover a carpeta
+	Move up	Subir
+	Move “{name}” down	Bajar “{name}”
+	Move “{name}” up	Subir “{name}”
+	Moves, scales, rotates and recolours	Mueve, escala, rota y cambia de color
+	Movie Explorer	Explorador de película
+	Movie clip	Clip de película
+	Movie clip (unnamed)	Clip de película (sin nombre)
+	Movie clip “{name}”	Clip de película “{name}”
+	Movie clip: {name}	Clip de película: {name}
+	Multiline	Línea múltiple
+	Multiline no wrap	Multilínea sin ajuste
+	Multiple passes	Varias pasadas
+	Must be close	Debe estar cerca
+	Mute	Silenciar
+	Mute Sounds	Silenciar sonidos
+	Mute layer	Silenciar capa
+	Mute sounds	Silenciar sonidos
+	Mute {name}	Silenciar {name}
+	Mute/Unmute Layer	Silenciar/activar capa
+	My Templates	Mis plantillas
+	My templates	Mis plantillas
+	Name	Nombre
+	Name for the brush	Nombre del pincel
+	Nearer	Más cerca
+	Never saved	Nunca guardado
+	New Folder	Nueva carpeta
+	New Layer	Nueva capa
+	New Scene	Nueva escena
+	New Symbol	Nuevo símbolo
+	New Symbol…	Nuevo símbolo…
+	New Text	Texto nuevo
+	New document	Documento nuevo
+	New from template {name}	Nuevo desde la plantilla {name}
+	New guide direction	Dirección de la guía nueva
+	New guide position	Posición de la guía nueva
+	New layer	Capa nueva
+	New name for “{name}”	Nuevo nombre para “{name}”
+	New preset name	Nombre del ajuste nuevo
+	New {name}, {size}	Nuevo {name}, {size}
+	Next Document	Documento siguiente
+	Next Frame	Fotograma siguiente
+	Next Keyframe	Fotograma clave siguiente
+	Next Panel	Panel siguiente
+	Next Scene	Escena siguiente
+	Next Transformation Origin	Siguiente origen de transformación
+	Next frame	Fotograma siguiente
+	No Ease	Sin suavizado
+	No Parent	Sin padre
+	No autosaved work to recover	No hay trabajo guardado automáticamente para recuperar
+	No colour	Sin color
+	No ease: a steady speed	Sin suavizado: velocidad constante
+	No fill	Sin relleno
+	No matching commands	No hay comandos coincidentes
+	No plug-ins installed yet	Aún no hay complementos instalados
+	No sound: {error}	Sin sonido: {error}
+	None	Ninguno
+	Normal	Normal
+	Not Now	Ahora no
+	Not made yet	Aún no creado
+	Not saved yet	Aún sin guardar
+	Nothing found	Nothing found
+	Nothing matches the search.	Nada coincide con la búsqueda.
+	Nudge selection 1 px	Mover selección 1 px
+	Nudge selection 10 px	Mover selección 10 px
+	Number of points	Número de puntas
+	Number of sides	Número de lados
+	Number of steps	Número de pasos
+	Numerals (0–9)	Números (0–9)
+	OK	Aceptar
+	Object	Objeto
+	Object Drawing	Dibujo de objetos
+	Object drawing	Dibujo de objetos
+	Object that gets the keys	Objeto que recibe las claves
+	Off	Desactivado
+	Off: transparent	Desactivado: transparente
+	Offset	Desplazamiento
+	Offset Columns	Desplazar columnas
+	Offset Rows	Desplazar filas
+	Offset along the path	Desplazamiento a lo largo del trazado
+	Offset of the value	Desplazamiento del valor
+	On	Activado
+	On change	Al cambiar
+	On click	Al hacer clic
+	On pointer out	Al salir el puntero
+	On pointer over	Al pasar el puntero
+	On press	Al presionar
+	On release	Al soltar
+	On {event}: {actions}	Al {event}: {actions}
+	One play: {length} of {total}	Una reproducción: {length} de {total}
+	One radius for all corners	Un radio para todas las esquinas
+	Onion All	Papel cebolla en todo
+	Onion Skin	Papel cebolla
+	Onion Skin Layer	Capa de papel cebolla
+	Onion Skin On / Off	Papel cebolla activado / desactivado
+	Onion Skin Options	Opciones de papel cebolla
+	Onion end marker	Marcador final de papel cebolla
+	Onion skin	Papel cebolla
+	Onion skin options	Opciones de papel cebolla
+	Onion skin this layer	Papel cebolla en esta capa
+	Onion skin {name}	Papel cebolla en {name}
+	Onion start marker	Marcador inicial de papel cebolla
+	Onion {n}	Papel cebolla {n}
+	Opacity	Opacidad
+	Open	Abrir
+	Open Recent	Abrir recientes
+	Open Themes Folder	Abrir carpeta de temas
+	Open document	Documento abierto
+	Open documents	Documentos abiertos
+	Open folder	Abrir carpeta
+	Open it as unsaved work	Abrirlo como trabajo sin guardar
+	Open {label}	Abrir {label}
+	Open {name}	Abrir {name}
+	Open {name}, pinned	Abrir {name}, fijado
+	OpenGL	OpenGL
+	Opened	Abierto
+	Opened document	Documento abierto
+	Opened the plug-ins folder	Se abrió la carpeta de complementos
+	Opened the themes folder: {path}	Se abrió la carpeta de temas: {path}
+	Open…	Abrir…
+	Optimize Curves	Optimizar curvas
+	Optimize Curves…	Optimizar curvas…
+	Options	Opciones
+	Or after	O después
+	Or drop a document anywhere on this window.	O suelta un documento en cualquier parte de esta ventana.
+	Orient to Path	Orientar al trazado
+	Orient to path	Orientar al trazado
+	Other	Otro
+	Out	Alejar
+	Out point	Punto de salida
+	Outline Layer	Capa en contorno
+	Outline colour	Color del contorno
+	Outline {name}	Contorno de {name}
+	Outlines	Contornos
+	Output	Salida
+	Output Panel	Panel Salida
+	Outside the artwork's edge	Fuera del borde de la ilustración
+	Oval	Óvalo
+	Oval Primitive	Óvalo primitivo
+	Oval options	Opciones de óvalo
+	Over	Sobre
+	Overflow	Desbordamiento
+	PNG image	Imagen PNG
+	PNG sequence	Secuencia PNG
+	PNG sprite sheet	Hoja de sprites PNG
+	Padding	Margen
+	Page title	Título de la página
+	Paint Brush	Pincel
+	Paint Bucket	Bote de pintura
+	Paint Weights	Pintar pesos
+	Paint mode	Modo de pintura
+	Pan with any tool	Desplazar con cualquier herramienta
+	Parent	Padre
+	Parent Layer	Capa padre
+	Parent layer	Capa padre
+	Parent of {name}: none	Padre de {name}: ninguno
+	Parent of {name}: {parent}	Padre de {name}: {parent}
+	Parenting View	Vista de jerarquía
+	Parenting view	Vista de jerarquía
+	Password	Contraseña
+	Paste Ease	Pegar suavizado
+	Paste Filters	Pegar filtros
+	Paste Frames	Pegar fotogramas
+	Paste in Center	Pegar en el centro
+	Paste in Place	Pegar en contexto
+	Pasted image	Imagen pegada
+	Path	Trazado
+	Path start	Inicio del trazado
+	Pen	Pluma
+	Pen Path	Trazado de pluma
+	Pencil	Lápiz
+	Pencil Stroke	Trazo de lápiz
+	Per Segment	Por segmento
+	Performance & budgets	Rendimiento y presupuestos
+	Pick a size to start a new animation, or open one you made. Esc goes back to the document.	Elige un tamaño para empezar una animación nueva o abre una que ya hiciste. Esc vuelve al documento.
+	Pick for Save As Command	Elegir para Guardar como comando
+	Picked the bitmap fill.	Se eligió el relleno de mapa de bits.
+	Picked the fill {color}.	Se eligió el relleno {color}.
+	Picked the linear gradient.	Se eligió el degradado lineal.
+	Picked the radial gradient.	Se eligió el degradado radial.
+	Picked {colour} from the stage.	Se tomó {colour} del escenario.
+	Picture size	Tamaño de la imagen
+	Pictures	Imágenes
+	Pin	Anclar
+	Pin Bone	Fijar hueso
+	Pin Here	Fijar aquí
+	Pin Motion Path Point	Fijar punto de la trayectoria
+	Pin removed. {undo} to undo.	Chincheta eliminada. {undo} para deshacer.
+	Pin this symbol	Fijar este símbolo
+	Pin to Frame {frame}	Fijar al fotograma {frame}
+	Pinned	Anclado
+	Pinned files stay	Los archivos fijados se quedan
+	Pinned to Frame {frame}	Fijado al fotograma {frame}
+	Pins	Chinchetas
+	Pivot	Pivote
+	Pixels	Píxeles
+	Place Sound	Colocar sonido
+	Place on Stage	Colocar en el escenario
+	Place on Timeline	Colocar en la línea de tiempo
+	Place on stage	Colocar en el escenario
+	Place on timeline	Colocar en la línea de tiempo
+	Place on {layer}	Colocar en {layer}
+	Play	Reproducir
+	Play / Stop	Reproducir / Detener
+	Play once	Reproducir una vez
+	Play the sound	Reproducir el sonido
+	Playback	Reproducción
+	Playback volume	Volumen de reproducción
+	Playback volume: {pct} %	Volumen de reproducción: {pct} %
+	Playhead	Cabezal
+	Playhead (frame ruler)	Cabezal (regla de fotogramas)
+	Playing without sound: {e}	Reproduciendo sin sonido: {e}
+	Plays	Reproduce
+	Plug-in	Complemento
+	Plug-in eases	Suavizados de complementos
+	Plug-in · .{ext}	Complemento · .{ext}
+	Plug-in · {by}	Complemento · {by}
+	Plug-ins	Plugins
+	Plug-ins: {error}	Complementos: {error}
+	Point	Punto
+	Point size	Tamaño en puntos
+	Point time	Tiempo del punto
+	Point value	Valor del punto
+	Point {index} of {count}	Punto {index} de {count}
+	Points	Puntos
+	PolyStar	Poliestrella
+	Polygon	Polígono
+	Pose Armature	Posar esqueleto
+	Pose Bone	Posar hueso
+	Position	Posición
+	Position X	Posición X
+	Position Y	Posición Y
+	Preferences	Preferencias
+	Preferences…	Preferencias…
+	Preset	Ajuste preestablecido
+	Press keys…	Presiona las teclas…
+	Pressure	Presión
+	Pressure curve	Curva de presión
+	Preview	Vista previa
+	Preview Through Camera	Vista previa a través de la cámara
+	Preview is off	La vista previa está desactivada
+	Preview on the stage	Vista previa en el escenario
+	Preview through camera	Vista previa a través de la cámara
+	Previous Document	Documento anterior
+	Previous Frame	Fotograma anterior
+	Previous Keyframe	Fotograma clave anterior
+	Previous Panel	Panel anterior
+	Previous Scene	Escena anterior
+	Previous frame	Fotograma anterior
+	Primitive Options	Opciones de primitiva
+	Project Files	Archivos del proyecto
+	Project Files & Docs	Archivos y documentación del proyecto
+	Project Files & Docs…	Archivos y documentación del proyecto…
+	Project folder	Carpeta del proyecto
+	Properties	Propiedades
+	Properties Panel	Panel Propiedades
+	Properties…	Propiedades…
+	Property	Propiedad
+	Property Distribution	Distribución de propiedades
+	Property Ease	Suavizado de propiedad
+	Property Keyframe	Fotograma clave de propiedad
+	Property ease	Suavizado de propiedad
+	Property keyframe	Fotograma clave de propiedad
+	Property stops	Paradas de propiedad
+	Property the sound drives	Propiedad que controla el sonido
+	Publish	Publicar
+	Publish Settings	Ajustes de publicación
+	Publish Settings…	Ajustes de publicación…
+	Publish report	Informe de publicación
+	Publish {format}	Publicar {format}
+	Published	Publicado
+	Publishing	Publicando
+	Publishing is already running	La publicación ya está en curso
+	Publishing is running	Publicando
+	Punch	Perforar
+	Punctuation and space	Puntuación y espacio
+	Quality	Calidad
+	Quit	Salir
+	Quit Jellyon	Salir de Jellyon
+	Quit during an Array preview?	¿Salir durante una vista previa de matriz?
+	Radial	Radial
+	Radial gradient	Degradado radial
+	Radial gradient, {n} colours	Degradado radial, {n} colores
+	Radius	Radio
+	Raw Points	Puntos sin procesar
+	Read times in frames	Leer tiempos en fotogramas
+	Read times in seconds	Leer tiempos en segundos
+	Reading the sound…	Leyendo el sonido…
+	Reading the video with ffmpeg…	Leyendo el video con ffmpeg…
+	Rebind All	Revincular todo
+	Rebind all points	Revincular todos los puntos
+	Recent	Recientes
+	Recover unsaved work	Recuperar trabajo sin guardar
+	Rectangle	Rectángulo
+	Rectangle Primitive	Rectángulo primitivo
+	Rectangle banner	Banner rectangular
+	Rectangle options	Opciones de rectángulo
+	Red	Rojo
+	Red multiplier	Multiplicador rojo
+	Red offset	Desplazamiento rojo
+	Redid {action}	Se rehízo {action}
+	Redo Array edit	Rehacer edición de matriz
+	Reference layer for tracing	Capa de referencia para calcar
+	Reference video	Video de referencia
+	Reflect	Reflejar
+	Regular expression	Expresión regular
+	Release	Liberación
+	Release Text from Path	Separar texto del trazado
+	Releases	Versiones
+	Relink…	Volver a vincular…
+	Reload	Recargar
+	Reload Plug-ins	Volver a cargar plugins
+	Remote control is off: {reason}	El control remoto está desactivado: {reason}
+	Remote control on (port {port})	Control remoto activado (puerto {port})
+	Remove	Quitar
+	Remove All	Quitar todo
+	Remove All Hints	Quitar todos los consejos
+	Remove Bone	Quitar hueso
+	Remove Camera	Quitar cámara
+	Remove Data Bindings	Quitar vinculaciones de datos
+	Remove Depth Key	Quitar clave de profundidad
+	Remove Effects	Quitar efectos
+	Remove Filter	Quitar filtro
+	Remove Frame	Quitar fotograma
+	Remove Hint {letter}	Quitar consejo {letter}
+	Remove Motion Path	Quitar trayectoria
+	Remove Parent	Quitar padre
+	Remove Pin	Quitar chincheta
+	Remove Plug-in	Quitar plugin
+	Remove Property Keyframe	Quitar fotograma clave de propiedad
+	Remove Shape Hint	Quitar consejo de forma
+	Remove Sound	Quitar sonido
+	Remove Transform	Quitar transformación
+	Remove Tween	Quitar interpolación
+	Remove Video	Quitar video
+	Remove Warp	Quitar deformación
+	Remove Warp Pin	Quitar chincheta de deformación
+	Remove array stop	Quitar parada de matriz
+	Remove bone	Quitar hueso
+	Remove camera	Quitar cámara
+	Remove colour stop	Quitar parada de color
+	Remove event	Quitar evento
+	Remove from Applications Menu	Quitar del menú de aplicaciones
+	Remove script	Quitar script
+	Remove the {property} binding	Quitar la vinculación de {property}
+	Remove this action	Quitar esta acción
+	Remove this colour stop	Quitar esta parada de color
+	Remove tween	Quitar interpolación
+	Remove warp	Quitar deformación
+	Remove warp pin	Quitar chincheta de deformación
+	Remove {filter}	Quitar {filter}
+	Remove {filter} colour stop	Quitar parada de color de {filter}
+	Removed the plug-in	Se quitó el complemento
+	Removed {name}	Se quitó {name}
+	Remove…	Quitar…
+	Rename	Cambiar nombre
+	Rename Brush	Cambiar el nombre del pincel
+	Rename Filter Preset	Renombrar ajuste de filtros
+	Rename Layer	Renombrar capa
+	Rename Preset	Renombrar ajuste
+	Rename Saved Command	Renombrar comando guardado
+	Rename Saved Ease	Renombrar suavizado guardado
+	Rename Scene	Renombrar escena
+	Rename Sound	Renombrar sonido
+	Rename Swatch	Renombrar muestra
+	Rename layer	Renombrar capa
+	Rename scene	Renombrar escena
+	Rename “{name}”	Cambiar el nombre de «{name}»
+	Rename…	Cambiar nombre…
+	Renderer	Motor de dibujo
+	Rendering	Renderizado
+	Repeat	Repetir
+	Repeat or loop	Repetir o en bucle
+	Replace	Reemplazar
+	Replace All	Replace All
+	Replace with	Reemplazar por
+	Replacement text	Replacement text
+	Requirements & technology	Requisitos y tecnología
+	Reset	Restablecer
+	Reset Settings	Restablecer ajustes
+	Reset Settings to Defaults	Restablecer ajustes predeterminados
+	Reset Transformation Point	Restablecer punto de transformación
+	Reset all	Restablecer todo
+	Reset all…	Restablecer todo…
+	Reset camera	Restablecer cámara
+	Reset the remembered Array settings?	¿Restablecer los ajustes de matriz recordados?
+	Reset transformation point	Restablecer punto de transformación
+	Reset {action}	Restablecer {action}
+	Reset “{name}”	Restablecer “{name}”
+	Resize	Cambiar tamaño
+	Resize the left dock	Cambiar tamaño del acoplamiento izquierdo
+	Resize the right-hand panels	Cambiar tamaño de los paneles derechos
+	Resize {first} and {second}	Cambiar tamaño de {first} y {second}
+	Rest	Reposo
+	Restore	Restaurar
+	Restore {name}	Restaurar {name}
+	Result {n} of {total}	Resultado {n} de {total}
+	Reveal in Finder	Mostrar en Finder
+	Reverse Frames	Invertir fotogramas
+	Right	Derecha
+	Right 9-slice guide	Guía derecha de 9 sectores
+	Right channel	Canal derecho
+	Right channel volume	Volumen del canal derecho
+	Right margin	Margen derecho
+	Right-click	Clic derecho
+	Roadmap	Hoja de ruta
+	Rotate	Girar
+	Rotate 90° CCW	Rotar 90° a la izquierda
+	Rotate 90° CW	Rotar 90° en sentido horario
+	Rotate Camera	Rotar cámara
+	Rotate instances	Rotar instancias
+	Rotation	Giro
+	Rough	Áspero
+	Rough edge	Borde áspero
+	Round	Redondo
+	Roundness	Redondez
+	Row Spacing (Y)	Espacio entre filas (Y)
+	Row X Offset	Desplazamiento X de fila
+	Row Y Offset	Desplazamiento Y de fila
+	Row number	Número de fila
+	Row offset Every N	Desplazamiento de fila cada N
+	Rows	Filas
+	Rulers	Reglas
+	Rulers, Grid and Guides	Reglas, cuadrícula y guías
+	Run	Ejecutar
+	Run Command…	Ejecutar comando…
+	Run Plug-in	Ejecutar plugin
+	Run “{name}”	Ejecutar “{name}”
+	Run…	Ejecutar…
+	Rust crates: licence inventory	Crates de Rust: inventario de licencias
+	SVG image	Imagen SVG
+	Safety	Seguridad
+	Same for all	Igual para todos
+	Sample Colour	Muestrear color
+	Sample animation	Animación de ejemplo
+	Sample rate	Frecuencia de muestreo
+	Saturation	Saturación
+	Save	Guardar
+	Save All	Guardar todo
+	Save As Command	Guardar como comando
+	Save As Command…	Guardar como comando…
+	Save Brush	Guardar pincel
+	Save Ease	Guardar suavizado
+	Save Filter Preset	Guardar ajuste de filtros
+	Save Preset	Guardar ajuste preestablecido
+	Save Template	Guardar plantilla
+	Save Workspace	Guardar espacio de trabajo
+	Save Workspace…	Guardar espacio de trabajo…
+	Save as	Guardar como
+	Save as Preset…	Guardar como ajuste…
+	Save as Template	Guardar como plantilla
+	Save brush as preset	Guardar pincel como ajuste
+	Save changes to “{name}” before closing?	¿Guardar los cambios en «{name}» antes de cerrar?
+	Save document as	Guardar documento como
+	Save it in this category	Guardarlo en esta categoría
+	Saved command	Comando guardado
+	Saved command name	Nombre del comando guardado
+	Saved commands	Comandos guardados
+	Saved ease name	Nombre del suavizado guardado
+	Saved ease “{name}”	Suavizado guardado “{name}”
+	Saved eases	Suavizados guardados
+	Saved the preset “{name}”	Se guardó el ajuste “{name}”
+	Saved the template “{name}”. File › New from Template starts a document from it.	Se guardó la plantilla “{name}”. Archivo › Nuevo desde plantilla crea un documento a partir de ella.
+	Saved {path}	Guardado: {path}
+	Saved {path} to your downloads	Se guardó {path} en tus descargas
+	Saved:	Guardado:
+	Save…	Guardar…
+	Scale	Escala
+	Scale X	Escala X
+	Scale Y	Escala Y
+	Scale height	Escalar alto
+	Scale of the value	Escala del valor
+	Scale to the browser window	Escalar a la ventana del navegador
+	Scale width	Escalar ancho
+	Scaling	Escala
+	Scanning installed fonts…	Buscando fuentes instaladas…
+	Scatter	Dispersión
+	Scene	Escena
+	Screenshots	Capturas de pantalla
+	Script	Script
+	Script language	Lenguaje de script
+	Scripts	Scripts
+	Scroll the timeline	Desplazar la línea de tiempo
+	Search	Buscar
+	Search for	Buscar
+	Search the Library	Buscar en la biblioteca
+	Search the Movie Explorer	Buscar en el explorador de película
+	Search the User Guide	Buscar en la guía de usuario
+	Seconds	Segundos
+	Select All	Seleccionar todo
+	Select All Frames	Seleccionar todos los fotogramas
+	Select Connected	Seleccionar conectados
+	Select Elements	Seleccionar elementos
+	Select Layer	Seleccionar capa
+	Select Parts	Seleccionar partes
+	Select Unused Items	Seleccionar elementos sin usar
+	Select an item to preview it	Selecciona un elemento para previsualizarlo
+	Select at Point	Seleccionar en el punto
+	Select some artwork first	Primero selecciona alguna ilustración
+	Selectable	Seleccionable
+	Selected {name}	Se seleccionó {name}
+	Selection	Selección
+	Selection Tool Target	Destino de la herramienta Selección
+	Selection edges hidden	Bordes de selección ocultos
+	Selection edges shown	Bordes de selección visibles
+	Send Backward	Enviar atrás
+	Send to Back	Enviar al fondo
+	Set Actions	Definir acciones
+	Set Data Cell	Definir celda de datos
+	Set Data Table	Definir tabla de datos
+	Set Ease	Definir suavizado
+	Set Frame Script	Definir script del fotograma
+	Set Key Column	Definir columna clave
+	Set Point Weight	Definir peso del punto
+	Set Script Class	Definir clase del script
+	Set Transformation Point	Definir punto de transformación
+	Set Tween Easing	Definir suavizado de la interpolación
+	Settings	Ajustes
+	Settings…	Configuración…
+	Shadow	Sombra
+	Shadow offset	Desplazamiento de la sombra
+	Shadow options	Opciones de sombra
+	Shape	Forma
+	Shape Hints	Consejos de forma
+	Shape tween	Interpolación de forma
+	Short	Corta
+	Shortcut for “{name}”	Atajo para “{name}”
+	Shortcut…	Atajo…
+	Show	Mostrar
+	Show Array	Mostrar matriz
+	Show Array Handles	Mostrar tiradores de matriz
+	Show Folder	Mostrar carpeta
+	Show Grid	Mostrar cuadrícula
+	Show Guides	Mostrar guías
+	Show Panels	Mostrar paneles
+	Show all again	Mostrar todo de nuevo
+	Show all layers	Mostrar todas las capas
+	Show all layers as artwork	Mostrar todas las capas como ilustración
+	Show all layers as outlines	Mostrar todas las capas como contornos
+	Show border	Mostrar borde
+	Show grid	Mostrar cuadrícula
+	Show guides	Mostrar guías
+	Show in File Explorer	Mostrar en el explorador de archivos
+	Show in Folder	Mostrar en carpeta
+	Show in the Movie Explorer	Mostrar en el explorador de película
+	Show over objects	Mostrar sobre los objetos
+	Show the built-in preset {name}	Mostrar el ajuste incluido {name}
+	Show the whole sound	Mostrar todo el sonido
+	Show this screen when Jellyon starts	Mostrar esta pantalla al iniciar Jellyon
+	Show {name}	Mostrar {name}
+	Show/Hide Layer	Mostrar/ocultar capa
+	Shown	Visible
+	Shows its Up frame	Muestra su fotograma Reposo
+	Side	Lado
+	Sides	Lados
+	Silence below	Silencio por debajo de
+	Silence: the mouth at rest	Silencio: la boca en reposo
+	Single frame	Un solo fotograma
+	Single line	Una línea
+	Six 2-second panels at 1920 × 1080, labelled Panel 1 to 6, with action- and title-safe areas	Seis viñetas de 2 segundos a 1920 × 1080, numeradas del 1 al 6, con áreas seguras de acción y de título
+	Size	Tamaño
+	Skipped	Omitida
+	Slide X	Deslizar X
+	Slide Y	Deslizar Y
+	Small	Pequeño
+	Smooth	Suave
+	Smooth angle above	Ángulo suave por encima de
+	Smooth angle above, degrees	Ángulo suave por encima de, grados
+	Smooth angle below	Ángulo suave por debajo de
+	Smooth angle below, degrees	Ángulo suave por debajo de, grados
+	Smoothing	Suavizado
+	Smoothing strength	Intensidad del suavizado
+	Snap Point	Punto de ajuste
+	Snap accuracy	Precisión del ajuste
+	Snap to Grid	Ajustar a cuadrícula
+	Snap to Guides	Ajustar a las guías
+	Snap to Objects	Ajustar a los objetos
+	Snap to Pixels	Ajustar a los píxeles
+	Snap to grid	Ajustar a la cuadrícula
+	Snap to guides	Ajustar a las guías
+	Snap to objects	Ajustar a los objetos
+	Snapping	Ajuste
+	Social	Redes sociales
+	Social square	Cuadrado para redes
+	Soften Fill Edges	Suavizar bordes de relleno
+	Soften Fill Edges…	Suavizar bordes de relleno…
+	Solid	Sólido
+	Solid, dashed or dotted	Sólida, discontinua o punteada
+	Sort	Ordenar
+	Sort by	Ordenar por
+	Sound	Sonido
+	Sound Settings	Ajustes de sonido
+	Sound effect	Efecto de sonido
+	Sound repeat	Repetición del sonido
+	Sound sync	Sincronización del sonido
+	Sound · {seconds} s	Sonido · {seconds} s
+	Sound, image or drawing	Sonido, imagen o dibujo
+	Sounds	Sonidos
+	Sounds and bitmaps	Sonidos y mapas de bits
+	Sounds on keyframes, and bitmaps	Sonidos en fotogramas clave y mapas de bits
+	Space Evenly Horizontally	Espaciar uniformemente en horizontal
+	Space Evenly Vertically	Espaciar uniformemente en vertical
+	Space between the dots	Espacio entre los puntos
+	Spacing	Espaciado
+	Spacing X	Espaciado X
+	Spacing Y	Espaciado Y
+	Spacing ↔	Espaciado ↔
+	Spacing ↕	Espaciado ↕
+	Span Length	Longitud del tramo
+	Spatial Array	Matriz espacial
+	Speed as pressure	Velocidad como presión
+	Spiral	Espiral
+	Spiral Offset	Desplazamiento en espiral
+	Split Audio	Dividir audio
+	Split Motion	Dividir movimiento
+	Spring	Resorte
+	Spring damping	Amortiguación del resorte
+	Spring strength	Fuerza del resorte
+	Springs	Resortes
+	Sprite sheet	Hoja de sprites
+	Square	Cuadrado
+	Square corners.	Esquinas cuadradas.
+	Square post	Publicación cuadrada
+	Stack With	Apilar con
+	Stack first copy in front	Apilar la primera copia delante
+	Stage	Escenario
+	Stage Rendering	Dibujo del escenario
+	Stage colour	Color del escenario
+	Stage colour as background	Color del escenario como fondo
+	Stage height	Alto del escenario
+	Stage size	Tamaño del escenario
+	Stage width	Ancho del escenario
+	Stage · Array preview	Escenario · Vista previa de matriz
+	Stagger	Escalonado
+	Star	Estrella
+	Star point size	Tamaño de las puntas de estrella
+	Start	Inicio
+	Start Screen	Pantalla de inicio
+	Start X	X inicial
+	Start Y	Y inicial
+	Start angle	Ángulo inicial
+	Start at	Empezar en
+	Start at (seconds)	Empezar en (segundos)
+	Starting the graphics card…	Iniciando la tarjeta gráfica…
+	Static text	Texto estático
+	Step	Escalón
+	Steps	Pasos
+	Stereo	Estéreo
+	Stop	Detener
+	Stop the preview	Detener la vista previa
+	Stop {n}	Parada {n}
+	Stop {stop} at	Parada {stop} en
+	Stopping…	Deteniendo…
+	Storyboard	Guion gráfico
+	Storyboard 16:9	Guion gráfico 16:9
+	Straight	Recto
+	Straighten	Enderezar
+	Straighten Path	Enderezar trazado
+	Straighten motion path	Enderezar trayectoria
+	Straighten strength	Intensidad del enderezado
+	Strength	Intensidad
+	Stroke	Trazo
+	Stroke cap	Remate del trazo
+	Stroke colour	Color de trazo
+	Stroke join	Unión del trazo
+	Stroke on/off	Trazo activado/desactivado
+	Stroke style	Estilo del trazo
+	Stroke width	Grosor del trazo
+	Stroke width profile	Perfil de grosor del trazo
+	Strokes	Trazos
+	Strokes are one colour	Los trazos son de un color
+	Style	Estilo
+	Subscript	Subíndice
+	Subselect	Subselección
+	Subselect Rectangle	Subselección rectangular
+	Subselection	Subselección
+	Subtract	Restar
+	Superscript	Superíndice
+	Superscript and subscript	Superíndice y subíndice
+	Swap	Intercambiar
+	Swap Bitmap	Intercambiar mapa de bits
+	Swap Colours	Intercambiar colores
+	Swap Symbol	Intercambiar símbolo
+	Swap…	Intercambiar…
+	Swatch file	Archivo de muestras
+	Swatch file or GIMP palette	Archivo de muestras o paleta de GIMP
+	Swatch name	Nombre de la muestra
+	Swatch options: import, export, defaults	Opciones de muestras: importar, exportar, predeterminadas
+	Swatch {n}: {name}	Muestra {n}: {name}
+	Swatches	Muestras
+	Swatches Panel	Panel Muestras
+	Sweep	Barrido
+	Symbol	Símbolo
+	Symbol Type	Tipo de símbolo
+	Symbol definitions	Definiciones de símbolos
+	Symbol instance	Instancia de símbolo
+	Symbol name	Nombre del símbolo
+	Symbol type	Tipo de símbolo
+	Symbol: {name}	Símbolo: {name}
+	Symbols	Símbolos
+	Sync	Sincronizar
+	System language ({name})	Idioma del sistema ({name})
+	Table	Tabla
+	Take it off the list	Quitarlo de la lista
+	Taper	Estrechamiento
+	Taper at the end	Afinar al final
+	Taper at the start	Afinar al inicio
+	Target	Destino
+	Template category	Categoría de la plantilla
+	Template deleted	Plantilla eliminada
+	Template name	Nombre de la plantilla
+	Templates	Plantillas
+	Test Movie	Probar película
+	Text	Texto
+	Text Character Style	Estilo de carácter del texto
+	Text Paragraph Style	Estilo de párrafo del texto
+	Text Styles	Estilos de texto
+	Text Type	Tipo de texto
+	Text alignment	Alineación del texto
+	Text colour	Color del texto
+	Text field	Campo de texto
+	Text fields	Campos de texto
+	Text link	Enlace del texto
+	Text on Path	Texto en trazado
+	Text on the stage	Texto en el escenario
+	Text to find	Text to find
+	Text type	Tipo de texto
+	Text width	Ancho del texto
+	Text: at the caret	Texto: en el cursor
+	Text: {text}	Texto: {text}
+	Texture	Textura
+	That autosaved copy is gone	Esa copia guardada automáticamente ya no existe
+	That name is too long	Ese nombre es demasiado largo
+	The Library has none	La biblioteca no tiene ninguno
+	The characters in this text	Los caracteres de este texto
+	The column's number times this	El número de la columna por este valor
+	The document that is open stays as it is	El documento abierto se queda como está
+	The export stopped unexpectedly	La exportación se detuvo inesperadamente
+	The file's name	El nombre del archivo
+	The frame rate is for every new document made here. Change the size later in Modify › Document Settings.	La velocidad de fotogramas es para cada documento nuevo creado aquí. Cambia el tamaño después en Modificar › Ajustes del documento.
+	The frames after these	Los fotogramas después de estos
+	The frames before these	Los fotogramas antes de estos
+	The object doesn't move yet	El objeto aún no se mueve
+	The stage's height, in pixels	El alto del escenario, en píxeles
+	The stage's width, in pixels	El ancho del escenario, en píxeles
+	The template keeps the document as it is now. The open document doesn't change.	La plantilla guarda el documento tal como está ahora. El documento abierto no cambia.
+	The update failed: {error}	La actualización falló: {error}
+	The whole document	Todo el documento
+	The whole selection	Toda la selección
+	Theme	Tema
+	There is no settings folder to keep templates in on this system	En este sistema no hay carpeta de ajustes para guardar plantillas
+	This cannot be undone.	Esto no se puede deshacer.
+	This copy	Esta copia
+	This keyframe	Este fotograma clave
+	This scene	Esta escena
+	This table has no rows.	Esta tabla no tiene filas.
+	Threshold	Umbral
+	Tight	Ajustado
+	Tilt	Inclinación
+	Time	Hora
+	Time at the playhead	Tiempo en el cabezal
+	Timeline	Línea de tiempo
+	Timeline Animation	Animación de línea de tiempo
+	Timeline Panel	Panel Línea de tiempo
+	Times it plays	Veces que se reproduce
+	Tint	Matiz
+	Tint amount	Cantidad de tinte
+	Tint colour	Color del tinte
+	Tiny	Diminuto
+	Tip	Consejo
+	Title card	Cartela de título
+	To Keyframes…	A fotogramas clave…
+	To stage	Al escenario
+	Tool	Herramienta
+	Tools	Herramientas
+	Tools Panel	Panel Herramientas
+	Tools panel menu	Menú del panel Herramientas
+	Top	Arriba
+	Top 9-slice guide	Guía superior de 9 sectores
+	Top corners	Esquinas superiores
+	Top-left corner radius	Radio de la esquina superior izquierda
+	Top-right corner radius	Radio de la esquina superior derecha
+	Trace Bitmap	Calcar mapa de bits
+	Trace Bitmap…	Calcar mapa de bits…
+	Trace message	Mensaje de seguimiento
+	Transform	Transformar
+	Transform about	Transformar respecto a
+	Transform on Multiple Frames	Transformar en varios fotogramas
+	Transformation origin: {mode}.	Origen de transformación: {mode}.
+	Transformation point X	Punto de transformación X
+	Transformation point Y	Punto de transformación Y
+	Turn Off	Desactivar
+	Turn On	Activar
+	Turn a format on first	Primero activa un formato
+	Turn {filter} on	Activar {filter}
+	Turns a flattened tip (clockwise)	Gira una punta aplanada (en sentido horario)
+	Tween	Interpolación
+	Tween kind	Tipo de interpolación
+	Tween on {layer}, frames {a}–{b}	Interpolación en {layer}, fotogramas {a}–{b}
+	Tween to the next keyframe	Interpolar hasta el siguiente fotograma clave
+	Type	Tipo
+	Type text	Escribe texto
+	Typefaces: {fonts}	Tipografías: {fonts}
+	Underline	Subrayado
+	Undid {action}	Se deshizo {action}
+	Undo Array edit	Deshacer edición de matriz
+	Undo {action}	Deshacer {action}
+	Unfold Group	Desplegar grupo
+	Unfold this panel group	Desplegar este grupo de paneles
+	Unfold {filter}	Desplegar {filter}
+	Ungroup	Desagrupar
+	Union	Unión
+	Unlock all layers	Desbloquear todas las capas
+	Unmute sounds	Activar sonidos
+	Unmute this layer's sounds	Activar los sonidos de esta capa
+	Unpick Step	Desmarcar paso
+	Unpick every step	Desmarcar todos los pasos
+	Unpin	Desanclar
+	Unpin Motion Path Point	Soltar punto de la trayectoria
+	Unpin from Frame {frame}	Soltar del fotograma {frame}
+	Untitled	Sin título
+	Untitled {n}	Sin título {n}
+	Up	Arriba
+	Update and restart	Actualizar y reiniciar
+	Update ready. Restarting…	Actualización lista. Reiniciando…
+	Updated the preset “{name}”	Se actualizó el ajuste “{name}”
+	Updated to {version}.	Actualizado a {version}.
+	Uppercase (A–Z)	Mayúsculas (A–Z)
+	Use	Usar
+	Use This Copy	Usar esta copia
+	Use count	Número de usos
+	Use it for {action}	Usarlo para {action}
+	Use {frames} frames	Usar {frames} fotogramas
+	User Guide	Guía de usuario
+	User guide	Guía de usuario
+	Uses	Usos
+	Uses source settings	Usa los ajustes de origen
+	Value	Valor
+	Value at the loudest frame	Valor en el fotograma más fuerte
+	Value in silence	Valor en silencio
+	Variable	Variable
+	Version	Versión
+	Version {version}	Versión {version}
+	Version {version} · {stage}	Versión {version} · {stage}
+	Vertical	Vertical
+	Vertical Center	Centro vertical
+	Vertical ruler	Regla vertical
+	Vertical spacing	Espaciado vertical
+	Vertical story	Historia vertical
+	Very Smooth	Muy suave
+	Very Tight	Muy ajustado
+	Video	Video
+	Video (WebM or MP4)	Video (WebM o MP4)
+	View	Vista
+	View Table	Ver tabla
+	View action	Ver acción
+	View layer as outlines	Ver capa como contornos
+	View only the active layer	Ver solo la capa activa
+	Volume	Volumen
+	Vulkan	Vulkan
+	WAV sound	Sonido WAV
+	Waiting	Esperando
+	Walk cycle	Ciclo de caminata
+	Warp Mesh	Malla de deformación
+	Warp Mesh Resolution	Resolución de la malla de deformación
+	Web page	Página web
+	WebAssembly plug-in	Complemento WebAssembly
+	Weight	Grosor
+	Weight brush size	Tamaño del pincel de peso
+	Weight brush strength	Intensidad del pincel de peso
+	Weights	Pesos
+	Went to {row}	Se fue a {row}
+	What the Movie Explorer shows	Qué muestra el explorador de película
+	What to search for	Qué buscar
+	Wheel	Rueda
+	Where to search	Dónde buscar
+	Whole Sound	Sonido completo
+	Whole layer	Capa completa
+	Whole word	Palabra completa
+	Wide	Ancho
+	Width	Anchura
+	Width Profile	Perfil de anchura
+	Width at Point	Grosor en el punto
+	Window	Ventana
+	Window graphics	Gráficos de la ventana
+	Windows	Windows
+	Working…	Procesando…
+	Workspace	Espacio de trabajo
+	Workspace “{name}” deleted	Se eliminó el espacio de trabajo “{name}”
+	Workspace “{name}” reset	Se restableció el espacio de trabajo “{name}”
+	Workspace “{name}” saved	Se guardó el espacio de trabajo “{name}”
+	Workspace “{old}” renamed “{new}”	El espacio de trabajo “{old}” ahora se llama “{new}”
+	Wrap	Envolver
+	Write	Escritura
+	X	X
+	X Offset	Desplazamiento X
+	X offset	Desplazamiento X
+	X translation	Traslación X
+	Y	Y
+	Y Offset	Desplazamiento Y
+	Y offset	Desplazamiento Y
+	Y translation	Traslación Y
+	You have unsaved changes.	Tienes cambios sin guardar.
+	You're up to date.	Tienes la versión más reciente.
+	Your brushes	Tus pinceles
+	Your own templates are kept in a folder on your computer: save them in the desktop app.	Tus propias plantillas se guardan en una carpeta de tu computadora: guárdalas en la app de escritorio.
+	Your theme, from {file}.	Tu tema, de {file}.
+	Yours	Tuyos
+	Zoom	Zoom
+	Zoom Camera	Zoom de cámara
+	Zoom In	Acercar
+	Zoom Out	Alejar
+	Zoom at the cursor	Zoom en el cursor
+	Zoom in	Acercar
+	Zoom in / out	Acercar / alejar
+	Zoom out	Alejar
+	Zoom presets	Zooms predefinidos
+	Zoom to fit	Zoom para ajustar
+	actions	acciones
+	autosaved {when}	guardado automáticamente {when}
+	blank keyframe	fotograma clave vacío
+	broken tween	interpolación rota
+	built in	incluido
+	can't be kept: {why}	no se puede conservar: {why}
+	cancelling	cancelando
+	changes	cambios
+	characters	caracteres
+	classic tween	interpolación clásica
+	could not open {path}: {e}	no se pudo abrir {path}: {e}
+	could not show {path}: {e}	no se pudo mostrar {path}: {e}
+	could not start sound ({error})	no se pudo iniciar el sonido ({error})
+	dots are round	los puntos son redondos
+	early alpha	alfa temprana
+	fixed	fijo
+	for	por
+	frame {number}	fotograma {number}
+	in	entrada
+	in use	en uso
+	instance name	nombre de instancia
+	just now	ahora mismo
+	keyed	con clave
+	keyframe	fotograma clave
+	keys stay (Shift)	las claves se quedan (Mayús)
+	keys stretch	las claves se estiran
+	label “{label}”	etiqueta “{label}”
+	memory only	solo en memoria
+	missing bitmap	falta el mapa de bits
+	mixed	mixto
+	motion tween	interpolación de movimiento
+	moving between fields	moviéndose entre campos
+	no frame	ningún fotograma
+	no limit	sin límite
+	no name	sin nombre
+	no sound	sin sonido
+	no sound output device	no hay dispositivo de salida de sonido
+	no value	sin valor
+	none	ninguno
+	not selected	no seleccionado
+	not used	sin usar
+	nothing (not a key)	nada (no es una clave)
+	nothing to erase there	no hay nada que borrar ahí
+	of {frames}	de {frames}
+	other	otro
+	panning with any tool	desplazando con cualquier herramienta
+	play / stop	reproducir / detener
+	played once	reproducido una vez
+	quitting	saliendo
+	selected	seleccionado
+	shape tween	interpolación de forma
+	sound	sonido
+	the browser didn't open {url}	el navegador no abrió {url}
+	the command palette	la paleta de comandos
+	the shortcut editor	el editor de atajos
+	the sound device stopped working	el dispositivo de sonido dejó de funcionar
+	these files	estos archivos
+	this action	esta acción
+	this page has no window	esta página no tiene ventana
+	to	a
+	to the end	hasta el final
+	undo {steps} · {size} MB	deshacer {steps} · {size} MB
+	web browser	navegador web
+	with sound	con sonido
+	written to Output	escrito en Salida
+	yesterday	ayer
+	{action} shortcut {key}	atajo de {action} {key}
+	{action}: back to the default	{action}: volver al predeterminado
+	{action}: key removed	{action}: tecla quitada
+	{action}: {key} (removed from {other})	{action}: {key} (quitada de {other})
+	{axis} guide {n} position	posición de la guía {axis} {n}
+	{column} (missing)	{column} (falta)
+	{command}\nSelect something to align	{command}\nSelecciona algo para alinear
+	{description} (plug-in · .{ext})	{description} (complemento · .{ext})
+	{detail} · locked	{detail} · bloqueado
+	{done}. Left out {file}: {why}	{done}. Se omitió {file}: {why}
+	{enter} converts · {esc} cancels	{enter} convierte · {esc} cancela
+	{file} is not used. {why}	{file} no se usa. {why}
+	{filter} (off)	{filter} (desactivado)
+	{filter} angle	ángulo de {filter}
+	{filter} blur X	desenfoque X de {filter}
+	{filter} blur Y	desenfoque Y de {filter}
+	{filter} colour	color de {filter}
+	{filter} distance	distancia de {filter}
+	{filter} highlight colour	color de luz de {filter}
+	{filter} knockout	extracción de {filter}
+	{filter} quality {quality}	calidad de {filter} {quality}
+	{filter} shadow colour	color de sombra de {filter}
+	{filter} stop colour	color de parada de {filter}
+	{filter} stop position	posición de parada de {filter}
+	{filter} strength	intensidad de {filter}
+	{filter} type {kind}	tipo de {filter} {kind}
+	{first}–{last} of {total}	{first}–{last} de {total}
+	{format} output name	nombre de salida de {format}
+	{frame}: the instance's first frame	{frame}: el primer fotograma de la instancia
+	{from} s to {to} s	de {from} s a {to} s
+	{from} to {to}	de {from} a {to}
+	{hex}, a document swatch	{hex}, una muestra del documento
+	{key} could not be moved.	{key} no se pudo mover.
+	{name} (button)	{name} (botón)
+	{name} (graphic)	{name} (gráfico)
+	{name} (imported)	{name} (importado)
+	{name} (keyframe)	{name} (fotograma clave)
+	{name} (layer)	{name} (capa)
+	{name} (main timeline)	{name} (línea de tiempo principal)
+	{name} (missing)	{name} (falta)
+	{name} (movie clip)	{name} (clip de película)
+	{name} (refused)	{name} (rechazado)
+	{name} (scene {number} of {count})	{name} (escena {number} de {count})
+	{name} ({hex}), a document swatch	{name} ({hex}), una muestra del documento
+	{name} ({number} of {count})	{name} ({number} de {count})
+	{name} brush	pincel {name}
+	{name} folder row	fila de carpeta {name}
+	{name} · armature layer	{name} · capa de esqueleto
+	{name} · camera layer	{name} · capa de cámara
+	{name} · folder	{name} · carpeta
+	{name} · guide layer	{name} · capa guía
+	{name} · layer	{name} · capa
+	{name} · mask layer	{name} · capa de máscara
+	{name} · masked layer	{name} · capa enmascarada
+	{name} — {undo} to undo	{name} — {undo} para deshacer
+	{name}, imported	{name}, importado
+	{name}, imported, unsaved changes	{name}, importado, cambios sin guardar
+	{name}, missing	{name}, falta
+	{name}, unsaved changes	{name}, cambios sin guardar
+	{panel} (floating)	{panel} (flotante)
+	{panel} panel menu	menú del panel {panel}
+	{path} is no longer there	{path} ya no está
+	{path} · button	{path} · botón
+	{path} · movie clip	{path} · clip de película
+	{place} › {layer}, frame {frame}	{place} › {layer}, fotograma {frame}
+	{property} ease	suavizado de {property}
+	{property} keyframe at frame {frame}	fotograma clave de {property} en el fotograma {frame}
+	{property} · keyed	{property} · con clave
+	{row}\nDouble-click to go there	{row}\nDoble clic para ir allí
+	{row} · has selected artwork	{row} · tiene ilustración seleccionada
+	{row} · {percent} % opacity	{row} · {percent} % de opacidad
+	{seconds} seconds	{seconds} segundos
+	{shown} of {total}	{shown} de {total}
+	{sound} on {layer}, frame {frame}	{sound} en {layer}, fotograma {frame}
+	{tool} tool	herramienta {tool}
+	{undo} to undo.	{undo} para deshacer.
+	{version} is available.	{version} está disponible.
+	“{name}” is already open.	“{name}” ya está abierto.

@@ -1,0 +1,57 @@
+diff --git a/crates/theme/themes/artcraft.json b/crates/theme/themes/artcraft.json
+index 33f02e5d8..2fc1fa19c 100644
+--- a/crates/theme/themes/artcraft.json
++++ b/crates/theme/themes/artcraft.json
+@@ -2,12 +2,12 @@
+   "schema": "craft-design-theme",
+   "schema_version": 1,
+   "id": "craft.artcraft",
+-  "name": "ArtCraft",
++  "name": "Abyss",
+   "version": 1,
+   "variants": "both",
+   "contrast_intent": "standard",
+   "seeds": {
+-    "accent": "#78adf6",
++    "accent": "#afd3e9",
+     "neutral": "#535353",
+     "status": {
+       "bad": "#ff8080",
+@@ -19,7 +19,7 @@
+   "shape": null,
+   "light": {
+     "accent.soft": "#d6d6d6",
+-    "accent.solid": "#378ef0",
++    "accent.solid": "#2f7fae",
+     "accent.text": "#1062c4",
+     "caption.close_hover": "#c42b1c",
+     "caption.close_text": "#ffffff",
+@@ -41,7 +41,7 @@
+   },
+   "dark": {
+     "accent.soft": "#6e6e6e",
+-    "accent.solid": "#378ef0",
++    "accent.solid": "#4f9fcc",
+     "caption.close_hover": "#c42b1c",
+     "caption.close_text": "#ffffff",
+     "line.border": "#424242",
+@@ -199,4 +199,4 @@
+       }
+     }
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/crates/update/src/suite.rs b/crates/update/src/suite.rs
+index 5d6ac9e25..5905a0a29 100644
+--- a/crates/update/src/suite.rs
++++ b/crates/update/src/suite.rs
+@@ -12,7 +12,7 @@ pub const VECTORCRAFT: App = App::new("vectorcraft", "VectorCraft", "Vector illu
+ /// FilmCraft, the video editor.
+ pub const FILMCRAFT: App = App::new("filmcraft", "FilmCraft", "Video editing, color and sound", "storytold/filmcraft");
+ /// LightCraft, the photo library and raw developer.
+-pub const LIGHTCRAFT: App = App::new("lightcraft", "LightCraft", "Photo library and raw development", "storytold/lightcraft");
++pub const LIGHTCRAFT: App = App::new("lightcraft", "Sealroom", "Photo library and raw development", "storytold/lightcraft");
+ /// PdfCraft, the PDF reader and organizer (formerly PrintCraft).
+ pub const PDFCRAFT: App = App {
+     former_ids: &["printcraft"],

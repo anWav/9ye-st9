@@ -1,0 +1,2916 @@
+diff --git a/crates/automation/src/actions/list.rs b/crates/automation/src/actions/list.rs
+index ce533f746..d6af28f5a 100644
+--- a/crates/automation/src/actions/list.rs
++++ b/crates/automation/src/actions/list.rs
+@@ -85,7 +85,7 @@ struct LibrarySnapshot {
+ /// The recorded actions: one flat list (PhotoCraft's engine, journal and file are flat), each
+ /// action with an optional set name, plus the order of every set, with or without actions, so New
+ /// Set works before anything is recorded into it and a set keeps its place as it fills and empties
+-/// (VectorCraft's nested sets map onto it).
++/// (Octoking's nested sets map onto it).
+ ///
+ /// The list is app data shared by the panel, the app's commands, the CLI and the control channel:
+ /// the panel only reads it and reports events, and the app applies each event with these calls
+diff --git a/crates/behavior/src/canvas/units.rs b/crates/behavior/src/canvas/units.rs
+index 5bdd7b95b..aa2779cd6 100644
+--- a/crates/behavior/src/canvas/units.rs
++++ b/crates/behavior/src/canvas/units.rs
+@@ -29,7 +29,7 @@ pub enum TickLabels {
+     /// (`2.50`, `0.30`, `1.0000` on a sixteenth-inch ruler).
+     #[default]
+     Distance,
+-    /// VectorCraft's: the signed position, with only the decimals the tick needs (`-2.5`, `0.3`, `1`).
++    /// Octoking's: the signed position, with only the decimals the tick needs (`-2.5`, `0.3`, `1`).
+     Signed,
+ }
+ 
+diff --git a/crates/behavior/src/canvas/view.rs b/crates/behavior/src/canvas/view.rs
+index 6a2c896b9..1ba72aad9 100644
+--- a/crates/behavior/src/canvas/view.rs
++++ b/crates/behavior/src/canvas/view.rs
+@@ -12,7 +12,7 @@ use kurbo::{Affine, Point, Rect, Vec2};
+ /// The document is turned by [`rotation`](Self::rotation) about [`center`](Self::center), after
+ /// [`aspect`](Self::aspect) stretches it along its x axis and before
+ /// [`flip_x`](Self::flip_x) mirrors the result, PhotoCraft's `ViewXform`. DesignCraft's quarter
+-/// turns are `rotation = 90 × q`; VectorCraft's radians are converted to degrees.
++/// turns are `rotation = 90 × q`; Octoking's radians are converted to degrees.
+ #[derive(Clone, Copy, Debug, PartialEq, craft_ui_macros::PlainData)]
+ #[non_exhaustive]
+ pub struct CanvasView {
+diff --git a/crates/behavior/src/geometry/quad.rs b/crates/behavior/src/geometry/quad.rs
+index 28a281ad8..981fedb6f 100644
+--- a/crates/behavior/src/geometry/quad.rs
++++ b/crates/behavior/src/geometry/quad.rs
+@@ -6,7 +6,7 @@
+ //! corner in the box's own frame, ⇧ frees the proportions, ⌥ scales about the reference point,
+ //! ⌘ distorts a corner or skews an edge, ⌘⌥⇧ on a corner adds perspective, a drag outside the box
+ //! rotates about the reference point. [`BoxRules`] picks Edit › Transform's mode, the legacy (or
+-//! DesignCraft and VectorCraft) scaling rule and what the box's content refuses.
++//! DesignCraft and Octoking) scaling rule and what the box's content refuses.
+ 
+ use craft_keymap::Mods;
+ use kurbo::{Affine, Point, Rect, Vec2};
+@@ -97,7 +97,7 @@ pub enum ScaleRule {
+     /// them.
+     #[default]
+     Proportional,
+-    /// PhotoCraft's Use Legacy Free Transform, DesignCraft and VectorCraft: corners stretch freely
++    /// PhotoCraft's Use Legacy Free Transform, DesignCraft and Octoking: corners stretch freely
+     /// and ⇧ keeps the proportions; edges stretch their one axis.
+     Free,
+     /// Corners keep their proportions using the larger relative axis change; ⇧ frees them.
+@@ -201,7 +201,7 @@ pub struct BoxRules {
+     pub aspect_linked: bool,
+     /// What the content allows.
+     pub allow: BoxAllow,
+-    /// The angle ⇧ snaps a rotation to, in degrees (PhotoCraft 15; DesignCraft and VectorCraft
++    /// The angle ⇧ snaps a rotation to, in degrees (PhotoCraft 15; DesignCraft and Octoking
+     /// 45).
+     pub rotate_step: f64,
+     /// The smallest side a scale drag leaves, in document units; 0 sets no minimum. A positive
+diff --git a/crates/browse/src/links/mod.rs b/crates/browse/src/links/mod.rs
+index 4d992a02e..e34d3b54d 100644
+--- a/crates/browse/src/links/mod.rs
++++ b/crates/browse/src/links/mod.rs
+@@ -48,7 +48,7 @@ pub struct LinkChange<K> {
+ /// - A finished check whose status differs from the known one is a [`LinkChange`], reported once
+ ///   by [`take_changes`](Self::take_changes); an unchanged one reports nothing.
+ ///
+-/// Replaces VectorCraft's 2 s scan (`link_watch.rs`) and DesignCraft's text-link checks. On wasm32
++/// Replaces Octoking's 2 s scan (`link_watch.rs`) and DesignCraft's text-link checks. On wasm32
+ /// nothing is watched (`FileWatch` has no paths there) and statuses come from the first check.
+ pub struct LinkMonitor<K> {
+     files: Arc<dyn LinkFiles>,
+diff --git a/crates/cdr/src/build.rs b/crates/cdr/src/build.rs
+index 8239f6e6a..ab68fcbd7 100644
+--- a/crates/cdr/src/build.rs
++++ b/crates/cdr/src/build.rs
+@@ -129,7 +129,7 @@ struct OutlineEq {
+     kept: Vec<Rc<Outline>>,
+ }
+ 
+-/// The most distinct text outline values compared by value: VectorCraft's own limit.
++/// The most distinct text outline values compared by value: Octoking's own limit.
+ const MAX_OUTLINE_VALUES: usize = 256;
+ 
+ impl OutlineEq {
+@@ -200,7 +200,7 @@ impl Own {
+     }
+ }
+ 
+-/// The most clipped groups read one inside another: VectorCraft's own limit.
++/// The most clipped groups read one inside another: Octoking's own limit.
+ const MAX_CLIP_DEPTH: usize = 64;
+ 
+ pub(crate) fn drawing(ix: &Index, budget: &mut Budget, warn: &mut Vec<Warning>) -> Result<Drawing, Error> {
+diff --git a/crates/cdr/src/geometry.rs b/crates/cdr/src/geometry.rs
+index 61b776f23..25e3c83ba 100644
+--- a/crates/cdr/src/geometry.rs
++++ b/crates/cdr/src/geometry.rs
+@@ -11,7 +11,7 @@ use crate::model::{Geometry, Path, Pt, Segment, SubPath};
+ use crate::records::{angle, coord};
+ use crate::riff::push;
+ 
+-/// The most sides a polygon record may give (VectorCraft's own bound).
++/// The most sides a polygon record may give (Octoking's own bound).
+ const MAX_POLYGON_SIDES: u32 = 1000;
+ /// The base curve of a polygon lies on a circle of 1000 mm (R18), in points.
+ const POLYGON_UNIT_RADIUS: f64 = 1000.0 / 25.4 * 72.0;
+diff --git a/crates/cdr/src/limits.rs b/crates/cdr/src/limits.rs
+index 70860644c..b7a638007 100644
+--- a/crates/cdr/src/limits.rs
++++ b/crates/cdr/src/limits.rs
+@@ -1,4 +1,4 @@
+-//! What one read may take. The values are VectorCraft's own; wasm32 gets half the memory limits.
++//! What one read may take. The values are Octoking's own; wasm32 gets half the memory limits.
+ 
+ use crate::Error;
+ 
+diff --git a/crates/cdr/src/records.rs b/crates/cdr/src/records.rs
+index 49000468c..87c795129 100644
+--- a/crates/cdr/src/records.rs
++++ b/crates/cdr/src/records.rs
+@@ -397,9 +397,9 @@ pub(crate) fn outline(b: &[u8], p: &Profile, warn: &mut Vec<Warning>) -> Option<
+ 
+ /// The opacity and blend of argument 8000 from version 13 (R47): records of a u32 version, a u32
+ /// length and a body. A body of version 1300 that is [`UNIFORM_LEN`] bytes long is a uniform
+-/// transparency: an f64 at byte 61 and the merge mode at byte 77. VectorCraft reads the f64 as the
++/// transparency: an f64 at byte 61 and the merge mode at byte 77. Octoking reads the f64 as the
+ /// transparency in percent, 0 opaque and 100 clear. `None` for any other argument, such as a lens,
+-/// and for a value out of range or a merge mode without a VectorCraft blend mode.
++/// and for a value out of range or a merge mode without a Octoking blend mode.
+ pub(crate) fn transparency(b: &[u8]) -> Option<(f32, Blend)> {
+     let mut r = Rd::new(b);
+     while r.left() >= 8 {
+@@ -423,7 +423,7 @@ pub(crate) fn transparency(b: &[u8]) -> Option<(f32, Blend)> {
+ /// The length of a uniform transparency's record body (R47).
+ const UNIFORM_LEN: usize = 117;
+ 
+-/// The blend mode of a transparency's merge mode byte (R47); `None` for the modes VectorCraft has
++/// The blend mode of a transparency's merge mode byte (R47); `None` for the modes Octoking has
+ /// no blend mode for.
+ fn blend(mode: u8) -> Option<Blend> {
+     Some(match mode {
+diff --git a/crates/color-ui/src/harmony.rs b/crates/color-ui/src/harmony.rs
+index 7b03889ba..7af65b64e 100644
+--- a/crates/color-ui/src/harmony.rs
++++ b/crates/color-ui/src/harmony.rs
+@@ -1,6 +1,6 @@
+ //! Colour harmonies (F04.16): groups of colours built from a base colour by turning its hue and
+ //! scaling its saturation and brightness, the variation grid round each, and five-colour themes.
+-//! VectorCraft's Color Guide and Color Themes math, on encoded sRGB through HSB.
++//! Octoking's Color Guide and Color Themes math, on encoded sRGB through HSB.
+ //!
+ //! ```no_run
+ //! use craft_color_ui::harmony::{Guide, GuideOptions, Harmony};
+@@ -12,7 +12,7 @@
+ 
+ use craft_theme::{Hsb, Srgba};
+ 
+-/// A harmony rule: a group of colours built from a base colour, base first. VectorCraft's 21
++/// A harmony rule: a group of colours built from a base colour, base first. Octoking's 21
+ /// rules, in its menu order ([`Harmony::ALL`]).
+ #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+ #[serde(rename_all = "camelCase")]
+diff --git a/crates/color-ui/src/palette.rs b/crates/color-ui/src/palette.rs
+index 4cffd10a3..bfa935504 100644
+--- a/crates/color-ui/src/palette.rs
++++ b/crates/color-ui/src/palette.rs
+@@ -32,7 +32,7 @@ pub enum SwatchFormat {
+     /// process, in groups.
+     Ase,
+     /// GIMP palette (`.gpl`, text): 8-bit RGB with names; groups as `# Group:` comment headers
+-    /// (VectorCraft's convention).
++    /// (Octoking's convention).
+     Gpl,
+     /// CSS custom properties on `:root` (`--brand-blue: #3e63dd;`), one comment per group.
+     /// Written only.
+diff --git a/crates/color-ui/src/ui/disc.rs b/crates/color-ui/src/ui/disc.rs
+index 7f4a4826c..dd40d7465 100644
+--- a/crates/color-ui/src/ui/disc.rs
++++ b/crates/color-ui/src/ui/disc.rs
+@@ -1,4 +1,4 @@
+-//! [`ColorDisc`]: a hue and saturation disc with one draggable marker per colour of a set, as VectorCraft's harmony
++//! [`ColorDisc`]: a hue and saturation disc with one draggable marker per colour of a set, as Octoking's harmony
+ //! wheel.
+ 
+ use super::channels::{finite, primary};
+@@ -26,7 +26,7 @@ const MARKER: PartKey = PartKey::new("marker");
+ 
+ /// Share of `overlay.handle_fill` the marker spokes draw at, so the disc shows through.
+ const SPOKE_SHARE: f32 = 0.63;
+-/// Segments round the disc and rings out from its centre (VectorCraft's 72 and 8).
++/// Segments round the disc and rings out from its centre (Octoking's 72 and 8).
+ const SEGMENTS: u32 = 72;
+ const RINGS: u32 = 8;
+ /// The least brightness the disc draws, as a proportion.
+diff --git a/crates/color-ui/src/ui/gradient/editor/bar.rs b/crates/color-ui/src/ui/gradient/editor/bar.rs
+index ea7edccf0..077aeec56 100644
+--- a/crates/color-ui/src/ui/gradient/editor/bar.rs
++++ b/crates/color-ui/src/ui/gradient/editor/bar.rs
+@@ -74,7 +74,7 @@ fn marker_of(part: PartRef) -> Option<StopRef> {
+ #[derive(Clone, Copy, Debug, PartialEq)]
+ #[non_exhaustive]
+ pub enum StopDrop {
+-    /// On colour stop `i` (DesignCraft and VectorCraft recolour it).
++    /// On colour stop `i` (DesignCraft and Octoking recolour it).
+     OnStop(usize),
+     /// At a location of the bar, 0..=1, away from the colour stops (they add a stop there).
+     At(f32),
+diff --git a/crates/color-ui/src/ui/paint_chip/paint_list.rs b/crates/color-ui/src/ui/paint_chip/paint_list.rs
+index a6ca3ba2e..6d27ac8b1 100644
+--- a/crates/color-ui/src/ui/paint_chip/paint_list.rs
++++ b/crates/color-ui/src/ui/paint_chip/paint_list.rs
+@@ -241,7 +241,7 @@ const BIND: TrailingPart = TrailingPart::new(2);
+ const ROW_CHIP: (u16, u16) = (3, 2);
+ 
+ /// Named paints in rows: the chip, then the name; a click on a row selects it, a double-click or F2 renames it in
+-/// place. The Paints list of a document (PhotoCraft's shape paints; FigCraft's and VectorCraft's document colours).
++/// place. The Paints list of a document (PhotoCraft's shape paints; FigCraft's and Octoking's document colours).
+ ///
+ /// With [`options`](Self::options) a row also offers the binding's name with Bind and Detach ([`rows`](Self::rows)),
+ /// "Select layers with this color" and Remove after the name, and Add under the rows. Each reports a
+diff --git a/crates/doc/src/lenient.rs b/crates/doc/src/lenient.rs
+index 26802bec3..da7b1688f 100644
+--- a/crates/doc/src/lenient.rs
++++ b/crates/doc/src/lenient.rs
+@@ -7,12 +7,12 @@ use std::fmt;
+ use serde::Deserialize;
+ use serde::de::{self, DeserializeOwned, Deserializer, MapAccess, SeqAccess, Visitor};
+ 
+-/// The top-level member that holds a document's version number: VectorCraft's `version`,
++/// The top-level member that holds a document's version number: Octoking's `version`,
+ /// PhotoCraft's `format_version` or EffectCraft's `schema`.
+ fn version_member(kind: Kind) -> &'static str {
+     match kind {
+         Kind::PhotoCraft => "format_version",
+-        Kind::VectorCraft => "version",
++        Kind::Octoking => "version",
+         Kind::EffectCraft => "schema",
+     }
+ }
+diff --git a/crates/doc/src/lib.rs b/crates/doc/src/lib.rs
+index 7f64edeed..643944bc4 100644
+--- a/crates/doc/src/lib.rs
++++ b/crates/doc/src/lib.rs
+@@ -1,6 +1,6 @@
+ #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
+ //! Read-only access to the Craft apps' native documents, without the apps: PhotoCraft
+-//! `.pcraft`, VectorCraft `.vectorcraft` (and `.drawcraft`) and EffectCraft `.ecproj`.
++//! `.pcraft`, Octoking `.vectorcraft` (and `.drawcraft`) and EffectCraft `.ecproj`.
+ //!
+ //! - [`sniff`] tells which app wrote a file, from its first bytes.
+ //! - [`info`] reads the format version and the writer the file names.
+@@ -22,8 +22,8 @@
+ //! anything is allocated for it, and every decompressed byte is counted against them.
+ //!
+ //! ```
+-//! let file = br#"{"format":"vectorcraft","version":4,"generator":"VectorCraft 0.1.0","document":{"artboards":[],"layers":[]}}"#;
+-//! assert_eq!(craft_doc::sniff(file), Some(craft_doc::Kind::VectorCraft));
++//! let file = br#"{"format":"vectorcraft","version":4,"generator":"Octoking 0.1.0","document":{"artboards":[],"layers":[]}}"#;
++//! assert_eq!(craft_doc::sniff(file), Some(craft_doc::Kind::Octoking));
+ //! let info = craft_doc::info(file, &craft_doc::Limits::default()).unwrap();
+ //! assert_eq!(info.version, 4);
+ //! assert!(info.supported);
+@@ -54,9 +54,9 @@ pub use pcraft_pixels::{LayerMask, LayerPixels, Samples, pcraft_icc_profile, pcr
+ pub enum Kind {
+     /// A PhotoCraft `.pcraft` bundle (a ZIP archive).
+     PhotoCraft,
+-    /// A VectorCraft `.vectorcraft` document (JSON, plain or gzip), or one saved under the
++    /// A Octoking `.vectorcraft` document (JSON, plain or gzip), or one saved under the
+     /// earlier name `.drawcraft`.
+-    VectorCraft,
++    Octoking,
+     /// An EffectCraft `.ecproj` project (JSON).
+     EffectCraft,
+ }
+@@ -66,17 +66,17 @@ impl Kind {
+     pub fn extension(self) -> &'static str {
+         match self {
+             Kind::PhotoCraft => "pcraft",
+-            Kind::VectorCraft => "vectorcraft",
++            Kind::Octoking => "vectorcraft",
+             Kind::EffectCraft => "ecproj",
+         }
+     }
+ 
+-    /// The newest format version this crate reads: PhotoCraft's `format_version`, VectorCraft's
++    /// The newest format version this crate reads: PhotoCraft's `format_version`, Octoking's
+     /// `version` or EffectCraft's `schema`.
+     pub fn supported_version(self) -> u32 {
+         match self {
+             Kind::PhotoCraft => craft_pcraft_format::FORMAT_VERSION,
+-            Kind::VectorCraft => craft_vectorcraft_format::VERSION,
++            Kind::Octoking => craft_vectorcraft_format::VERSION,
+             Kind::EffectCraft => craft_ecproj_format::SCHEMA_VERSION,
+         }
+     }
+@@ -90,7 +90,7 @@ pub struct Info {
+     pub kind: Kind,
+     /// The format version the file declares.
+     pub version: u32,
+-    /// The writer, as the file names it: VectorCraft's `generator` (`"VectorCraft 0.13.1"`),
++    /// The writer, as the file names it: Octoking's `generator` (`"Octoking 0.13.1"`),
+     /// PhotoCraft's `generator` (`"photocraft-format 0.1.0"`) or EffectCraft's `savedBy` (the
+     /// app version, `"0.12.0"`). `None` when the file has none.
+     pub generator: Option<String>,
+@@ -109,7 +109,7 @@ pub enum Error {
+     /// [`sniff`] does not recognize the bytes as a Craft document, or a ZIP archive's
+     /// `manifest.json` is a JSON object without `format_version`, so the archive is not a
+     /// PhotoCraft bundle.
+-    #[error("not a PhotoCraft, VectorCraft or EffectCraft document")]
++    #[error("not a PhotoCraft, Octoking or EffectCraft document")]
+     Unrecognized,
+     /// The file is damaged or does not follow its format.
+     #[error("malformed document: {0}")]
+@@ -143,7 +143,7 @@ pub enum Error {
+ #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+ #[non_exhaustive]
+ pub struct Limits {
+-    /// Most bytes of JSON read: the VectorCraft file's JSON, the PhotoCraft manifest or the
++    /// Most bytes of JSON read: the Octoking file's JSON, the PhotoCraft manifest or the
+     /// EffectCraft project. The names and other strings returned are parts of it, so this also
+     /// bounds them. Default 256 MiB.
+     pub max_json: u64,
+@@ -160,7 +160,7 @@ pub struct Limits {
+     /// (`craft_pcraft_format::manifest_depth(MAX_GROUP_DEPTH)`).
+     pub max_depth: u32,
+     /// Most list elements one call reads, together: EffectCraft project items and composition
+-    /// layers, VectorCraft artboards and layers, and PhotoCraft layers at every level. Each is
++    /// layers, Octoking artboards and layers, and PhotoCraft layers at every level. Each is
+     /// counted before it is read. Default 1,048,576.
+     /// `pcraft_icc_profile` instead caps structural JSON items throughout the manifest,
+     /// including skipped fields, before reading its profile reference.
+@@ -181,9 +181,9 @@ impl Default for Limits {
+ #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+ #[non_exhaustive]
+ pub enum RenditionKind {
+-    /// A PDF of the document (VectorCraft's `pdf`, saved with Create PDF-Compatible File).
++    /// A PDF of the document (Octoking's `pdf`, saved with Create PDF-Compatible File).
+     Pdf,
+-    /// A small preview image: VectorCraft's `preview` (the first artboard) or PhotoCraft's
++    /// A small preview image: Octoking's `preview` (the first artboard) or PhotoCraft's
+     /// `thumbnail`.
+     Thumbnail,
+     /// PhotoCraft's full-canvas flattened image, or its composite preview when absent.
+@@ -196,7 +196,7 @@ pub enum RenditionKind {
+ pub struct Rendition {
+     #[allow(missing_docs)]
+     pub kind: RenditionKind,
+-    /// The MIME type: the one a VectorCraft file gives (a member without one gives no
++    /// The MIME type: the one a Octoking file gives (a member without one gives no
+     /// rendition), or `image/png` for PhotoCraft's previews.
+     pub mime: String,
+     /// The encoded image data.
+@@ -214,10 +214,10 @@ pub struct Rendition {
+ pub struct Outline {
+     /// PhotoCraft's canvas; `None` for the other formats.
+     pub canvas: Option<Canvas>,
+-    /// VectorCraft's artboards (in points) or EffectCraft's compositions (in pixels), in file
++    /// Octoking's artboards (in points) or EffectCraft's compositions (in pixels), in file
+     /// order; empty for PhotoCraft.
+     pub pages: Vec<Page>,
+-    /// VectorCraft's top-level layers or PhotoCraft's layer tree, bottom first; empty for
++    /// Octoking's top-level layers or PhotoCraft's layer tree, bottom first; empty for
+     /// EffectCraft, whose layers are in each [`Page`].
+     pub layers: Vec<Layer>,
+ }
+@@ -239,7 +239,7 @@ pub struct Canvas {
+     pub depth: String,
+ }
+ 
+-/// A VectorCraft artboard or an EffectCraft composition.
++/// A Octoking artboard or an EffectCraft composition.
+ #[derive(Debug, Clone, PartialEq)]
+ #[non_exhaustive]
+ pub struct Page {
+@@ -278,7 +278,7 @@ pub struct Timing {
+ pub struct Layer {
+     #[allow(missing_docs)]
+     pub name: String,
+-    /// What the layer holds, as the file names it: `layer` for VectorCraft; `raster`, `group`,
++    /// What the layer holds, as the file names it: `layer` for Octoking; `raster`, `group`,
+     /// `adjustment`, `fill`, `text`, `shape` or `smart` for PhotoCraft; the source type for
+     /// EffectCraft (`Footage`, `Comp`, `Solid`, `Text`, `Shape`, `Null`, `Camera`, `Light`,
+     /// `Model`, `Primitive`).
+@@ -300,7 +300,7 @@ pub fn sniff(head: &[u8]) -> Option<Kind> {
+     if pcraft::sniff(head) {
+         Some(Kind::PhotoCraft)
+     } else if vectorcraft::sniff(head) {
+-        Some(Kind::VectorCraft)
++        Some(Kind::Octoking)
+     } else if ecproj::sniff(head) {
+         Some(Kind::EffectCraft)
+     } else {
+@@ -312,7 +312,7 @@ fn read_kind(bytes: &[u8], budget: &Budget) -> Result<Kind, Error> {
+     if pcraft::sniff_checked(bytes, budget.control)? {
+         Ok(Kind::PhotoCraft)
+     } else if vectorcraft::sniff_checked(bytes, budget.control)? {
+-        Ok(Kind::VectorCraft)
++        Ok(Kind::Octoking)
+     } else if ecproj::sniff_checked(bytes, budget.control)? {
+         Ok(Kind::EffectCraft)
+     } else {
+@@ -345,7 +345,7 @@ fn read_info(bytes: &[u8], budget: &mut Budget) -> Result<Info, Error> {
+     let kind = read_kind(bytes, budget)?;
+     let (version, generator) = match kind {
+         Kind::PhotoCraft => pcraft::info(bytes, budget)?,
+-        Kind::VectorCraft => vectorcraft::info(bytes, budget)?,
++        Kind::Octoking => vectorcraft::info(bytes, budget)?,
+         Kind::EffectCraft => ecproj::info(bytes, budget)?,
+     };
+     Ok(Info { kind, version, generator, supported: version <= kind.supported_version() })
+@@ -368,7 +368,7 @@ pub fn renditions_with_cancel(bytes: &[u8], limits: &Limits, cancelled: &dyn Fn(
+ fn read_renditions(bytes: &[u8], wanted: Option<RenditionKind>, budget: &mut Budget) -> Result<Vec<Rendition>, Error> {
+     match read_kind(bytes, budget)? {
+         Kind::PhotoCraft => pcraft::renditions(bytes, wanted, budget),
+-        Kind::VectorCraft => vectorcraft::renditions(bytes, wanted, budget),
++        Kind::Octoking => vectorcraft::renditions(bytes, wanted, budget),
+         Kind::EffectCraft => ecproj::renditions(bytes, budget),
+     }
+ }
+@@ -402,7 +402,7 @@ pub fn outline_with_cancel(bytes: &[u8], limits: &Limits, cancelled: &dyn Fn() -
+ fn read_outline(bytes: &[u8], budget: &mut Budget) -> Result<Outline, Error> {
+     match read_kind(bytes, budget)? {
+         Kind::PhotoCraft => pcraft::outline(bytes, budget),
+-        Kind::VectorCraft => vectorcraft::outline(bytes, budget),
++        Kind::Octoking => vectorcraft::outline(bytes, budget),
+         Kind::EffectCraft => ecproj::outline(bytes, budget),
+     }
+ }
+diff --git a/crates/doc/src/vectorcraft.rs b/crates/doc/src/vectorcraft.rs
+index 6bb1fc6b1..df799547f 100644
+--- a/crates/doc/src/vectorcraft.rs
++++ b/crates/doc/src/vectorcraft.rs
+@@ -1,8 +1,8 @@
+-//! VectorCraft `.vectorcraft` documents: one JSON object, gzip-compressed when saved with Use
++//! Octoking `.vectorcraft` documents: one JSON object, gzip-compressed when saved with Use
+ //! Compression:
+ //!
+ //! ```text
+-//! { "format": "vectorcraft", "version": 4, "generator": "VectorCraft 0.1.0",
++//! { "format": "vectorcraft", "version": 4, "generator": "Octoking 0.1.0",
+ //!   "preview": { "mime": "image/png", "data": "<base64>" },
+ //!   "pdf": { "mime": "application/pdf", "blob": [offset, length] },
+ //!   "document": { "artboards": [...], "layers": [...], ... }, ... }
+@@ -450,7 +450,7 @@ impl<'de, const IMAGES: bool, const PREVIEW: bool, const PDF: bool> Deserialize<
+             type Value = Stamp<IMAGES, PREVIEW, PDF>;
+ 
+             fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
+-                f.write_str("a VectorCraft file's JSON object")
++                f.write_str("a Octoking file's JSON object")
+             }
+ 
+             fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Stamp<IMAGES, PREVIEW, PDF>, A::Error> {
+@@ -485,19 +485,19 @@ impl<'de, const IMAGES: bool, const PREVIEW: bool, const PDF: bool> Deserialize<
+     }
+ }
+ 
+-/// The file's [`Stamp`], refused when the format is not VectorCraft's, and when the version is
++/// The file's [`Stamp`], refused when the format is not Octoking's, and when the version is
+ /// newer than this crate reads unless `newer` is true.
+ fn stamp<const IMAGES: bool, const PREVIEW: bool, const PDF: bool>(
+     json: &[u8],
+     budget: &Budget,
+     newer: bool,
+ ) -> Result<Stamp<IMAGES, PREVIEW, PDF>, Error> {
+-    let s: Stamp<IMAGES, PREVIEW, PDF> = if newer { parse(json, budget)? } else { parse_versioned(json, budget, Kind::VectorCraft)? };
++    let s: Stamp<IMAGES, PREVIEW, PDF> = if newer { parse(json, budget)? } else { parse_versioned(json, budget, Kind::Octoking)? };
+     match craft_vectorcraft_format::check(&s.format, s.version) {
+         Ok(()) => Ok(s),
+         Err(craft_vectorcraft_format::Error::Format(format)) => Err(malformed(format!("format is `{format}`"))),
+         Err(craft_vectorcraft_format::Error::TooNew(_)) if newer => Ok(s),
+-        Err(craft_vectorcraft_format::Error::TooNew(version)) => Err(too_new(Kind::VectorCraft, version)),
++        Err(craft_vectorcraft_format::Error::TooNew(version)) => Err(too_new(Kind::Octoking, version)),
+         Err(e) => Err(malformed(e)),
+     }
+ }
+diff --git a/crates/doc/tests/common/mod.rs b/crates/doc/tests/common/mod.rs
+index 727379d2a..6573fe6d1 100644
+--- a/crates/doc/tests/common/mod.rs
++++ b/crates/doc/tests/common/mod.rs
+@@ -126,17 +126,17 @@ pub fn zip(entries: &[Entry]) -> Vec<u8> {
+     out
+ }
+ 
+-/// A VectorCraft document member holding `bytes` as base64.
++/// A Octoking document member holding `bytes` as base64.
+ pub fn inline(mime: &str, bytes: &[u8]) -> String {
+     format!(r#"{{"mime":"{mime}","data":"{}"}}"#, base64(bytes))
+ }
+ 
+-/// A VectorCraft document member pointing at the data after the JSON.
++/// A Octoking document member pointing at the data after the JSON.
+ pub fn blob(mime: &str, offset: usize, len: usize) -> String {
+     format!(r#"{{"mime":"{mime}","blob":[{offset},{len}]}}"#)
+ }
+ 
+-/// The JSON of a VectorCraft file: `members` go between `generator` and `document`.
++/// The JSON of a Octoking file: `members` go between `generator` and `document`.
+ pub fn vectorcraft_json(version: u32, members: &str) -> String {
+     let document = r#"{"version":1,"title":"","units":"Points","color_mode":"Rgb",
+         "artboards":[{"id":1,"name":"Front","rect":{"x0":0.0,"y0":0.0,"x1":612.0,"y1":792.0},"show_center_mark":false,"show_cross_hairs":false},
+@@ -146,7 +146,7 @@ pub fn vectorcraft_json(version: u32, members: &str) -> String {
+                   {"id":2,"name":"Notes","visible":false,"opacity":0.5,"blend":"Multiply","kind":{"type":"layer","color":{"Preset":1},"template":false,"printable":false,"children":[]}}],
+         "next_id":5}"#;
+     let sep = if members.is_empty() { "" } else { "," };
+-    format!(r#"{{"format":"vectorcraft","version":{version},"generator":"VectorCraft 0.1.0"{sep}{members},"document":{document},"images":{{}}}}"#)
++    format!(r#"{{"format":"vectorcraft","version":{version},"generator":"Octoking 0.1.0"{sep}{members},"document":{document},"images":{{}}}}"#)
+ }
+ 
+ /// A PhotoCraft layer as the manifest writes it.
+diff --git a/crates/doc/tests/envelopes.rs b/crates/doc/tests/envelopes.rs
+index a344140a2..ecb5d7fda 100644
+--- a/crates/doc/tests/envelopes.rs
++++ b/crates/doc/tests/envelopes.rs
+@@ -25,7 +25,7 @@ fn a_vectorcraft_file_written_with_the_envelope_types_reads() {
+     let pdf: Vec<u8> = PDF.iter().copied().cycle().take(craft_vectorcraft_format::INLINE_MAX + 1).collect();
+     let mut tail = craft_vectorcraft_format::Tail::new(craft_vectorcraft_format::VERSION);
+     let mut file = craft_vectorcraft_format::File::new(vectorcraft_document());
+-    file.generator = Some("VectorCraft 0.1.0".into());
++    file.generator = Some("Octoking 0.1.0".into());
+     file.preview = Some(tail.image("image/png", &preview, false));
+     file.pdf = Some(tail.image("application/pdf", &pdf, false));
+     assert!(file.pdf.as_ref().unwrap().blob.is_some() && file.preview.as_ref().unwrap().blob.is_none());
+@@ -33,9 +33,9 @@ fn a_vectorcraft_file_written_with_the_envelope_types_reads() {
+     tail.write_to(&mut bytes).unwrap();
+ 
+     for bytes in [bytes.clone(), gzip(&bytes)] {
+-        assert_eq!(sniff(&bytes), Some(Kind::VectorCraft));
++        assert_eq!(sniff(&bytes), Some(Kind::Octoking));
+         let i = info(&bytes, &limits()).unwrap();
+-        assert_eq!((i.version, i.generator.as_deref()), (craft_vectorcraft_format::VERSION, Some("VectorCraft 0.1.0")));
++        assert_eq!((i.version, i.generator.as_deref()), (craft_vectorcraft_format::VERSION, Some("Octoking 0.1.0")));
+         let r = renditions(&bytes, &limits()).unwrap();
+         assert_eq!((r[0].kind, r[0].bytes.as_slice()), (RenditionKind::Thumbnail, preview.as_slice()));
+         assert_eq!((r[1].kind, r[1].bytes.as_slice()), (RenditionKind::Pdf, pdf.as_slice()));
+diff --git a/crates/draw/src/geometry/shape.rs b/crates/draw/src/geometry/shape.rs
+index f1e3cdbd9..dd36cc3b3 100644
+--- a/crates/draw/src/geometry/shape.rs
++++ b/crates/draw/src/geometry/shape.rs
+@@ -27,7 +27,7 @@ pub const MIN_SIDE: f64 = 1.0;
+ #[derive(Clone, Debug, PartialEq)]
+ pub enum ShapeGeometry {
+     /// A rectangle; `radii` round the corners top-left, top-right, bottom-right, bottom-left (all
+-    /// 0 for square corners). Photoshop's Rectangle with a radius and VectorCraft's Rounded
++    /// 0 for square corners). Photoshop's Rectangle with a radius and Octoking's Rounded
+     /// Rectangle are this with radii.
+     Rect {
+         /// The rectangle's bounds.
+@@ -59,7 +59,7 @@ pub enum ShapeGeometry {
+         /// Inner radius over outer radius for a star; 1 for a plain polygon.
+         star_ratio: f64,
+     },
+-    /// A regular polygon or star about `center` (the Radial frame: VectorCraft's Polygon and
++    /// A regular polygon or star about `center` (the Radial frame: Octoking's Polygon and
+     /// Star). `radius` reaches the outer points; `rotation` turns the first point from straight
+     /// up, in radians, clockwise on screen.
+     RadialPolygon {
+@@ -241,7 +241,7 @@ pub fn line_drag(from: Point, to: Point) -> Option<Point> {
+ }
+ 
+ /// A radial drag's frame: the press is the centre, the pointer sets the radius and the turn
+-/// (VectorCraft's Polygon and Star tools).
++/// (Octoking's Polygon and Star tools).
+ #[derive(Clone, Copy, Debug, PartialEq)]
+ pub struct RadialFrame {
+     /// The press point, the frame's centre.
+@@ -259,7 +259,7 @@ impl RadialFrame {
+     pub fn drag(center: Point, at: Point, upright: bool) -> Option<RadialFrame> {
+         // inv-vectorcraft: crates/tools/src/shape.rs:131-137 (polygon and star: the press is the
+         // centre, `r = v.hypot()`, rotation `(v.atan2().to_degrees() + 90.0) % 360.0`; Shift keeps the
+-        // base orientation). VectorCraft's radius floor is 0.01; the library's is `MIN_SIDE`.
++        // base orientation). Octoking's radius floor is 0.01; the library's is `MIN_SIDE`.
+         let v = at - center;
+         let radius = v.hypot();
+         if radius < MIN_SIDE {
+diff --git a/crates/draw/src/stroke/mod.rs b/crates/draw/src/stroke/mod.rs
+index 949b8d4c1..7cdb8c372 100644
+--- a/crates/draw/src/stroke/mod.rs
++++ b/crates/draw/src/stroke/mod.rs
+@@ -85,7 +85,7 @@ pub enum DashUnit {
+     /// Multiples of the stroke width (PhotoCraft, Photoshop).
+     #[default]
+     Widths,
+-    /// Document units (VectorCraft).
++    /// Document units (Octoking).
+     Document,
+ }
+ 
+@@ -282,7 +282,7 @@ impl StrokeStyle {
+     }
+ 
+     /// This style with its first `pairs.len()` pairs replaced by `pairs` and every later entry of
+-    /// the pattern kept, so a host that shows three pairs (VectorCraft, Photoshop) never loses
++    /// the pattern kept, so a host that shows three pairs (Octoking, Photoshop) never loses
+     /// pairs four and on. A `None` gap drops the gap when it replaces the pattern's last pair and
+     /// keeps the stored gap anywhere else. Pairs past the stored ones are appended. The result is
+     /// not validated.
+diff --git a/crates/draw/src/ui/corner/geometry.rs b/crates/draw/src/ui/corner/geometry.rs
+index 0511732c3..764176f67 100644
+--- a/crates/draw/src/ui/corner/geometry.rs
++++ b/crates/draw/src/ui/corner/geometry.rs
+@@ -45,7 +45,7 @@ pub(super) fn widget_at(corner: &CornerPoint, radius: f64, inset_screen: f32, zo
+ 
+ /// Whether `corner`'s widget shows: both its sides at least `min_side_screen` points long on the
+ /// screen (the min side), and its inner angle (`2 * half_angle`, degrees) not wider than
+-/// `hide_above` degrees (180 by default; VectorCraft's preference passes 177).
++/// `hide_above` degrees (180 by default; Octoking's preference passes 177).
+ pub(super) fn shown(corner: &CornerPoint, view: &CanvasView, min_side_screen: f32, hide_above: f64) -> bool {
+     // vectorcraft: crates/tools/src/corners.rs:23-25 (`MIN_INSET_PX` 10, `MIN_SIDE_PX` 30);
+     // crates/engine/src/prefs.rs:60, :355 (`hide_corner_widget_above`, 177).
+diff --git a/crates/draw/src/ui/corner/mod.rs b/crates/draw/src/ui/corner/mod.rs
+index a25f4e3d8..8a39edbd9 100644
+--- a/crates/draw/src/ui/corner/mod.rs
++++ b/crates/draw/src/ui/corner/mod.rs
+@@ -1,6 +1,6 @@
+ //! The corner widgets that round a shape's corners on the canvas (F09.02): [`CornerWidgets`].
+ //!
+-//! The app turns each selected live shape (a rectangle, a polygon, a star, VectorCraft's corner
++//! The app turns each selected live shape (a rectangle, a polygon, a star, Octoking's corner
+ //! anchors) into a [`CornerTarget`], shows the widgets, and applies the [`CornerEdit`] they
+ //! report. The geometry is [`fillet`](crate::geometry::fillet::fillet)'s, so a widget sits on the
+ //! arc the app's engine draws.
+@@ -19,7 +19,7 @@ pub(crate) use widgets::paint_widget;
+ pub use widgets::{CornerWidgets, CornerWidgetsOutput};
+ pub use words::CornerWords;
+ 
+-/// How a corner is cut. Only shown and cycled with [`CornerWidgets::kinds`] (VectorCraft).
++/// How a corner is cut. Only shown and cycled with [`CornerWidgets::kinds`] (Octoking).
+ #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+ #[non_exhaustive]
+ pub enum CornerKind {
+diff --git a/crates/draw/src/ui/pen/bezier/mod.rs b/crates/draw/src/ui/pen/bezier/mod.rs
+index aab1c5418..aa9cad175 100644
+--- a/crates/draw/src/ui/pen/bezier/mod.rs
++++ b/crates/draw/src/ui/pen/bezier/mod.rs
+@@ -58,7 +58,7 @@ const INSERT: Chord = Chord::plain(Key::Insert);
+ const ADD_ANCHOR_REACH: f32 = 5.0;
+ 
+ /// Above this many anchors in the paths shown, the overlay draws outlines only and declares no part (no anchor in
+-/// the AccessKit tree either) (VectorCraft's `OVERLAY_MAX_ANCHORS`).
++/// the AccessKit tree either) (Octoking's `OVERLAY_MAX_ANCHORS`).
+ pub const MAX_ANCHORS: usize = 100_000;
+ 
+ /// What a Direct Selection anchor drag snaps to: guides and the grid, not layers, the document's bounds and centre or
+diff --git a/crates/draw/src/ui/pen/bezier/model.rs b/crates/draw/src/ui/pen/bezier/model.rs
+index 7a5d5e5f1..34b757d6a 100644
+--- a/crates/draw/src/ui/pen/bezier/model.rs
++++ b/crates/draw/src/ui/pen/bezier/model.rs
+@@ -124,7 +124,7 @@ pub struct EditPath {
+     pub key: u64,
+     /// The path's subpaths.
+     pub subpaths: Vec<EditSubpath>,
+-    /// The layer colour its outline, anchors and handles are drawn in (DesignCraft, VectorCraft);
++    /// The layer colour its outline, anchors and handles are drawn in (DesignCraft, Octoking);
+     /// the overlay's line colour without one.
+     pub color: Option<Srgba>,
+     /// Whether the path takes copies of its subpaths: Direct Selection's ⌥ drag on a segment drags a copy of the
+diff --git a/crates/draw/src/ui/shape_drag/dialog.rs b/crates/draw/src/ui/shape_drag/dialog.rs
+index ee9e15ce1..ed2c17fe6 100644
+--- a/crates/draw/src/ui/shape_drag/dialog.rs
++++ b/crates/draw/src/ui/shape_drag/dialog.rs
+@@ -341,7 +341,7 @@ impl CreateShapeDialog {
+     }
+ 
+     /// Whether `kind` has a Create dialog: every kind but Line and Custom (PhotoCraft has none for
+-    /// them; VectorCraft's Line Segment dialog is its own).
++    /// them; Octoking's Line Segment dialog is its own).
+     pub fn supports(kind: ShapeKind) -> bool {
+         !matches!(kind, ShapeKind::Line | ShapeKind::Custom)
+     }
+diff --git a/crates/draw/src/ui/shape_drag/mod.rs b/crates/draw/src/ui/shape_drag/mod.rs
+index c065ede2a..044acbfb0 100644
+--- a/crates/draw/src/ui/shape_drag/mod.rs
++++ b/crates/draw/src/ui/shape_drag/mod.rs
+@@ -26,7 +26,7 @@ pub use tool::ShapeDragTool;
+ pub use words::{CreateShapeWords, ShapeDragWords};
+ 
+ /// The Shape tools. Photoshop's Rectangle draws a rounded rectangle when the corner radius is over
+-/// 0; VectorCraft (Illustrator) has its own Rounded Rectangle and Star.
++/// 0; Octoking (Illustrator) has its own Rounded Rectangle and Star.
+ #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+ #[non_exhaustive]
+ pub enum ShapeKind {
+@@ -196,7 +196,7 @@ impl Default for ShapeDragOptions {
+     }
+ }
+ 
+-/// Which product's drag rules the tool follows. Photoshop's are the default; VectorCraft uses
++/// Which product's drag rules the tool follows. Photoshop's are the default; Octoking uses
+ /// [`ILLUSTRATOR`](Self::ILLUSTRATOR).
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+ #[non_exhaustive]
+@@ -215,7 +215,7 @@ pub struct ShapeDragRules {
+ impl ShapeDragRules {
+     /// Photoshop's (and PhotoCraft's): every kind in the Box frame, no arrow or hold rules.
+     pub const PHOTOSHOP: ShapeDragRules = ShapeDragRules { radial_polygons: false, arrow_sides: false, hold_inner: false, straight_shoulders: false };
+-    /// Illustrator's (VectorCraft's): Polygon and Star radial, ↑/↓ change the count, Ctrl/Cmd holds
++    /// Illustrator's (Octoking's): Polygon and Star radial, ↑/↓ change the count, Ctrl/Cmd holds
+     /// the inner radius, ⌥ straightens the shoulders.
+     pub const ILLUSTRATOR: ShapeDragRules = ShapeDragRules { radial_polygons: true, arrow_sides: true, hold_inner: true, straight_shoulders: true };
+ 
+diff --git a/crates/draw/src/ui/slice/dialogs.rs b/crates/draw/src/ui/slice/dialogs.rs
+index a52782120..1366ab6e5 100644
+--- a/crates/draw/src/ui/slice/dialogs.rs
++++ b/crates/draw/src/ui/slice/dialogs.rs
+@@ -1,4 +1,4 @@
+-//! [`SliceOptionsDialog`] and [`DivideSlicesDialog`]. PhotoCraft and VectorCraft both have them with the same fields;
++//! [`SliceOptionsDialog`] and [`DivideSlicesDialog`]. PhotoCraft and Octoking both have them with the same fields;
+ //! what the fields mean at export is the app's.
+ 
+ use super::SliceWords;
+@@ -209,7 +209,7 @@ impl SliceOptionsDialog {
+         }
+     }
+ 
+-    /// The slice types offered (VectorCraft adds HTML Text).
++    /// The slice types offered (Octoking adds HTML Text).
+     #[must_use]
+     pub fn kinds(mut self, kinds: &[SliceKind]) -> Self {
+         self.kinds = kinds.to_vec();
+diff --git a/crates/draw/src/ui/stroke/editor.rs b/crates/draw/src/ui/stroke/editor.rs
+index bbbd3be93..7395709ea 100644
+--- a/crates/draw/src/ui/stroke/editor.rs
++++ b/crates/draw/src/ui/stroke/editor.rs
+@@ -63,7 +63,7 @@ impl Outcome for StrokeEditorOutput {
+     }
+ }
+ 
+-/// The stroke editor's body (PhotoCraft's Stroke Options popover body; VectorCraft's and DesignCraft's stroke panels
++/// The stroke editor's body (PhotoCraft's Stroke Options popover body; Octoking's and DesignCraft's stroke panels
+ /// with [`StrokeSections::PANEL`]). It edits the host's [`StrokeStyle`] and reports every valid change at once; there
+ /// is no OK button (lead call 21).
+ ///
+diff --git a/crates/draw/src/ui/stroke/mod.rs b/crates/draw/src/ui/stroke/mod.rs
+index 5b9e5ef5e..44aa66627 100644
+--- a/crates/draw/src/ui/stroke/mod.rs
++++ b/crates/draw/src/ui/stroke/mod.rs
+@@ -1,5 +1,5 @@
+ //! The stroke editor and its button (F09.01): one editor body ([`StrokeEditor`]) that a popover
+-//! ([`StrokeButton`], PhotoCraft's shape options bar) or a docked panel (VectorCraft's Stroke
++//! ([`StrokeButton`], PhotoCraft's shape options bar) or a docked panel (Octoking's Stroke
+ //! panel, DesignCraft's Properties) hosts, with live line samples ([`StrokePreview`]), mixed
+ //! values ([`StrokeMixed`]) and app-filled rows ([`StrokeChoiceRow`]) for arrowheads, profiles
+ //! and named stroke types. The editor edits geometry only; width, colour and paint are the host's
+@@ -28,7 +28,7 @@ pub use words::StrokeWords;
+ /// Which parts of the editor show. Combine with `|`.
+ ///
+ /// The Alignment, Caps and Corners rows and the Miter limit row always show; a section adds the
+-/// rest. [`POPOVER`](Self::POPOVER) is PhotoCraft's popover, [`PANEL`](Self::PANEL) VectorCraft's
++/// rest. [`POPOVER`](Self::POPOVER) is PhotoCraft's popover, [`PANEL`](Self::PANEL) Octoking's
+ /// docked panel.
+ #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+ #[non_exhaustive]
+@@ -37,13 +37,13 @@ pub struct StrokeSections(u8);
+ impl StrokeSections {
+     /// The Solid, Dashed and Dotted preset rows with their line samples.
+     pub const PRESETS: Self = Self(1);
+-    /// The Opacity row, 0–100 % (lead call 18: PhotoCraft has it, VectorCraft and DesignCraft do
++    /// The Opacity row, 0–100 % (lead call 18: PhotoCraft has it, Octoking and DesignCraft do
+     /// not).
+     pub const OPACITY: Self = Self(1 << 1);
+     /// The "Dashed line" check, the dash and gap fields and Dash offset.
+     pub const DASHES: Self = Self(1 << 2);
+     /// Alignment, Caps and Corners as rows of icon toggle buttons (`Segmented` with icons) in
+-    /// place of selects (VectorCraft's panel).
++    /// place of selects (Octoking's panel).
+     pub const ICONS: Self = Self(1 << 3);
+     /// The "Align dashes" row (Illustrator's dash alignment). In neither preset: an app turns it
+     /// on only when its renderer dashes through [`StrokeStyle::dashed`], so no app shows a
+@@ -100,7 +100,7 @@ pub struct StrokeMixed {
+ }
+ 
+ impl StrokeMixed {
+-    /// The first of `styles` and which of its fields differ in the others (VectorCraft's panel
++    /// The first of `styles` and which of its fields differ in the others (Octoking's panel
+     /// over a multi-selection). `None` for no styles.
+     pub fn of<'s>(styles: impl IntoIterator<Item = &'s StrokeStyle>) -> Option<(StrokeStyle, StrokeMixed)> {
+         let mut styles = styles.into_iter();
+diff --git a/crates/draw/src/ui/transform/session.rs b/crates/draw/src/ui/transform/session.rs
+index 8e9bedfc9..9a2115801 100644
+--- a/crates/draw/src/ui/transform/session.rs
++++ b/crates/draw/src/ui/transform/session.rs
+@@ -63,7 +63,7 @@ pub trait TransformWarp: Clone + PartialEq + Send + Sync + 'static {
+     }
+ }
+ 
+-/// No warp: a session that never enters the Warp phase (VectorCraft's Free Transform, Content-Aware
++/// No warp: a session that never enters the Warp phase (Octoking's Free Transform, Content-Aware
+ /// Scale).
+ impl TransformWarp for () {
+     fn is_identity(&self) -> bool {
+diff --git a/crates/dxf/src/acis.rs b/crates/dxf/src/acis.rs
+index 16125cf03..aebe66460 100644
+--- a/crates/dxf/src/acis.rs
++++ b/crates/dxf/src/acis.rs
+@@ -10,7 +10,7 @@
+ //! [`text_data`] reads a REGION's text data, [`binary_data`] the binary data of a drawing's
+ //! regions by handle; [`from_text`] and [`from_binary`] turn either into an [`Outline`].
+ //!
+-//! Moved from VectorCraft (`crates/cad/src/import/acis.rs`, and `region_data` and `hex_bytes` in
++//! Moved from Octoking (`crates/cad/src/import/acis.rs`, and `region_data` and `hex_bytes` in
+ //! `crates/cad/src/import/reader.rs`), with its limits and tests; spline edges use the NURBS
+ //! conversion of [`crate::paths`] instead of a second copy.
+ //!
+diff --git a/crates/dxf/src/drawing.rs b/crates/dxf/src/drawing.rs
+index 1ae58f4e4..7b1208c93 100644
+--- a/crates/dxf/src/drawing.rs
++++ b/crates/dxf/src/drawing.rs
+@@ -1,4 +1,4 @@
+-//! Incremental ASCII DXF file writer used by VectorCraft.
++//! Incremental ASCII DXF file writer used by Octoking.
+ //!
+ //! This is the file skeleton around a pre-written `ENTITIES` section and pre-written block
+ //! definitions ([`Block`], placed by [`Codes::insert`]): group codes, handles, and the HEADER /
+@@ -6,7 +6,7 @@
+ //! [`crate::model::write`], which serializes a parsed [`crate::model`] drawing as tags.
+ //!
+ //! Moved from `vectorcraft-cad` (`crates/cad/src/writer.rs`). The bytes a [`Drawing`] writes must
+-//! stay the same: VectorCraft's export tests treat this as the format oracle.
++//! stay the same: Octoking's export tests treat this as the format oracle.
+ //!
+ //! DXF R13 and later give every object a handle and subclass markers; R2000 and later add layouts
+ //! and plot styles.
+diff --git a/crates/dxf/src/lib.rs b/crates/dxf/src/lib.rs
+index a9c23979c..66430d8de 100644
+--- a/crates/dxf/src/lib.rs
++++ b/crates/dxf/src/lib.rs
+@@ -4,7 +4,7 @@
+ //! flat list of [`Tag`]s, splits them into sections and entities, and writes tags back. [`model`]
+ //! reads the tags as a drawing (header variables, tables, blocks, entities, objects); mapping
+ //! that onto an application's own document is left to the caller. [`drawing`] writes an ASCII
+-//! file around a pre-built `ENTITIES` section (VectorCraft's writer). [`acis`] reads a REGION's
++//! file around a pre-built `ENTITIES` section (Octoking's writer). [`acis`] reads a REGION's
+ //! solid-modeler data as its outline (moved from `vectorcraft-cad`: `crates/cad/src/import/acis.rs`,
+ //! and `region_data` and `hex_bytes` in `reader.rs`). Written from Autodesk's published DXF
+ //! Reference; depends on no other Craft crate. The rest moved from CADCraft's `cadcraft-dxf`, apart from `drawing`.
+diff --git a/crates/dxf/src/model.rs b/crates/dxf/src/model.rs
+index 01e5146e2..5de022a25 100644
+--- a/crates/dxf/src/model.rs
++++ b/crates/dxf/src/model.rs
+@@ -12,7 +12,7 @@
+ //! an application's document (resolving ByLayer, flattening, choosing fonts) is the caller's.
+ //!
+ //! Merged from the readers of two applications: CADCraft's (`cadcraft-io`, `dxf_read`) and
+-//! VectorCraft's (`vectorcraft-cad`, `import`). Written from Autodesk's published DXF Reference.
++//! Octoking's (`vectorcraft-cad`, `import`). Written from Autodesk's published DXF Reference.
+ 
+ use crate::Tag;
+ 
+diff --git a/crates/dxf/src/model/aci.rs b/crates/dxf/src/model/aci.rs
+index 684693e22..9c6b3ca90 100644
+--- a/crates/dxf/src/model/aci.rs
++++ b/crates/dxf/src/model/aci.rs
+@@ -1,7 +1,7 @@
+ //! The 256-colour index palette CAD apps share (the AutoCAD Color Index), generated rather than
+ //! tabulated: indices 1–9 are the standard colours, 10–249 run through 24 hues at five
+ //! brightnesses each in a full and a half-saturated tone, and 250–255 are greys. From
+-//! VectorCraft's `vectorcraft-cad`.
++//! Octoking's `vectorcraft-cad`.
+ 
+ /// The nine standard colours (index 7 shows white on a dark background and black on paper).
+ const STANDARD: [[u8; 3]; 9] =
+diff --git a/crates/dxf/src/model/write.rs b/crates/dxf/src/model/write.rs
+index 6d2879cd9..bb0e39773 100644
+--- a/crates/dxf/src/model/write.rs
++++ b/crates/dxf/src/model/write.rs
+@@ -11,7 +11,7 @@
+ //! LWPOLYLINE is written as a POLYLINE before R14. The caller chooses entities the version has
+ //! (R12 has no ELLIPSE, SPLINE, MTEXT, HATCH or LEADER): they are written as given.
+ //!
+-//! The file skeleton is VectorCraft's (`vectorcraft-cad`, `writer.rs`); the groups of each
++//! The file skeleton is Octoking's (`vectorcraft-cad`, `writer.rs`); the groups of each
+ //! entity follow the DXF Reference, as CADCraft's `dxf_write` writes them.
+ 
+ use std::collections::{HashMap, HashSet};
+diff --git a/crates/font-manager/src/missing.rs b/crates/font-manager/src/missing.rs
+index f476d771c..65be0ec45 100644
+--- a/crates/font-manager/src/missing.rs
++++ b/crates/font-manager/src/missing.rs
+@@ -1,6 +1,6 @@
+ //! Document fonts and missing fonts (F14.08): which fonts a document's text uses, which of them
+ //! are not installed, and the dialog that lists them with a replacement for each (Photoshop's
+-//! "missing fonts" warning on open; VectorCraft's and FigCraft's Document Fonts lists).
++//! "missing fonts" warning on open; Octoking's and FigCraft's Document Fonts lists).
+ 
+ #[cfg(feature = "suite")]
+ pub(crate) mod stories;
+diff --git a/crates/font-manager/src/picker.rs b/crates/font-manager/src/picker.rs
+index e747ed631..169471971 100644
+--- a/crates/font-manager/src/picker.rs
++++ b/crates/font-manager/src/picker.rs
+@@ -386,7 +386,7 @@ impl FontProperties {
+     }
+ }
+ 
+-/// A family set the host gives (VectorCraft: Document, Recently Added), one filter toggle each. An `ordered` set that
++/// A family set the host gives (Octoking: Document, Recently Added), one filter toggle each. An `ordered` set that
+ /// is on lists in its own order. A disabled set's toggle is off and dimmed, with its hint as the reason.
+ pub struct FamilySet<'a> {
+     key: &'a str,
+diff --git a/crates/geom/src/lib.rs b/crates/geom/src/lib.rs
+index 420d70a1e..c5a11d74c 100644
+--- a/crates/geom/src/lib.rs
++++ b/crates/geom/src/lib.rs
+@@ -1,4 +1,4 @@
+-//! The Craft suite's 2D vector drawing kernel (RFC-0030), carved from VectorCraft.
++//! The Craft suite's 2D vector drawing kernel (RFC-0030), carved from Octoking.
+ //!
+ //! The editable path model is anchor based (like every Illustrator tool thinks about paths):
+ //! a [`PathData`] is a list of [`SubPath`]s, each a list of [`Anchor`]s with absolute in/out
+diff --git a/crates/gzip/src/lib.rs b/crates/gzip/src/lib.rs
+index 33f2a5ac1..deff5d596 100644
+--- a/crates/gzip/src/lib.rs
++++ b/crates/gzip/src/lib.rs
+@@ -1,7 +1,7 @@
+ //! Streaming gzip output with optional stored segments.
+ //!
+-//! Copyright (c) 2026 ArtCraft Team and the VectorCraft contributors.
+-//! Extracted from VectorCraft, licensed under MIT OR Apache-2.0.
++//! Copyright (c) 2026 ArtCraft Team and the Octoking contributors.
++//! Extracted from Octoking, licensed under MIT OR Apache-2.0.
+ //!
+ //! `flush` does not emit a deflate block; call [`Gz::finish`] to complete and flush the
+ //! stream. After an I/O error, discard the writer: the output may be incomplete.
+diff --git a/crates/imaging/src/ui/adjust/sliders.rs b/crates/imaging/src/ui/adjust/sliders.rs
+index 1a098c436..1192bdaae 100644
+--- a/crates/imaging/src/ui/adjust/sliders.rs
++++ b/crates/imaging/src/ui/adjust/sliders.rs
+@@ -1,5 +1,5 @@
+ //! [`AdjustSliders`]: a table of slider rows for the adjustments that are only sliders (Exposure, Vibrance,
+-//! Posterize, VectorCraft's colour effects), and the row machinery every adjustment editor shares.
++//! Posterize, Octoking's colour effects), and the row machinery every adjustment editor shares.
+ //!
+ //! An editor's value is one binding. Each row is a `SliderField` in the editor's `FieldGroup`; the
+ //! rows' edits are lifted onto the editor's value ([`Run`]), so one slider drag, one typed number or one reset is one
+diff --git a/crates/imaging/src/ui/warp/pin/session.rs b/crates/imaging/src/ui/warp/pin/session.rs
+index 6b4155f26..7eabdc09e 100644
+--- a/crates/imaging/src/ui/warp/pin/session.rs
++++ b/crates/imaging/src/ui/warp/pin/session.rs
+@@ -10,7 +10,7 @@ use craft_behavior::edit_history::Step;
+ use craft_behavior::{EditEvent, EditHistory, Mixed};
+ 
+ /// One pin: where it attaches on the rest mesh and where it holds that point now, in document
+-/// units (PhotoCraft `PuppetPin { src, dst, rotate, depth }`, VectorCraft `rest`, `at`, `angle`).
++/// units (PhotoCraft `PuppetPin { src, dst, rotate, depth }`, Octoking `rest`, `at`, `angle`).
+ #[derive(Clone, Copy, Debug, PartialEq)]
+ #[non_exhaustive]
+ pub struct Pin {
+@@ -98,7 +98,7 @@ impl Default for PinWarpSettings {
+     }
+ }
+ 
+-/// The app's pin-warp solver (PhotoCraft's `PuppetSolver`, VectorCraft's ARAP): the session calls
++/// The app's pin-warp solver (PhotoCraft's `PuppetSolver`, Octoking's ARAP): the session calls
+ /// it whenever the pins or the options change, and the overlay and the preview read its mesh. The
+ /// solver itself stays in the app until the engine step (step 7 plan, question 1).
+ pub trait PinSolver {
+@@ -278,7 +278,7 @@ impl PinWarpSession {
+         Self::from_pins(Vec::new(), settings)
+     }
+ 
+-    /// A session on pins the app kept (VectorCraft's pins live in the document).
++    /// A session on pins the app kept (Octoking's pins live in the document).
+     pub fn from_pins(pins: Vec<Pin>, settings: &PinWarpSettings) -> Self {
+         Self { history: EditHistory::new(&pins), pins, selected: Vec::new(), options: settings.options, show_mesh: settings.show_mesh, before: None }
+     }
+diff --git a/crates/keymap/src/import/namematch.rs b/crates/keymap/src/import/namematch.rs
+index 523c098bd..d0497b514 100644
+--- a/crates/keymap/src/import/namematch.rs
++++ b/crates/keymap/src/import/namematch.rs
+@@ -2,7 +2,7 @@
+ //! against an app's commands, by their ids and labels only. A match is proposed when one candidate
+ //! scores well and clearly ahead of the next; otherwise the best few are offered to choose from.
+ //!
+-//! From VectorCraft `crates/engine/src/namematch.rs`: Dice coefficients over words and over
++//! From Octoking `crates/engine/src/namematch.rs`: Dice coefficients over words and over
+ //! character pairs.
+ 
+ use std::collections::HashMap;
+diff --git a/crates/layers/src/ui/filter/mod.rs b/crates/layers/src/ui/filter/mod.rs
+index fa6e8b37c..45d9d927d 100644
+--- a/crates/layers/src/ui/filter/mod.rs
++++ b/crates/layers/src/ui/filter/mod.rs
+@@ -832,7 +832,7 @@ pub enum ObjectsSearch {
+     /// The field's own width, with the Filter button right after it.
+     #[default]
+     Natural,
+-    /// The field fills the row, with the Filter button at the end edge: VectorCraft's Layers panel.
++    /// The field fills the row, with the Filter button at the end edge: Octoking's Layers panel.
+     Fill,
+ }
+ 
+diff --git a/crates/layers/src/ui/filter/stories.rs b/crates/layers/src/ui/filter/stories.rs
+index 119d72e1b..8b83c2123 100644
+--- a/crates/layers/src/ui/filter/stories.rs
++++ b/crates/layers/src/ui/filter/stories.rs
+@@ -105,7 +105,7 @@ fn layer_filter_objects(ui: &mut Ui, data: &mut StoryData) -> StoryOutput {
+     show(ui, filter, filter_at)
+ }
+ 
+-/// The Objects filter in an app whose search field fills the bar (`ObjectsSearch::Fill`, VectorCraft's Layers panel):
++/// The Objects filter in an app whose search field fills the bar (`ObjectsSearch::Fill`, Octoking's Layers panel):
+ /// the Filter button at the end edge.
+ #[story(LayerFilterBar<'static>, covers = [], drive = Drive::Never, group = "Types", title = "Filter by Objects, filling search")]
+ fn layer_filter_objects_fill(ui: &mut Ui, data: &mut StoryData) -> StoryOutput {
+diff --git a/crates/layers/src/ui/mock.rs b/crates/layers/src/ui/mock.rs
+index 7fa5b5fac..03cc5efb8 100644
+--- a/crates/layers/src/ui/mock.rs
++++ b/crates/layers/src/ui/mock.rs
+@@ -302,7 +302,7 @@ impl FakeLayers {
+         tree
+     }
+ 
+-    /// VectorCraft's rows (story `composites/layers-panel/color-bar`): a layer holding a sublayer, which holds a group
++    /// Octoking's rows (story `composites/layers-panel/color-bar`): a layer holding a sublayer, which holds a group
+     /// and a template path, the group holding a path with an italic solid-underlined label and an outline path with a
+     /// dashed one (neither shows a thumbnail), a horizontal and a vertical guide, and a spine; the sublayer is active.
+     pub fn row_looks() -> Self {
+diff --git a/crates/layers/src/ui/panel/mod.rs b/crates/layers/src/ui/panel/mod.rs
+index 09b60d0c0..560a14896 100644
+--- a/crates/layers/src/ui/panel/mod.rs
++++ b/crates/layers/src/ui/panel/mod.rs
+@@ -211,7 +211,7 @@ pub enum LayerRowLook {
+     /// The row look of the base: an eye and a label.
+     #[default]
+     EyeLabel,
+-    /// VectorCraft: each row shows `LayerInfo::color` as a stripe, `Heavy` on `LayerKind::Layer` rows and `Thick` on
++    /// Octoking: each row shows `LayerInfo::color` as a stripe, `Heavy` on `LayerKind::Layer` rows and `Thick` on
+     /// the others; the active layer's row gets a corner mark and no target brackets, and the eye cell no label fill.
+     ColorBar,
+ }
+diff --git a/crates/layers/src/ui/panel/stories.rs b/crates/layers/src/ui/panel/stories.rs
+index a66089692..f3076dc32 100644
+--- a/crates/layers/src/ui/panel/stories.rs
++++ b/crates/layers/src/ui/panel/stories.rs
+@@ -73,7 +73,7 @@ fn layers_panel_extra_columns(ui: &mut Ui, data: &mut StoryData) -> StoryOutput
+     with_readout(data, shown)
+ }
+ 
+-/// VectorCraft's rows: each row's colour as a stripe (heavy on layers), the current sublayer's corner mark, the eye's
++/// Octoking's rows: each row's colour as a stripe (heavy on layers), the current sublayer's corner mark, the eye's
+ /// Preview, Outline and Template glyphs, an italic label and a solid and a dashed underline, rows with no thumbnail, two
+ /// guides and a spine with no eye or lock.
+ #[story(LayersPanel<'static, FakeLayers>, covers = [], drive = Drive::Never)]
+diff --git a/crates/layers/src/ui/tree.rs b/crates/layers/src/ui/tree.rs
+index 0ef16112c..317c812b2 100644
+--- a/crates/layers/src/ui/tree.rs
++++ b/crates/layers/src/ui/tree.rs
+@@ -326,9 +326,9 @@ pub enum LayerKind {
+     /// An artboard: without masks its row is a heading with no thumbnail, as every row is at
+     /// thumbnail size None.
+     Artboard,
+-    /// A path (VectorCraft).
++    /// A path (Octoking).
+     Path,
+-    /// A placed image (VectorCraft, DesignCraft).
++    /// A placed image (Octoking, DesignCraft).
+     Image,
+     /// Any other object row (DesignCraft's object rows under a layer).
+     Object,
+@@ -336,7 +336,7 @@ pub enum LayerKind {
+     /// ([`LayerPart::FrameShape`]) and its content ([`LayerPart::FrameContent`]); targeting
+     /// [`LayerPart::Pixels`] targets both. The app lists no children under it.
+     Frame,
+-    /// A VectorCraft layer or sublayer: the `folder` glyph.
++    /// A Octoking layer or sublayer: the `folder` glyph.
+     Layer,
+     /// A ruler guide: the `ruler` glyph in place of a thumbnail at every size, with its own eye and lock.
+     Guide,
+diff --git a/crates/layers/tests/it/panel_filter.rs b/crates/layers/tests/it/panel_filter.rs
+index 55efba215..d99955d7b 100644
+--- a/crates/layers/tests/it/panel_filter.rs
++++ b/crates/layers/tests/it/panel_filter.rs
+@@ -350,7 +350,7 @@ fn filter_button_end(search: craft_layers::ui::filter::ObjectsSearch) -> f32 {
+     fixture.by_label("Filter").expect("the Objects filter shows its Filter button").rect.right()
+ }
+ 
+-/// An app whose Objects search fills the bar (`ObjectsSearch::Fill`, VectorCraft's Layers panel) gets its Filter
++/// An app whose Objects search fills the bar (`ObjectsSearch::Fill`, Octoking's Layers panel) gets its Filter
+ /// button further toward the end edge than the field's own width leaves it.
+ #[trial]
+ fn a_filling_objects_search_puts_the_filter_button_at_the_end() {
+diff --git a/crates/metafile/src/tests/model.rs b/crates/metafile/src/tests/model.rs
+index 8033ce6e6..09c6423da 100644
+--- a/crates/metafile/src/tests/model.rs
++++ b/crates/metafile/src/tests/model.rs
+@@ -1,5 +1,5 @@
+ //! Line styles, clip paths and the device-context records behind them, the DIB forms and the
+-//! header fields that came with VectorCraft's reader.
++//! header fields that came with Octoking's reader.
+ 
+ use std::sync::Arc;
+ 
+diff --git a/crates/metafile/src/tests/played.rs b/crates/metafile/src/tests/played.rs
+index 94c3a4e66..084a63bd1 100644
+--- a/crates/metafile/src/tests/played.rs
++++ b/crates/metafile/src/tests/played.rs
+@@ -1,4 +1,4 @@
+-//! Hand-built files from VectorCraft's reader tests, played into the picture model: what GDI
++//! Hand-built files from Octoking's reader tests, played into the picture model: what GDI
+ //! draws for them is what the model must hold.
+ 
+ use super::*;
+diff --git a/crates/metafile/src/units.rs b/crates/metafile/src/units.rs
+index 33dc87137..6f52a7f30 100644
+--- a/crates/metafile/src/units.rs
++++ b/crates/metafile/src/units.rs
+@@ -1,5 +1,5 @@
+ //! Frame and unit facts for consumers that apply their own fallback scale.
+-//! The WMF map-mode scan is adapted from VectorCraft’s metafile importer.
++//! The WMF map-mode scan is adapted from Octoking’s metafile importer.
+ 
+ use crate::{Kind, MAX_STACK, bytes::Bytes, sniff, wmf::PLACEABLE_KEY};
+ 
+@@ -94,7 +94,7 @@ pub(crate) fn emf_device(b: Bytes<'_>) -> Option<EmfDevice> {
+     Some(EmfDevice { pixels, physical_size })
+ }
+ 
+-// Preserve the VectorCraft compatibility scan: count recognized drawing records under the map
++// Preserve the Octoking compatibility scan: count recognized drawing records under the map
+ // mode in which they appear, skipping suppressed shape and PATBLT classes. This is not replay.
+ fn wmf_metric(b: Bytes<'_>, start: usize) -> bool {
+     const SHAPES: [u16; 10] = [0x0213, 0x0324, 0x0325, 0x0418, 0x041B, 0x0538, 0x061C, 0x0817, 0x081A, 0x0830];
+diff --git a/crates/nest/src/skyline.rs b/crates/nest/src/skyline.rs
+index aae5a3910..bf634b482 100644
+--- a/crates/nest/src/skyline.rs
++++ b/crates/nest/src/skyline.rs
+@@ -1,7 +1,7 @@
+ //! Bottom-left packing of axis-aligned boxes on a skyline: the filled part of a strip, as the
+ //! outline along its top, and the place where the next box goes.
+ //!
+-//! Moved from VectorCraft's Nest Shapes (`addon.cutting.nest`), unchanged in behaviour for
++//! Moved from Octoking's Nest Shapes (`addon.cutting.nest`), unchanged in behaviour for
+ //! finite, non-negative sizes; other sizes are refused.
+ 
+ use std::collections::VecDeque;
+diff --git a/crates/nest/tests/it/skyline.rs b/crates/nest/tests/it/skyline.rs
+index 4d5ef731e..04a9c8729 100644
+--- a/crates/nest/tests/it/skyline.rs
++++ b/crates/nest/tests/it/skyline.rs
+@@ -1,4 +1,4 @@
+-//! The box skyline. Moved with it from VectorCraft's Nest Shapes tests.
++//! The box skyline. Moved with it from Octoking's Nest Shapes tests.
+ 
+ use craft_nest::Skyline;
+ 
+diff --git a/crates/pages/src/ui/list.rs b/crates/pages/src/ui/list.rs
+index 83efa557c..b1adad6e7 100644
+--- a/crates/pages/src/ui/list.rs
++++ b/crates/pages/src/ui/list.rs
+@@ -39,7 +39,7 @@ use std::cell::{Cell, RefCell};
+ use std::sync::Arc;
+ 
+ craft_ui::words! {
+-    /// The list's words (VectorCraft's strings).
++    /// The list's words (Octoking's strings).
+     pub struct PageListWords {
+         new_artboard: "pageList.new" = "New Artboard";
+         delete: "pageList.delete" = "Delete Artboard";
+@@ -103,7 +103,7 @@ pub enum PageListEvent {
+     Fit(usize),
+     /// A name typed in place (F2, a double-click on the name, the context menu's Rename): trimmed, never empty.
+     /// With several rows picked the app gives the name to all of them numbered in list order as `{text}-1`,
+-    /// `{text}-2` (VectorCraft `artboards.rs:243`).
++    /// `{text}-2` (Octoking `artboards.rs:243`).
+     #[non_exhaustive]
+     Rename {
+         /// The row that was renamed.
+@@ -320,7 +320,7 @@ impl<'a> PageList<'a> {
+                         CollectionEvent::LeadMoved { key, .. } => events.push(PageListEvent::Go(key)),
+                         CollectionEvent::Activate(row) => events.push(PageListEvent::Activate(row)),
+                         CollectionEvent::Rename(edit) => {
+-                            // VectorCraft renames only to a name with something in it.
++                            // Octoking renames only to a name with something in it.
+                             if let Some(rename) = edit.value() {
+                                 let text = rename.name.trim();
+                                 if !text.is_empty() {
+diff --git a/crates/pages/src/ui/preview.rs b/crates/pages/src/ui/preview.rs
+index 8107bf8ff..0a75a6d17 100644
+--- a/crates/pages/src/ui/preview.rs
++++ b/crates/pages/src/ui/preview.rs
+@@ -1,5 +1,5 @@
+ //! `PagePreview`: a page shown as large as the window over a scrim, with previous and next, as PdfCraft's Combine
+-//! Files preview and VectorCraft's Place PDF page choice show it: the page as large as fits, "Page 3 of 12" under it,
++//! Files preview and Octoking's Place PDF page choice show it: the page as large as fits, "Page 3 of 12" under it,
+ //! the arrow and Page keys to step from anywhere in the preview, Escape or Close to leave.
+ 
+ #[cfg(feature = "suite")]
+diff --git a/crates/pathops/src/addons.rs b/crates/pathops/src/addons.rs
+index 436ba984b..de5287798 100644
+--- a/crates/pathops/src/addons.rs
++++ b/crates/pathops/src/addons.rs
+@@ -1,4 +1,4 @@
+-//! Geometry for VectorCraft's built-in add-ons, one module per add-on, with the kernels they share.
++//! Geometry for Octoking's built-in add-ons, one module per add-on, with the kernels they share.
+ //!
+ //! - [`keep_shape`]: remove anchors while refitting their neighbours' handles, so the outline keeps
+ //!   its shape within a tolerance (shared by every add-on that takes anchors away).
+diff --git a/crates/pathops/src/edit.rs b/crates/pathops/src/edit.rs
+index 58370e6aa..bf5400a70 100644
+--- a/crates/pathops/src/edit.rs
++++ b/crates/pathops/src/edit.rs
+@@ -548,7 +548,7 @@ fn refit_part(part: &[(&Seg, usize)], opts: &SimplifyOptions, tol: f64, mut ends
+ 
+ /// Most degrees between the line from a refitted curve's start to its end and the directions the
+ /// path arrives and leaves along, for the curve to become that line: so every join next to such a
+-/// line turns by at most this much. VectorCraft's own value.
++/// line turns by at most this much. Octoking's own value.
+ const LINE_JOIN_DEG: f64 = 0.5;
+ 
+ /// Whether the line from `c.p0` to `c.p3` is within [`LINE_JOIN_DEG`] of `arrive`, the direction the
+@@ -631,12 +631,12 @@ fn smoothing_moved(pts: &[Point], smoothed: &[Point]) -> f64 {
+ }
+ 
+ /// How far along the path, in spreads of the smoothing, [`free_end_direction`] looks from the end:
+-/// as far as the Gaussian reaches. VectorCraft's own value.
++/// as far as the Gaussian reaches. Octoking's own value.
+ const FREE_END_SPREADS: f64 = 3.0;
+ 
+ /// [`free_end_direction`] gives no direction when the path near the end spreads out from it more
+ /// evenly than this: the ratio of the least to the most squared distance from a line through the end,
+-/// over all such lines. VectorCraft's own value.
++/// over all such lines. Octoking's own value.
+ const FREE_END_MAX_SPREAD: f64 = 1.0 / 3.0;
+ 
+ /// The direction the samples `pts` of an open run leave their first point along, or with `at_end`
+@@ -1025,7 +1025,7 @@ pub fn smooth(path: &PathData, amount: f64) -> PathData {
+ }
+ 
+ /// The Smooth slider's level Auto-Smooth picks, halfway between minimum and maximum smoothing.
+-/// VectorCraft's own rule: the help page says only that Auto-Smooth smooths the path automatically
++/// Octoking's own rule: the help page says only that Auto-Smooth smooths the path automatically
+ /// (<https://helpx.adobe.com/illustrator/desktop/draw-shapes-and-paths/modify-paths/refine-path-segments-with-the-smooth-slider.html>).
+ /// [`smooth_level`] already scales with each path's size, so one level suits every path.
+ pub const SMOOTH_AUTO_LEVEL: f64 = 50.0;
+@@ -1052,7 +1052,7 @@ pub fn smooth_options(path: &PathData, level: f64) -> SimplifyOptions {
+ 
+ /// Object › Path › Smooth at slider level `level`, from 0 (minimum smoothing: the path stays within
+ /// 0.1 % of its longer side of where it was) to 100 (maximum). The help page names only the two
+-/// ends; the rest is VectorCraft's own rule ([`smooth_options`]). Each subpath is smoothed along its
++/// ends; the rest is Octoking's own rule ([`smooth_options`]). Each subpath is smoothed along its
+ /// length, so that bumps and jags give way to one curve, then refitted with curves as Simplify
+ /// does, keeping a corner only where the path turns back on itself. A refit never has more anchor
+ /// points than the subpath had: a shape whose corners it can't round, such as a rectangle, stays as
+@@ -1518,7 +1518,7 @@ pub fn join(paths: &[PathData], tolerance: f64) -> PathData {
+     PathData::new(closed)
+ }
+ 
+-/// Most cells [`split_into_grid`] makes: VectorCraft's engine allows 500 rows by 500 columns.
++/// Most cells [`split_into_grid`] makes: Octoking's engine allows 500 rows by 500 columns.
+ pub const MAX_GRID_CELLS: usize = 500 * 500;
+ 
+ /// Object → Path → Split Into Grid: `rows × cols` rectangles filling `rect` with a gutter between
+diff --git a/crates/pathops/src/lib.rs b/crates/pathops/src/lib.rs
+index af3f1e8f0..bb3f5cc8c 100644
+--- a/crates/pathops/src/lib.rs
++++ b/crates/pathops/src/lib.rs
+@@ -1,4 +1,4 @@
+-//! Path operations for the Craft suite's 2D vector kernel (RFC-0030), carved from VectorCraft:
++//! Path operations for the Craft suite's 2D vector kernel (RFC-0030), carved from Octoking:
+ //! booleans (Pathfinder), shape builder regions, offset, outline stroke and simplify.
+ //!
+ //! Booleans are curve-preserving: `linesweeper`'s robust sweep-line works directly on cubic
+diff --git a/crates/pdf/src/settings.rs b/crates/pdf/src/settings.rs
+index 4e486b3fa..ad05bae29 100644
+--- a/crates/pdf/src/settings.rs
++++ b/crates/pdf/src/settings.rs
+@@ -1,7 +1,7 @@
+ //! PDF export settings: the model a PDF export dialog edits and a preset stores, the checks that
+ //! refuse settings a writer can't honour ([`checks`]) and the built-in presets ([`presets`]).
+ //!
+-//! The module needs no feature. Applications save settings in VectorCraft's camelCase JSON shape
++//! The module needs no feature. Applications save settings in Octoking's camelCase JSON shape
+ //! (every field optional, passwords never written) or through the stable `id`
+ //! (and `from_id`) of every choice enum. Checks and warnings that depend
+ //! on colour profiles ask the application through [`ProfileCatalog`].
+diff --git a/crates/pdf/tests/interpretation.rs b/crates/pdf/tests/interpretation.rs
+index e7880745e..589b6f067 100644
+--- a/crates/pdf/tests/interpretation.rs
++++ b/crates/pdf/tests/interpretation.rs
+@@ -183,7 +183,7 @@ mod rendered {
+ }
+ 
+ /// A path reaches the device as a rectangle only when it is one. A five-point open polyline whose
+-/// points reach every corner of its own bounding box (VectorCraft #2920, a zigzag in an `.ai`
++/// points reach every corner of its own bounding box (Octoking #2920, a zigzag in an `.ai`
+ /// file) used to be drawn as that box.
+ #[cfg(feature = "interpret")]
+ mod rectangles {
+@@ -432,7 +432,7 @@ mod inline_images {
+ 
+     /// Inline images with equal dictionaries and different samples get different keys: keyed by
+     /// the dictionary alone, an importer that reuses an image by its key drew every same-size
+-    /// glyph bitmap of a Type 3 font with the first glyph's pixels (VectorCraft).
++    /// glyph bitmap of a Type 3 font with the first glyph's pixels (Octoking).
+     #[cfg_attr(target_arch = "wasm32", wasm_bindgen_test::wasm_bindgen_test)]
+     #[cfg_attr(not(target_arch = "wasm32"), test)]
+     fn inline_images_with_equal_dictionaries_are_told_apart_by_their_samples() {
+diff --git a/crates/pdf/tests/settings.rs b/crates/pdf/tests/settings.rs
+index 595f9a590..f81f3919f 100644
+--- a/crates/pdf/tests/settings.rs
++++ b/crates/pdf/tests/settings.rs
+@@ -8,7 +8,7 @@ use craft_pdf::settings::{
+ };
+ use serde_json::json;
+ 
+-const APP: &str = "VectorCraft";
++const APP: &str = "Octoking";
+ const CMYK: &str = "Coated CMYK";
+ 
+ /// A catalog that knows one CMYK profile.
+diff --git a/crates/platform/src/clipboard/offer/tests.rs b/crates/platform/src/clipboard/offer/tests.rs
+index c59b19dab..db4c81afd 100644
+--- a/crates/platform/src/clipboard/offer/tests.rs
++++ b/crates/platform/src/clipboard/offer/tests.rs
+@@ -401,7 +401,7 @@ fn property_reads_must_be_whole_and_capped() {
+     assert!(complete(0, 0, 0));
+ }
+ 
+-/// Ported from VectorCraft. The enhanced metafile the Windows clipboard holds is copied whole, into a buffer of the
++/// Ported from Octoking. The enhanced metafile the Windows clipboard holds is copied whole, into a buffer of the
+ /// size it gives; one of no records or of more than the limit is not copied, and a failed copy gives nothing.
+ #[test]
+ fn an_enhanced_metafile_is_copied_within_the_limit() {
+@@ -454,7 +454,7 @@ fn an_enhanced_metafile_that_cannot_be_retrieved_is_passed_over() {
+     assert_eq!(read(Some(&records), 40).ok().flatten(), Some(records.clone()));
+ }
+ 
+-/// Ported from VectorCraft. Clipboard data is copied only when the size the clipboard gives is from 1 byte to the
++/// Ported from Octoking. Clipboard data is copied only when the size the clipboard gives is from 1 byte to the
+ /// limit, and the copy is not asked for otherwise.
+ #[test]
+ fn clipboard_data_is_copied_only_when_its_size_fits() {
+@@ -476,7 +476,7 @@ fn clipboard_data_is_copied_only_when_its_size_fits() {
+     assert_eq!(copy(Some(8), 9), (None, true));
+ }
+ 
+-/// Ported from VectorCraft. Text is bounded before the block is copied: two bytes of UTF-16 are at least one of UTF-8,
++/// Ported from Octoking. Text is bounded before the block is copied: two bytes of UTF-16 are at least one of UTF-8,
+ /// so only the start of the block that could hold `limit` bytes is copied. What is read is measured as UTF-8 up to its
+ /// first NUL, so padding after the text doesn't count against the limit.
+ #[test]
+@@ -553,7 +553,7 @@ fn drop_files(names: &[&str], wide: bool) -> Vec<u8> {
+     block
+ }
+ 
+-/// Ported from VectorCraft. A Windows file list is counted in its block before its names are read.
++/// Ported from Octoking. A Windows file list is counted in its block before its names are read.
+ #[test]
+ fn a_windows_file_list_is_counted_before_its_names_are_read() {
+     use super::drop_files_within;
+diff --git a/crates/platform/src/clipboard/types.rs b/crates/platform/src/clipboard/types.rs
+index 2a13155aa..fb91ed74f 100644
+--- a/crates/platform/src/clipboard/types.rs
++++ b/crates/platform/src/clipboard/types.rs
+@@ -36,7 +36,7 @@ pub const BITMAP: &str = "image/*";
+ pub const RGBA8: &str = "image/x-rgba8";
+ 
+ /// One representation of the clipboard's contents: its MIME type and bytes. A copy offers
+-/// several, best first (VectorCraft: SVG, PDF, PNG, then text).
++/// several, best first (Octoking: SVG, PDF, PNG, then text).
+ #[derive(Clone, Debug, PartialEq, Eq)]
+ pub struct Flavor {
+     /// The MIME type, such as `text/plain` or [`RGBA8`].
+diff --git a/crates/platform/src/open.rs b/crates/platform/src/open.rs
+index 5b73554b0..c461bad11 100644
+--- a/crates/platform/src/open.rs
++++ b/crates/platform/src/open.rs
+@@ -423,7 +423,7 @@ pub fn open_external(target: &str) -> Result<(), String> {
+ /// `--` precedes the target, so one that starts with `-` is not read as an option. `xdg-open`
+ /// rejects `--` and every other argument starting with `-`, so on Linux and FreeBSD the target is
+ /// its only argument and a target that starts with `-` is refused with an error.
+-// new: PdfCraft, LightCraft, VectorCraft and FilmCraft each shell out for this (N10.05)
++// new: PdfCraft, LightCraft, Octoking and FilmCraft each shell out for this (N10.05)
+ #[cfg(not(target_arch = "wasm32"))]
+ pub fn open_external(target: &str) -> Result<(), String> {
+     let mut command = open_command(std::env::consts::OS, target)?;
+diff --git a/crates/plotter/src/hpgl.rs b/crates/plotter/src/hpgl.rs
+index ec834c9eb..9dc0a4c3d 100644
+--- a/crates/plotter/src/hpgl.rs
++++ b/crates/plotter/src/hpgl.rs
+@@ -17,7 +17,7 @@
+ 
+ /// Byte-oriented HP-GL/2 lexer, including PCL/PJL framing and encoded polylines.
+ pub mod lex;
+-/// HP-GL import: VectorCraft's reader, without its document types.
++/// HP-GL import: Octoking's reader, without its document types.
+ pub mod read;
+ 
+ use crate::{Command, Error, Framing, Job, MAX_POINTS, Operation, Path, Prepared, Program, clip_band, units, y_up};
+diff --git a/crates/plotter/src/hpgl/read.rs b/crates/plotter/src/hpgl/read.rs
+index d663926a5..fa413d934 100644
+--- a/crates/plotter/src/hpgl/read.rs
++++ b/crates/plotter/src/hpgl/read.rs
+@@ -1,4 +1,4 @@
+-//! HP-GL import without a document model: VectorCraft's reader (`crates/cad/src/hpgl.rs`), which
++//! HP-GL import without a document model: Octoking's reader (`crates/cad/src/hpgl.rs`), which
+ //! plays a plot file into the [`Shape`](crate::hpgl::plot::Shape)s it paints, in plotter units (40 to the millimetre, y up),
+ //! turned by RO. Mapping them into a document is the caller's.
+ 
+diff --git a/crates/plotter/src/hpgl/write.rs b/crates/plotter/src/hpgl/write.rs
+index a1b60e9d0..b35a869e0 100644
+--- a/crates/plotter/src/hpgl/write.rs
++++ b/crates/plotter/src/hpgl/write.rs
+@@ -98,7 +98,7 @@ pub fn write_hpgl2(pens: &[Pen], paths_per_pen: &[Vec<Vec<(i64, i64)>>]) -> Vec<
+ ///
+ /// The index of each path group plus one is its pen number; empty groups do not
+ /// renumber later pens. The caller owns coordinate and output-size limits.
+-/// The original classic serializer is from dotCooCoo (VectorCraft 987dd18a).
++/// The original classic serializer is from dotCooCoo (Octoking 987dd18a).
+ pub fn write_hpgl(by_pen: &[Vec<Vec<(i64, i64)>>]) -> Vec<u8> {
+     let mut s = String::from("IN;");
+     for (i, paths) in by_pen.iter().enumerate().filter(|(_, p)| !p.is_empty()) {
+diff --git a/crates/plotter/tests/it/hpgl_read.rs b/crates/plotter/tests/it/hpgl_read.rs
+index ae37dd5f1..447d525be 100644
+--- a/crates/plotter/tests/it/hpgl_read.rs
++++ b/crates/plotter/tests/it/hpgl_read.rs
+@@ -1,4 +1,4 @@
+-//! HP-GL import, ported from VectorCraft's `crates/cad/src/hpgl/tests.rs` (MIT OR Apache-2.0) to the
++//! HP-GL import, ported from Octoking's `crates/cad/src/hpgl/tests.rs` (MIT OR Apache-2.0) to the
+ //! reader's shapes: plotter units, y up, no document. Pens, runs, curves, filled and edged areas,
+ //! line types, scaling and rotation, encoded polylines, escapes, warnings, detection and hostile
+ //! files; and the pen and RO each shape keeps.
+diff --git a/crates/prepress/src/flatten/compose.rs b/crates/prepress/src/flatten/compose.rs
+index c3bebda6b..517ba0523 100644
+--- a/crates/prepress/src/flatten/compose.rs
++++ b/crates/prepress/src/flatten/compose.rs
+@@ -15,9 +15,9 @@
+ //! overprint attributes, which print the same over paper. Kept items keep their attributes, since
+ //! what they overprint is still under them.
+ //!
+-//! Ported from VectorCraft (MIT OR Apache-2.0) at commit c2b15982: `Composer`, `region_fill` and
++//! Ported from Octoking (MIT OR Apache-2.0) at commit c2b15982: `Composer`, `region_fill` and
+ //! the raster/vector balance (`rasterize_all`) in `crates/engine/src/cmd/flatten.rs`, and the
+-//! blend formulas in `crates/color/src/blend.rs`. VectorCraft composites RGB or CMY+K planes;
++//! blend formulas in `crates/color/src/blend.rs`. Octoking composites RGB or CMY+K planes;
+ //! here each ink is a plane, and groups follow the §11.4 formulas.
+ 
+ use std::collections::HashMap;
+@@ -42,7 +42,7 @@ pub struct FlattenOptions {
+     /// Regions narrower than this (in points) are dropped ([`geom::regions_with`]).
+     pub sliver: f64,
+     /// A group that cuts into more regions than this goes to [`Flattened::complex`] whole,
+-    /// as VectorCraft's raster/vector balance rasterizes it.
++    /// as Octoking's raster/vector balance rasterizes it.
+     pub max_regions: usize,
+     /// The resolution complex regions are rasterized at ([`raster`](super::raster)).
+     pub raster_dpi: f32,
+@@ -50,7 +50,7 @@ pub struct FlattenOptions {
+ 
+ impl Default for FlattenOptions {
+     fn default() -> Self {
+-        // VectorCraft's medium preset (balance 75) allows 10^(75/20), about 5600 regions.
++        // Octoking's medium preset (balance 75) allows 10^(75/20), about 5600 regions.
+         Self { sliver: geom::DEFAULT_SLIVER, max_regions: 5000, raster_dpi: 300.0 }
+     }
+ }
+diff --git a/crates/prepress/src/flatten/geom.rs b/crates/prepress/src/flatten/geom.rs
+index d613c4f36..a4782fdfb 100644
+--- a/crates/prepress/src/flatten/geom.rs
++++ b/crates/prepress/src/flatten/geom.rs
+@@ -2,7 +2,7 @@
+ //! their arrangement, each tagged with the shapes that cover it. The same shapes cover every
+ //! point of a region, so one composited color is exact for all of it.
+ //!
+-//! Ported from VectorCraft (MIT OR Apache-2.0) at commit c2b15982:
++//! Ported from Octoking (MIT OR Apache-2.0) at commit c2b15982:
+ //! `crates/pathops/src/pathfinder.rs` (`regions`, `Region`, `Shape`),
+ //! `crates/pathops/src/boolean.rs` (the arrangement, per-input winding numbers, horizontal
+ //! snapping, contour repair and cleanup) and `overlapping` in
+@@ -812,7 +812,7 @@ impl Tidy {
+     /// `bp` with each curve piece that strays from the one input curve through both its ends
+     /// rebuilt as that curve's exact sub-curve. linesweeper 0.5 can emit a piece that doesn't
+     /// follow its curve; out and back between two points of one curve, such pieces make a lens
+-    /// instead of nothing (VectorCraft issue #1028). A piece on a curve, or whose ends two
++    /// instead of nothing (Octoking issue #1028). A piece on a curve, or whose ends two
+     /// different input curves pass through (a real lens between them), is left as it is.
+     fn repair(&self, bp: &BezPath) -> BezPath {
+         if self.curves.is_empty() {
+diff --git a/crates/prepress/src/flatten/raster.rs b/crates/prepress/src/flatten/raster.rs
+index 72e9d2075..57ab4cfb6 100644
+--- a/crates/prepress/src/flatten/raster.rs
++++ b/crates/prepress/src/flatten/raster.rs
+@@ -32,8 +32,8 @@
+ //! the plates of the items over paper print the same as the items would. A soft mask would leave
+ //! transparency on the page, which PDF/X-1a forbids.
+ //!
+-//! Ported from VectorCraft (MIT OR Apache-2.0) at commit c2b15982: `render_raster` in
+-//! `crates/engine/src/cmd/flatten.rs` (the image reaching a pixel past its area). VectorCraft
++//! Ported from Octoking (MIT OR Apache-2.0) at commit c2b15982: `render_raster` in
++//! `crates/engine/src/cmd/flatten.rs` (the image reaching a pixel past its area). Octoking
+ //! renders RGB over white; here the plates give each ink's tint directly.
+ 
+ use craft_pdf::OpenError;
+diff --git a/crates/psd/src/ase.rs b/crates/psd/src/ase.rs
+index 622f185ee..460eff2df 100644
+--- a/crates/psd/src/ase.rs
++++ b/crates/psd/src/ase.rs
+@@ -21,7 +21,7 @@
+ //! for unnamed colours, as new swatches are named) and [`AseFile::apply_names`] with
+ //! [`UniqueNames`] (trimmed names, "Color Group" for an unnamed group, and a number for a name
+ //! already taken: "Black 2"). [`sniff`] tells a swatch exchange file from an Aseprite sprite,
+-//! which uses the same extension. The rules come from VectorCraft's swatch reader.
++//! which uses the same extension. The rules come from Octoking's swatch reader.
+ 
+ use std::collections::{HashMap, HashSet};
+ 
+diff --git a/crates/svg/src/tree.rs b/crates/svg/src/tree.rs
+index dc9e52c77..50ea5462b 100644
+--- a/crates/svg/src/tree.rs
++++ b/crates/svg/src/tree.rs
+@@ -17,7 +17,7 @@
+ //! [`draw`] bounds what drawing a tree with resvg allocates.
+ //!
+ //! Stack: usvg uses about 15 kB of stack for each level of nesting (measured natively by
+-//! VectorCraft). [`Limits::tree_depth`] levels, times one more than [`Limits::embedded_depth`], must
++//! Octoking). [`Limits::tree_depth`] levels, times one more than [`Limits::embedded_depth`], must
+ //! fit the stack of the thread that calls [`parse`]: the default of 256 needs a thread with
+ //! 16 MB or so, and a 1 MB stack takes a depth of about 34.
+ 
+diff --git a/crates/testkit/src/strategies.rs b/crates/testkit/src/strategies.rs
+index 848c9bbcf..ebe260a96 100644
+--- a/crates/testkit/src/strategies.rs
++++ b/crates/testkit/src/strategies.rs
+@@ -1,7 +1,7 @@
+ //! Proptest strategies for geometry: points, rectangles, polygons, ellipses and whole paths.
+ //!
+-//! The engine-command strategies that sat beside these in VectorCraft's testkit stay in
+-//! VectorCraft: they generate editing-command sequences against its engine, which is app
++//! The engine-command strategies that sat beside these in Octoking's testkit stay in
++//! Octoking: they generate editing-command sequences against its engine, which is app
+ //! scope, not kernel scope (RFC-0030, decision 5).
+ 
+ use craft_geom::{Anchor, PathData, Point, Rect, SubPath};
+diff --git a/crates/text/src/embed.rs b/crates/text/src/embed.rs
+index fed355bcd..06223237d 100644
+--- a/crates/text/src/embed.rs
++++ b/crates/text/src/embed.rs
+@@ -1,11 +1,11 @@
+ //! Outline-font embedding classification from supplied OS/2 `fsType` flags.
+ //!
+-//! This preserves VectorCraft's compatibility policy for outline embedding. It accepts flags,
++//! This preserves Octoking's compatibility policy for outline embedding. It accepts flags,
+ //! not font data or an OS/2 table version, and does not apply the version-specific rules in the
+ //! [OpenType specification](https://learn.microsoft.com/en-us/typography/opentype/spec/os2#fstype).
+ //! Callers remain responsible for selecting and interpreting the appropriate table data.
+ 
+-// Ported from VectorCraft by bflatastic, fa3dcab4110f39ee91d3e471ec4e03aefb5a169e.
++// Ported from Octoking by bflatastic, fa3dcab4110f39ee91d3e471ec4e03aefb5a169e.
+ 
+ /// An outline-font embedding classification under [`Embedding::from_fs_type`]'s compatibility policy.
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+@@ -19,7 +19,7 @@ pub enum Embedding {
+ }
+ 
+ impl Embedding {
+-    /// Classify supplied OS/2 `fsType` flags using VectorCraft's compatibility policy.
++    /// Classify supplied OS/2 `fsType` flags using Octoking's compatibility policy.
+     ///
+     /// The restricted flag (`0x0002`) forbids outlines unless preview/print (`0x0004`) or
+     /// editable (`0x0008`) is also set. Bitmap-only (`0x0200`) forbids outlines regardless of
+diff --git a/crates/text/src/lib.rs b/crates/text/src/lib.rs
+index 00f225072..81a32cb3d 100644
+--- a/crates/text/src/lib.rs
++++ b/crates/text/src/lib.rs
+@@ -3,7 +3,7 @@
+ //! Shared text processing for the Craft apps. It sits below the composer: layout code calls it on
+ //! plain text and a language before it shapes and places glyphs.
+ //!
+-//! [`embed`] is always available and classifies supplied OS/2 `fsType` flags using VectorCraft's
++//! [`embed`] is always available and classifies supplied OS/2 `fsType` flags using Octoking's
+ //! outline-embedding compatibility policy. See its documentation for the caller's table-data
+ //! responsibilities.
+ //!
+diff --git a/crates/text/src/segment/kinsoku.rs b/crates/text/src/segment/kinsoku.rs
+index c4d52ba0e..43075ec0f 100644
+--- a/crates/text/src/segment/kinsoku.rs
++++ b/crates/text/src/segment/kinsoku.rs
+@@ -1,4 +1,4 @@
+-//! Kinsoku character sets (JLREQ 3.1.7–3.1.8, CLREQ 3.1.7). The sets are VectorCraft's, with the
++//! Kinsoku character sets (JLREQ 3.1.7–3.1.8, CLREQ 3.1.7). The sets are Octoking's, with the
+ //! additions listed in the crate README.
+ 
+ use super::Kinsoku;
+diff --git a/crates/text/src/styles.rs b/crates/text/src/styles.rs
+index 5c4b3eb07..0da2701a1 100644
+--- a/crates/text/src/styles.rs
++++ b/crates/text/src/styles.rs
+@@ -50,7 +50,7 @@ where
+ }
+ 
+ /// The styles a drag from the list carries: every highlighted style in list order when the
+-/// grabbed row is one of them, else the grabbed style alone (VectorCraft's rows dragged onto New
++/// grabbed row is one of them, else the grabbed style alone (Octoking's rows dragged onto New
+ /// or Delete).
+ // vectorcraft: crates/ui-egui/src/panels/text_styles.rs:121 `dragged`.
+ pub fn dragged_styles<K: Clone + PartialEq>(highlighted: &[K], listed: &[K], grabbed: &K) -> Vec<K> {
+diff --git a/crates/theme/src/palettes.rs b/crates/theme/src/palettes.rs
+index e07f8c848..dbfe27009 100644
+--- a/crates/theme/src/palettes.rs
++++ b/crates/theme/src/palettes.rs
+@@ -1,11 +1,11 @@
+ //! Opt-in Flat and Quiet palettes and their corner scale.
+ //!
+-//! Moved without changing the palette values from VectorCraft's theme proposal at
++//! Moved without changing the palette values from Octoking's theme proposal at
+ //! `f3b70e347a77324a5649b166ef16c1303696173a` (Taha-Mahmoodi, MIT OR Apache-2.0).
+ //! The original theme ids are retained. Applications choose, register and persist the schemes;
+ //! these definitions neither change the suite default nor supply application-specific metrics.
+ //!
+-//! The ids keep their `vectorcraft.` prefix although this crate is shared: VectorCraft already
++//! The ids keep their `vectorcraft.` prefix although this crate is shared: Octoking already
+ //! saved them in its users' preferences, and a renamed id would reset that choice to the default.
+ //! A new palette here takes a neutral prefix.
+ //!
+diff --git a/crates/theme/src/palettes_tests.rs b/crates/theme/src/palettes_tests.rs
+index c115278cb..d5609bacc 100644
+--- a/crates/theme/src/palettes_tests.rs
++++ b/crates/theme/src/palettes_tests.rs
+@@ -2,7 +2,7 @@ use super::palettes::{Brightness, Scheme, apply_corners, definition};
+ use super::*;
+ use std::collections::BTreeSet;
+ 
+-/// The palette/corner assertions from VectorCraft's Preferences regression now exercise the
++/// The palette/corner assertions from Octoking's Preferences regression now exercise the
+ /// shared resolver directly, at both densities. Preferences selection stays an application test.
+ #[test]
+ fn quiet_resolves_the_moved_palette_and_corner_scale_at_every_brightness() {
+diff --git a/crates/theme/themes/artcraft.json b/crates/theme/themes/artcraft.json
+index fc76cccc4..2006f5cc5 100644
+--- a/crates/theme/themes/artcraft.json
++++ b/crates/theme/themes/artcraft.json
+@@ -2,7 +2,7 @@
+   "schema": "craft-design-theme",
+   "schema_version": 1,
+   "id": "craft.artcraft",
+-  "name": "ArtCraft",
++  "name": "Abyss",
+   "version": 1,
+   "variants": "both",
+   "contrast_intent": "standard",
+diff --git a/crates/theme/themes/vectorcraft-modern-medium.json b/crates/theme/themes/vectorcraft-modern-medium.json
+index a8a62f0f9..bd2a11f34 100644
+--- a/crates/theme/themes/vectorcraft-modern-medium.json
++++ b/crates/theme/themes/vectorcraft-modern-medium.json
+@@ -2,7 +2,7 @@
+   "schema": "craft-design-theme",
+   "schema_version": 1,
+   "id": "craft.vectorcraft-modern-medium",
+-  "name": "VectorCraft Modern Medium",
++  "name": "Octoking Modern Medium",
+   "version": 1,
+   "variants": "both",
+   "contrast_intent": "standard",
+diff --git a/crates/theme/themes/vectorcraft-modern.json b/crates/theme/themes/vectorcraft-modern.json
+index f7c99eaf1..31857bc36 100644
+--- a/crates/theme/themes/vectorcraft-modern.json
++++ b/crates/theme/themes/vectorcraft-modern.json
+@@ -2,7 +2,7 @@
+   "schema": "craft-design-theme",
+   "schema_version": 1,
+   "id": "craft.vectorcraft-modern",
+-  "name": "VectorCraft Modern",
++  "name": "Octoking Modern",
+   "version": 1,
+   "variants": "both",
+   "contrast_intent": "standard",
+diff --git a/crates/trace/src/lib.rs b/crates/trace/src/lib.rs
+index dfa0daea6..8a2b19321 100644
+--- a/crates/trace/src/lib.rs
++++ b/crates/trace/src/lib.rs
+@@ -1,4 +1,4 @@
+-//! Image Trace for the Craft suite's 2D vector kernel (RFC-0030), carved from VectorCraft:
++//! Image Trace for the Craft suite's 2D vector kernel (RFC-0030), carved from Octoking:
+ //! raster → vector.
+ //!
+ //! A clean-room tracer built from the published ideas behind bitmap tracers (the potrace paper
+diff --git a/crates/trace/src/params.rs b/crates/trace/src/params.rs
+index 0fed56e47..c7c43b1f6 100644
+--- a/crates/trace/src/params.rs
++++ b/crates/trace/src/params.rs
+@@ -246,7 +246,7 @@ pub fn preset(name: &str) -> Option<TraceParams> {
+         "auto color" => TraceParams { palette: Palette::Automatic, color_detail: 85.0, ..color(6, 65.0, 60.0, 16, Method::Abutting) },
+         // A photo's tones: as many colors as they need (Full Tone), split until no color spans more
+         // than about 21 levels of a channel and into at least 85 (Color detail 85) before colors that
+-        // look alike merge, as abutting shapes. VectorCraft's own values.
++        // look alike merge, as abutting shapes. Octoking's own values.
+         "high fidelity photo" => TraceParams { palette: Palette::FullTone, color_detail: 85.0, ..color(64, 50.0, 50.0, 5, Method::Abutting) },
+         "low fidelity photo" => color(20, 50.0, 50.0, 10, Method::Overlapping),
+         "3 colors" => color(3, 50.0, 50.0, 15, Method::Abutting),
+diff --git a/crates/trace/src/quantize/rare.rs b/crates/trace/src/quantize/rare.rs
+index d835c5759..c795045eb 100644
+--- a/crates/trace/src/quantize/rare.rs
++++ b/crates/trace/src/quantize/rare.rs
+@@ -49,7 +49,7 @@ const CUT_EDGE_MIX_FROM: f64 = 0.45;
+ /// The palette is otherwise median cut (Heckbert 1982) refined by k-means (Lloyd 1982); keeping
+ /// salient colours that are rare by area follows the idea of salient-colour preservation in
+ /// palette reduction (Fukuda et al. 2019, doi:10.1117/12.2521607). The rule and its numbers are
+-/// VectorCraft's own.
++/// Octoking's own.
+ type ChosenRare = (usize, f64, [f64; 3], usize);
+ 
+ struct RareGroups {
+diff --git a/crates/trace/tests/quality/main.rs b/crates/trace/tests/quality/main.rs
+index 02e2b0e73..dec4f96a6 100644
+--- a/crates/trace/tests/quality/main.rs
++++ b/crates/trace/tests/quality/main.rs
+@@ -198,9 +198,9 @@ fn row(runs: &[&Run]) -> String {
+ 
+ /// A cost measurement: seconds, paths and anchors.
+ ///
+-/// VectorCraft's copy of this harness also reports each trace's peak memory through a counting
++/// Octoking's copy of this harness also reports each trace's peak memory through a counting
+ /// global allocator. This workspace forbids `unsafe`, which a `GlobalAlloc` impl is, so that
+-/// column stays with VectorCraft's copy.
++/// column stays with Octoking's copy.
+ fn cost(img: &Raster, params: &TraceParams) -> String {
+     let start = Instant::now();
+     let res = trace_within(img, params, MAX_ANCHORS);
+diff --git a/crates/ui-canvas/src/canvas/rulers/stories.rs b/crates/ui-canvas/src/canvas/rulers/stories.rs
+index faf8b37b5..30f3e171a 100644
+--- a/crates/ui-canvas/src/canvas/rulers/stories.rs
++++ b/crates/ui-canvas/src/canvas/rulers/stories.rs
+@@ -146,7 +146,7 @@ fn centred_face(ui: &mut Ui, data: &mut StoryData) -> StoryOutput {
+     in_face(ui, data, RulerFace::Centred)
+ }
+ 
+-/// Signed labels (VectorCraft's) on an inch ruler counting from the document's centre: ticks left of and above the zero
++/// Signed labels (Octoking's) on an inch ruler counting from the document's centre: ticks left of and above the zero
+ /// point carry a minus sign, and a tick writes only the decimals it needs (`-0.5`, `1`).
+ #[story(Rulers<'static>, covers = [], drive = Drive::Never)]
+ fn signed_labels(ui: &mut Ui, data: &mut StoryData) -> StoryOutput {
+diff --git a/crates/ui-canvas/src/canvas_controls/grid/mod.rs b/crates/ui-canvas/src/canvas_controls/grid/mod.rs
+index 862249159..32eed2078 100644
+--- a/crates/ui-canvas/src/canvas_controls/grid/mod.rs
++++ b/crates/ui-canvas/src/canvas_controls/grid/mod.rs
+@@ -134,7 +134,7 @@ pub struct CanvasGrid {
+     /// How the lines are drawn.
+     #[prop]
+     line: GridLine,
+-    /// Draws nothing while the view's device zoom (1 is 100 percent) is below this (VectorCraft's pixel grid: 6).
++    /// Draws nothing while the view's device zoom (1 is 100 percent) is below this (Octoking's pixel grid: 6).
+     #[prop(quantity = "device zoom")]
+     min_zoom: Option<f64>,
+     /// The grid's shapes go into the canvas picture slot in show order, so shown before the picture the grid lies
+diff --git a/crates/ui-canvas/src/canvas_controls/task_bar.rs b/crates/ui-canvas/src/canvas_controls/task_bar.rs
+index 97f7199db..97731b930 100644
+--- a/crates/ui-canvas/src/canvas_controls/task_bar.rs
++++ b/crates/ui-canvas/src/canvas_controls/task_bar.rs
+@@ -126,7 +126,7 @@ pub struct TaskBar<'a> {
+     #[prop]
+     hang_gap: TaskBarHang,
+     /// The edge around the bar: the floating surface's own line border by default; `BarEdge::Accent` outlines it in
+-    /// the accent (VectorCraft's).
++    /// the accent (Octoking's).
+     #[prop]
+     edge: BarEdge,
+ }
+@@ -162,7 +162,7 @@ pub enum TaskBarGrip {
+     #[default]
+     Icon,
+     /// One rounded upright bar, a value track's groove wide and the members' line less a row gap at each end tall, in
+-    /// the control edge's line colour; muted text under the pointer and while the bar moves (VectorCraft's).
++    /// the control edge's line colour; muted text under the pointer and while the bar moves (Octoking's).
+     Bar,
+ }
+ 
+diff --git a/crates/ui-canvas/tests/it/canvas/rulers.rs b/crates/ui-canvas/tests/it/canvas/rulers.rs
+index 5396c6104..0ef28db1b 100644
+--- a/crates/ui-canvas/tests/it/canvas/rulers.rs
++++ b/crates/ui-canvas/tests/it/canvas/rulers.rs
+@@ -154,7 +154,7 @@ fn top_inch_labels(labels: TickLabels) -> Vec<String> {
+     runs.into_iter().map(|(_, text)| text).collect()
+ }
+ 
+-/// VectorCraft's signed labels write the same ticks as the default distance labels, with a minus sign left of the zero
++/// Octoking's signed labels write the same ticks as the default distance labels, with a minus sign left of the zero
+ /// point and only the decimals each tick needs; the default keeps PhotoCraft's unsigned, padded form.
+ #[trial]
+ fn signed_tick_labels_carry_the_sign_and_drop_trailing_zeros() {
+diff --git a/crates/ui-contract/src/contract/container.rs b/crates/ui-contract/src/contract/container.rs
+index f96e2c534..13ad7a14a 100644
+--- a/crates/ui-contract/src/contract/container.rs
++++ b/crates/ui-contract/src/contract/container.rs
+@@ -372,7 +372,7 @@ pub enum SectionRhythm {
+     #[default]
+     Tight,
+     /// The rule stands `space.gap.section` below what precedes it in its `Stack`, in place of the stack's gap (no room
+-    /// at its flow's start), and the header `space.gap.row` below it: production VectorCraft's panel sections.
++    /// at its flow's start), and the header `space.gap.row` below it: production Octoking's panel sections.
+     Spaced,
+ }
+ 
+@@ -386,7 +386,7 @@ pub enum QuietHeader {
+     #[default]
+     Ruled,
+     /// The header heads the body: its flow starts as after a rule, so the first section under the title draws no rule
+-    /// above it and sections after it keep theirs. Production VectorCraft's kind line over its inspector's sections.
++    /// above it and sections after it keep theirs. Production Octoking's kind line over its inspector's sections.
+     Heads,
+ }
+ 
+@@ -400,7 +400,7 @@ pub enum MoveBandCursor {
+     #[default]
+     Hand,
+     /// The arrow, as an OS title bar shows, also over the click-only controls on the band (menu titles, buttons):
+-    /// production VectorCraft's title bar and panel headers.
++    /// production Octoking's title bar and panel headers.
+     Arrow,
+ }
+ 
+diff --git a/crates/ui-contract/src/contract/label/props.rs b/crates/ui-contract/src/contract/label/props.rs
+index fcffaebec..7854385c0 100644
+--- a/crates/ui-contract/src/contract/label/props.rs
++++ b/crates/ui-contract/src/contract/label/props.rs
+@@ -111,7 +111,7 @@ pub enum GlyphColon {
+     #[default]
+     Bar,
+     /// A glyph caption ([`GlyphLabel::caption`]) takes the colon wherever a word label does, so a form's X/Y/W/H read
+-    /// "X:"; every other glyph text keeps the bar's rule. VectorCraft's panels.
++    /// "X:"; every other glyph text keeps the bar's rule. Octoking's panels.
+     Form,
+ }
+ 
+@@ -131,7 +131,7 @@ pub enum LinkLabelInk {
+     /// The link look (`StyleCx::link_look`): `accent.text`.
+     #[default]
+     Accent,
+-    /// `text.normal`, the ink of a `Link` in `Tone::Neutral`: VectorCraft's "Opacity:" and "Stroke" labels, as
++    /// `text.normal`, the ink of a `Link` in `Tone::Neutral`: Octoking's "Opacity:" and "Stroke" labels, as
+     /// production drew them.
+     Neutral,
+ }
+@@ -146,7 +146,7 @@ pub enum LinkLabelUnderline {
+     /// paint, can stand shorter than that box, and then it cuts the underline away.
+     #[default]
+     Edge,
+-    /// On the text box's bottom edge or the rect's, whichever is higher, so the rect always holds it: VectorCraft's
++    /// On the text box's bottom edge or the rect's, whichever is higher, so the rect always holds it: Octoking's
+     /// "Stroke" and "Opacity:" links, as production drew them.
+     Inside,
+ }
+@@ -161,7 +161,7 @@ pub enum CaptionInk {
+     /// `text.muted`.
+     #[default]
+     Muted,
+-    /// `text.normal`, the ink of the values beside it: VectorCraft's field labels ("X:", "Angle:", "Opacity"), as
++    /// `text.normal`, the ink of the values beside it: Octoking's field labels ("X:", "Angle:", "Opacity"), as
+     /// production drew them.
+     Normal,
+ }
+diff --git a/crates/ui-contract/src/runtime/drag.rs b/crates/ui-contract/src/runtime/drag.rs
+index d07e2471d..c1bc349ba 100644
+--- a/crates/ui-contract/src/runtime/drag.rs
++++ b/crates/ui-contract/src/runtime/drag.rs
+@@ -164,7 +164,7 @@ pub trait DropTarget<P: ?Sized> {
+     fn mark(&self, drop: &Self::Drop) -> DropMark;
+ 
+     /// Whether the target takes OS file drops (`OsFiles`) while a modal layer above it holds input, as an app whose
+-    /// alerts let files through (VectorCraft placed files dropped under its alert). By default a modal refuses them.
++    /// alerts let files through (Octoking placed files dropped under its alert). By default a modal refuses them.
+     fn under_modal(&self) -> bool {
+         false
+     }
+diff --git a/crates/ui-contract/src/style/look.rs b/crates/ui-contract/src/style/look.rs
+index 3f499374b..79793e7a7 100644
+--- a/crates/ui-contract/src/style/look.rs
++++ b/crates/ui-contract/src/style/look.rs
+@@ -325,7 +325,7 @@ pub enum TrackFill {
+     /// `text.muted` on a `line.control_edge` groove.
+     #[default]
+     Muted,
+-    /// `accent.solid` on a `line.outline` groove: VectorCraft's.
++    /// `accent.solid` on a `line.outline` groove: Octoking's.
+     Accent,
+ }
+ 
+diff --git a/crates/ui-contract/tests/it/drag/mod.rs b/crates/ui-contract/tests/it/drag/mod.rs
+index 925db4ed2..dfd4093c3 100644
+--- a/crates/ui-contract/tests/it/drag/mod.rs
++++ b/crates/ui-contract/tests/it/drag/mod.rs
+@@ -1505,7 +1505,7 @@ fn landed_under_a_modal(under_modal: bool) -> Landed {
+ }
+ 
+ /// Tb-8 (4): a modal refuses OS files on the layers below it and on the window, unless the target says it takes them
+-/// there (`DropTarget::under_modal`), as VectorCraft placed files dropped under its alert.
++/// there (`DropTarget::under_modal`), as Octoking placed files dropped under its alert.
+ #[trial]
+ fn files_dropped_under_a_modal_land_only_on_targets_that_take_them_there() {
+     let refused = landed_under_a_modal(false);
+diff --git a/crates/ui-contract/tests/it/runtime/focus.rs b/crates/ui-contract/tests/it/runtime/focus.rs
+index 09c851e21..649f8f21b 100644
+--- a/crates/ui-contract/tests/it/runtime/focus.rs
++++ b/crates/ui-contract/tests/it/runtime/focus.rs
+@@ -117,7 +117,7 @@ fn a_request_in_a_press_pass_keeps_the_focus_from_the_press() {
+ 
+ /// A popover opened with nothing focused closes while a stop in it holds the focus: from the first pass of its exit
+ /// fade, while its body still draws, the focus is nowhere, so a key pressed during the fade is not the stop's
+-/// (VectorCraft: Cmd+A after the Artboards flyout closed still selected the list's rows).
++/// (Octoking: Cmd+A after the Artboards flyout closed still selected the list's rows).
+ #[trial]
+ fn a_stop_in_a_layer_that_fades_out_loses_the_focus_at_once() {
+     use craft_behavior::overlay::{Align, Side};
+diff --git a/crates/ui-panels/src/docking/config.rs b/crates/ui-panels/src/docking/config.rs
+index 559e80ca6..958bac544 100644
+--- a/crates/ui-panels/src/docking/config.rs
++++ b/crates/ui-panels/src/docking/config.rs
+@@ -93,7 +93,7 @@ pub struct DockConfig {
+     /// Docks stand flush against the node beside them, with no gap, and their columns collapsed to icons show the
+     /// `line.border` frame expanded columns show, so one rule parts a dock from the canvas; the flyouts of those columns
+     /// stand square on the panel surface with that frame and no shadow ([`Flyout::docked`](super::Flyout::docked)):
+-    /// VectorCraft 0.24's dock.
++    /// Octoking 0.24's dock.
+     /// Off: a `space.gap.tight` gap of the window's background parts them.
+     pub flush_docks: bool,
+     /// Shows a close button on the tabs of closable panels in docked and floating groups, where a middle click also
+diff --git a/crates/ui-panels/src/docking/dock_column/stories.rs b/crates/ui-panels/src/docking/dock_column/stories.rs
+index 6c5078486..7920a0b66 100644
+--- a/crates/ui-panels/src/docking/dock_column/stories.rs
++++ b/crates/ui-panels/src/docking/dock_column/stories.rs
+@@ -51,7 +51,7 @@ fn in_a_floating_window(ui: &mut Ui, _: &mut StoryData) -> StoryOutput {
+ /// A docked column of a tool rail at the window edge shown as a card (`DockConfig::column_cards`), at each rail density
+ /// and one or two steps: inset on its outer, top and bottom sides, where the dock's background shows, with its bar and
+ /// its rail on the rounded panel card. The column is wider than its steps by the inset. Beside block tabs
+-/// (`PanelTabLook::Block`, VectorCraft's) its bar is a `surface.canvas` strip across the card's top, rounded at the
++/// (`PanelTabLook::Block`, Octoking's) its bar is a `surface.canvas` strip across the card's top, rounded at the
+ /// card's top corners.
+ #[story(DockColumn<'static, u8>, covers = [], drive = Drive::Never)]
+ fn a_tool_rail_card(ui: &mut Ui, data: &mut StoryData) -> StoryOutput {
+diff --git a/crates/ui-panels/src/docking/dock_column/trials.rs b/crates/ui-panels/src/docking/dock_column/trials.rs
+index d94688852..49be9acef 100644
+--- a/crates/ui-panels/src/docking/dock_column/trials.rs
++++ b/crates/ui-panels/src/docking/dock_column/trials.rs
+@@ -59,7 +59,7 @@ fn card_paint(look: PanelTabLook, scale: f32) -> (Vec<egui::epaint::RectShape>,
+     (rects, cards, radius)
+ }
+ 
+-/// A card column's bar beside block tabs (`PanelTabLook::Block`, VectorCraft's) and the card under it keep to the
++/// A card column's bar beside block tabs (`PanelTabLook::Block`, Octoking's) and the card under it keep to the
+ /// card's rounded top corners: every surface inside the card that reaches one of them is rounded there at least as the
+ /// card is, so no square corner of the card shows past the bar's. Each of two columns in one layer keeps to its own
+ /// card. Beside plain tabs the card alone shows, rounded alike. At interface scales 1 and 2.
+diff --git a/crates/ui-panels/src/docking/iconic.rs b/crates/ui-panels/src/docking/iconic.rs
+index 3fd4bd26e..604657688 100644
+--- a/crates/ui-panels/src/docking/iconic.rs
++++ b/crates/ui-panels/src/docking/iconic.rs
+@@ -118,7 +118,7 @@ pub enum IconGroupSeparator {
+     /// level in the middle of the `space.gap.stack` between two groups, `space.gap.inline` short of the column's sides.
+     /// A bare band drags the group: the first group's top `space.gap.inline` of its first icon, a later group's room
+     /// above it and that much of its first icon. The band takes a press there, so a click in it opens no flyout;
+-    /// below it the icon drags its own panel. VectorCraft's icon groups, as production drew them.
++    /// below it the icon drags its own panel. Octoking's icon groups, as production drew them.
+     Rule,
+ }
+ 
+diff --git a/crates/ui-panels/src/docking/iconic/stories.rs b/crates/ui-panels/src/docking/iconic/stories.rs
+index 6b085de17..eda6ae770 100644
+--- a/crates/ui-panels/src/docking/iconic/stories.rs
++++ b/crates/ui-panels/src/docking/iconic/stories.rs
+@@ -116,7 +116,7 @@ fn icons_as_a_card(ui: &mut Ui, data: &mut StoryData) -> StoryOutput {
+     .into()
+ }
+ 
+-/// The icon groups of an app that sets `IconGroupSeparator::Rule` at its root (VectorCraft's): no grip strips, and an
++/// The icon groups of an app that sets `IconGroupSeparator::Rule` at its root (Octoking's): no grip strips, and an
+ /// edge rule across the room between two groups.
+ #[story(IconicColumn<'static, u8>, covers = [], drive = Drive::Never, title = "Icon groups apart by a rule")]
+ fn icon_groups_apart_by_a_rule(ui: &mut Ui, _: &mut StoryData) -> StoryOutput {
+@@ -235,7 +235,7 @@ fn a_flyout_of_a_panel_not_in_the_column(ui: &mut Ui, data: &mut StoryData) -> S
+     flyout_of(ui, open_at.bind(open).check(in_column))
+ }
+ 
+-/// A column of VectorCraft 0.24's dock (`DockConfig::flush_docks`, `PanelTabLook::Block`): framed in `line.border`, its
++/// A column of Octoking 0.24's dock (`DockConfig::flush_docks`, `PanelTabLook::Block`): framed in `line.border`, its
+ /// bar on `surface.canvas`, the open panel's icon on `surface.control`, and its flyout square on the panel surface with
+ /// the same frame and no shadow. The flyout opens from its icon.
+ #[story(IconicColumn<'static, u8>, covers = [], drive = Drive::Custom(open_first_flyout), title = "A flush dock's column and its flyout")]
+diff --git a/crates/ui-panels/src/docking/iconic/trials.rs b/crates/ui-panels/src/docking/iconic/trials.rs
+index bac9edcfa..d6fd195c0 100644
+--- a/crates/ui-panels/src/docking/iconic/trials.rs
++++ b/crates/ui-panels/src/docking/iconic/trials.rs
+@@ -948,7 +948,7 @@ fn a_themes_grip_shape_reaches_the_grips() {
+     assert_ne!(ink, egui::Color32::TRANSPARENT);
+ }
+ 
+-/// A theme's bar grip (VectorCraft's) is one level bar as long and as thick as the theme says, centred across the
++/// A theme's bar grip (Octoking's) is one level bar as long and as thick as the theme says, centred across the
+ /// strip, with no row of ticks.
+ #[trial]
+ fn a_themes_bar_grip_is_one_level_bar() {
+@@ -998,7 +998,7 @@ fn separated(separator: IconGroupSeparator, width: f32) -> (Fixture, Id, Rc<Cell
+     (fixture, id, open)
+ }
+ 
+-/// An app's `IconGroupSeparator::Rule` (VectorCraft's): no grip strips, so the first icon stands higher than under grip
++/// An app's `IconGroupSeparator::Rule` (Octoking's): no grip strips, so the first icon stands higher than under grip
+ /// strips; one level edge rule lies in the middle of the room between the two groups, short of the column's sides, and
+ /// none over the first group. Each group keeps a bare grip band, as production's: the first group's over its first
+ /// icon's top edge, a later group's over the room above it and its first icon's top edge. A drag from a band moves the
+@@ -1101,7 +1101,7 @@ fn flyout_surfaces(framed: bool) -> Vec<egui::epaint::RectShape> {
+         .collect()
+ }
+ 
+-/// The flyout of a flush dock's column (`DockConfig::flush_docks`, VectorCraft's) stands as a docked column does:
++/// The flyout of a flush dock's column (`DockConfig::flush_docks`, Octoking's) stands as a docked column does:
+ /// square, with no shadow; a column of another dock opens a raised popup with rounded corners.
+ #[trial]
+ fn a_flush_docks_flyout_stands_square_with_no_shadow() {
+@@ -1140,7 +1140,7 @@ fn open_icon_fills(look: PanelTabLook) -> (Vec<egui::Color32>, egui::Color32) {
+     (fills, egui::Color32::from_rgba_unmultiplied(control[0], control[1], control[2], control[3]))
+ }
+ 
+-/// Beside block tabs (`PanelTabLook::Block`, VectorCraft's) the open panel's icon shows on `surface.control`, as the
++/// Beside block tabs (`PanelTabLook::Block`, Octoking's) the open panel's icon shows on `surface.control`, as the
+ /// shown tab does; beside the other looks it keeps the accent's on look.
+ #[trial]
+ fn beside_block_tabs_the_open_icon_shows_on_the_control_surface() {
+diff --git a/crates/ui-panels/src/docking/stories.rs b/crates/ui-panels/src/docking/stories.rs
+index 0375f8145..141e2ab1d 100644
+--- a/crates/ui-panels/src/docking/stories.rs
++++ b/crates/ui-panels/src/docking/stories.rs
+@@ -188,7 +188,7 @@ fn panel_menu(ui: &mut Ui, _: &mut StoryData) -> StoryOutput {
+     DockGroup::new(LAYERS, Titles::from_content(panels.clone()), panels[0].key).menu(move || rows.clone()).show(ui, |_, _| ()).output.into()
+ }
+ 
+-/// VectorCraft's group header (`DockConfig::tab_look(PanelTabLook::Pill)`): the shown tab on a filled pill in the
++/// Octoking's group header (`DockConfig::tab_look(PanelTabLook::Pill)`): the shown tab on a filled pill in the
+ /// strip's middle, and the panel menu button, the three-line mark, level with it at the strip's end.
+ #[story(DockGroup<'static, usize>, covers = [Default])]
+ fn pill_tabs_and_the_panel_menu(ui: &mut Ui, _: &mut StoryData) -> StoryOutput {
+@@ -203,7 +203,7 @@ fn pill_tabs_and_the_panel_menu(ui: &mut Ui, _: &mut StoryData) -> StoryOutput {
+         .into()
+ }
+ 
+-/// VectorCraft 0.24's group header (`DockConfig::tab_look(PanelTabLook::Block)`): the shown tab a square
++/// Octoking 0.24's group header (`DockConfig::tab_look(PanelTabLook::Block)`): the shown tab a square
+ /// `surface.control` block as tall as the strip, the strip on `surface.canvas`, and the panel menu button in the
+ /// strip's middle at its end.
+ #[story(DockGroup<'static, usize>, covers = [Default])]
+diff --git a/crates/ui-panels/src/docking/targets.rs b/crates/ui-panels/src/docking/targets.rs
+index 4e8807447..2f4cfaf73 100644
+--- a/crates/ui-panels/src/docking/targets.rs
++++ b/crates/ui-panels/src/docking/targets.rs
+@@ -115,7 +115,7 @@ pub enum ColumnCards {
+     /// Every docked column, expanded or collapsed to icons.
+     All,
+     /// Only the stepped columns, such as a docked tool rail ([`DockSizes::stepped`]); the panel columns stand flush:
+-    /// VectorCraft 0.24's dock.
++    /// Octoking 0.24's dock.
+     Stepped,
+ }
+ 
+diff --git a/crates/ui-panels/src/sections/footer.rs b/crates/ui-panels/src/sections/footer.rs
+index 1d773f4eb..5f9a4e6e9 100644
+--- a/crates/ui-panels/src/sections/footer.rs
++++ b/crates/ui-panels/src/sections/footer.rs
+@@ -426,7 +426,7 @@ pub enum DialogButtonLook {
+     /// PdfCraft's: Cancel and an Alternate answer (Don't Save, No) are plain text (the ghost look) beside the accented
+     /// accepting button, as production's prompts show them.
+     Quiet,
+-    /// VectorCraft's: every button but the accepting and the destructive one is a filled neutral tile with no edge
++    /// Octoking's: every button but the accepting and the destructive one is a filled neutral tile with no edge
+     /// (`buttons::FILLED`).
+     Filled,
+ }
+diff --git a/crates/ui-panels/src/sections/title_row.rs b/crates/ui-panels/src/sections/title_row.rs
+index 4154027d3..e42670ce4 100644
+--- a/crates/ui-panels/src/sections/title_row.rs
++++ b/crates/ui-panels/src/sections/title_row.rs
+@@ -73,7 +73,7 @@ pub enum QuietTitleRow {
+     /// A control high, as the rows of controls under it.
+     #[default]
+     Control,
+-    /// A text row (`size.row.text`): VectorCraft's, whose sub-headings and kind line are a line of text over their
++    /// A text row (`size.row.text`): Octoking's, whose sub-headings and kind line are a line of text over their
+     /// fields.
+     Text,
+ }
+diff --git a/crates/ui-panels/tests/it/dialogs.rs b/crates/ui-panels/tests/it/dialogs.rs
+index ae0cde215..725fd8f22 100644
+--- a/crates/ui-panels/tests/it/dialogs.rs
++++ b/crates/ui-panels/tests/it/dialogs.rs
+@@ -989,7 +989,7 @@ fn a_footer_cancel_is_a_ghost_button_beside_the_accent_answer() {
+     assert!(!seen.contains(&Variant::SECONDARY), "no outlined button in the footer: {seen:?}");
+ }
+ 
+-/// VectorCraft's dialogs (`DialogButtonLook::Filled`) show Cancel and Don't Save as filled neutral tiles beside the
++/// Octoking's dialogs (`DialogButtonLook::Filled`) show Cancel and Don't Save as filled neutral tiles beside the
+ /// accented answer, not as outlines.
+ #[trial]
+ fn a_footer_cancel_is_a_filled_button_beside_the_accent_answer() {
+@@ -1501,7 +1501,7 @@ fn a_new_question_in_place_of_another_waits_again_for_its_armed_answer() {
+     assert!(host.borrow().is_empty(), "after its delay the OK answers it");
+ }
+ 
+-/// A dialog is padded `space.pad.dialog` and its footer buttons stand `size.dialog.button_height` high (VectorCraft's
++/// A dialog is padded `space.pad.dialog` and its footer buttons stand `size.dialog.button_height` high (Octoking's
+ /// 22-point margin and 28-point buttons); an app that sets neither keeps a panel's padding and a push button's height.
+ #[trial]
+ fn a_dialog_takes_its_padding_and_footer_button_height_from_the_dialog_sizes() {
+diff --git a/crates/ui-panels/tests/it/dock_group.rs b/crates/ui-panels/tests/it/dock_group.rs
+index dcff5d676..9b6e70727 100644
+--- a/crates/ui-panels/tests/it/dock_group.rs
++++ b/crates/ui-panels/tests/it/dock_group.rs
+@@ -65,7 +65,7 @@ fn the_shown_panels_caption_sits_under_the_tabs_and_its_count_names_its_tab() {
+     assert!(fixture.by_label("2 replies").is_none(), "Comments' caption goes with it");
+ }
+ 
+-// Beside pill and block tabs (VectorCraft's) the panel menu button stands in the strip's middle, level with the shown
++// Beside pill and block tabs (Octoking's) the panel menu button stands in the strip's middle, level with the shown
+ // tab's middle; beside plain tabs it keeps to the strip's top.
+ #[trial]
+ fn the_panel_menu_button_stands_level_with_pill_and_block_tabs() {
+diff --git a/crates/ui-panels/tests/it/sections/panel_header.rs b/crates/ui-panels/tests/it/sections/panel_header.rs
+index a25ca3a59..91d590f75 100644
+--- a/crates/ui-panels/tests/it/sections/panel_header.rs
++++ b/crates/ui-panels/tests/it/sections/panel_header.rs
+@@ -91,7 +91,7 @@ fn panel_routes_unused_arrow_from_button_to_its_collection() {
+     assert!(events.borrow().iter().any(|event| matches!(event, CollectionEvent::LeadMoved { .. })), "the list receives the move");
+ }
+ 
+-/// An app whose quiet title heads its body (`QuietHeader::Heads`, VectorCraft's kind line) draws no rule between the
++/// An app whose quiet title heads its body (`QuietHeader::Heads`, Octoking's kind line) draws no rule between the
+ /// title and the first section, where the default keeps the section's rule; a second section still stands under its
+ /// rule.
+ #[trial]
+diff --git a/crates/ui-patterns/src/patterns/dock/area/stories.rs b/crates/ui-patterns/src/patterns/dock/area/stories.rs
+index 1a7d79c43..58412aa6f 100644
+--- a/crates/ui-patterns/src/patterns/dock/area/stories.rs
++++ b/crates/ui-patterns/src/patterns/dock/area/stories.rs
+@@ -146,7 +146,7 @@ fn host_rows_above_the_dock_rows_in_a_panel_menu(ui: &mut Ui, data: &mut StoryDa
+ }
+ 
+ /// Every group shows its panel menu button, the three-line mark, whether its shown panel has rows of its own or only
+-/// the dock's (`DockConfig::panel_menu_always`, `DockConfig::panel_menu_icon`): VectorCraft's dock.
++/// the dock's (`DockConfig::panel_menu_always`, `DockConfig::panel_menu_icon`): Octoking's dock.
+ #[story(DockArea<'static, usize>, covers = [Default], drive = Drive::Never)]
+ fn a_menu_button_on_every_group(ui: &mut Ui, data: &mut StoryData) -> StoryOutput {
+     let config = DockConfig::default().panel_menu_always(true).panel_menu_icon(IconId::new("menu"));
+@@ -171,7 +171,7 @@ fn rail_with_fixed_controls(ui: &mut Ui, data: &mut StoryData) -> StoryOutput {
+     DockArea::new("Rail dock", workspace_at.bind(&mut *workspace), &*SPECS, &mut demo, config).rail_footer(LAYERS).show(ui).into()
+ }
+ 
+-/// VectorCraft 0.24's dock frame: only the stepped tool column is a card (`ColumnCards::Stepped`); the docks stand flush
++/// Octoking 0.24's dock frame: only the stepped tool column is a card (`ColumnCards::Stepped`); the docks stand flush
+ /// against the canvas, the column of icons framed as the panel column is (`DockConfig::flush_docks`); the panel tabs and
+ /// the column bars in the block look (`PanelTabLook::Block`).
+ #[story(DockArea<'static, usize>, covers = [Default], drive = Drive::Never)]
+diff --git a/crates/ui-patterns/src/patterns/form_dialogs/new_document/cards.rs b/crates/ui-patterns/src/patterns/form_dialogs/new_document/cards.rs
+index cf1ff9b5c..6a39ecaf8 100644
+--- a/crates/ui-patterns/src/patterns/form_dialogs/new_document/cards.rs
++++ b/crates/ui-patterns/src/patterns/form_dialogs/new_document/cards.rs
+@@ -437,7 +437,7 @@ pub enum PresetCardLook {
+     /// `Outline`'s page and card, with the preset's name in the strong body type.
+     OutlineStrong,
+     /// Blank paper on its shadow (`Tile::page`) on a flat card (`CardText::Page`): the name strong on up to two lines,
+-    /// the size line under it. VectorCraft's preset cards, as production drew them.
++    /// the size line under it. Octoking's preset cards, as production drew them.
+     Page,
+     /// `Page`'s paper, text, hover fill and selection edge on a card with a resting tile (`CardText::PageTile`): at
+     /// rest a light veil of the scrim darkens the dialog under the card.
+diff --git a/crates/ui-patterns/src/patterns/form_dialogs/new_document/stories.rs b/crates/ui-patterns/src/patterns/form_dialogs/new_document/stories.rs
+index 62d778b82..fdfb0cc77 100644
+--- a/crates/ui-patterns/src/patterns/form_dialogs/new_document/stories.rs
++++ b/crates/ui-patterns/src/patterns/form_dialogs/new_document/stories.rs
+@@ -27,7 +27,7 @@ fn new_document_dialog(ui: &mut Ui, data: &mut StoryData) -> StoryOutput {
+     dialog.opened(data.bind("open", true)).show(ui).into()
+ }
+ 
+-/// The preset cards in `PresetCardLook::Page`, which an app sets at its root (VectorCraft's): blank paper on flat
++/// The preset cards in `PresetCardLook::Page`, which an app sets at its root (Octoking's): blank paper on flat
+ /// cards, the selected one with the hover fill and an accent edge.
+ #[story(NewDocumentDialog<'static>, covers = [], drive = Drive::Never, title = "Page cards")]
+ fn new_document_dialog_page_cards(ui: &mut Ui, data: &mut StoryData) -> StoryOutput {
+diff --git a/crates/ui-patterns/tests/it/docking/columns.rs b/crates/ui-patterns/tests/it/docking/columns.rs
+index 973c3f334..0f2c2c2da 100644
+--- a/crates/ui-patterns/tests/it/docking/columns.rs
++++ b/crates/ui-patterns/tests/it/docking/columns.rs
+@@ -919,7 +919,7 @@ fn body_top(bar: Option<f32>) -> f32 {
+     body.get().expect("the side panel shows").top()
+ }
+ 
+-/// A dock column's bar is `size.bar.column` high: an app that sets it lower (VectorCraft's 14 points) raises the
++/// A dock column's bar is `size.bar.column` high: an app that sets it lower (Octoking's 14 points) raises the
+ /// column's groups by the difference from the built-in small control height.
+ #[trial]
+ fn a_columns_bar_is_as_high_as_its_token() {
+@@ -928,7 +928,7 @@ fn a_columns_bar_is_as_high_as_its_token() {
+     assert!(low < built_in - 0.5, "a lower column bar raises the column's groups: {low} against {built_in}");
+ }
+ 
+-/// `ColumnCards::Stepped` (VectorCraft's dock) shows the tool rail as the card `ColumnCards::All` shows, and the panel
++/// `ColumnCards::Stepped` (Octoking's dock) shows the tool rail as the card `ColumnCards::All` shows, and the panel
+ /// column beside it flush, as wide as with no cards; neither overlaps the other. Right to left mirrors it.
+ #[trial]
+ fn only_the_tool_rail_is_a_card_with_stepped_cards() {
+@@ -994,7 +994,7 @@ fn canvas_to_dock(flush: bool, direction: Direction) -> f32 {
+     if direction == Direction::Rtl { canvas.left() - icons.right() } else { icons.left() - canvas.right() }
+ }
+ 
+-/// A flush dock (`DockConfig::flush_docks`, VectorCraft's) meets the canvas with no gap and without overlapping it; by
++/// A flush dock (`DockConfig::flush_docks`, Octoking's) meets the canvas with no gap and without overlapping it; by
+ /// default a gap parts them. Right to left mirrors it.
+ #[trial]
+ fn a_flush_dock_meets_the_canvas() {
+diff --git a/crates/ui-patterns/tests/it/form_dialogs/new_document.rs b/crates/ui-patterns/tests/it/form_dialogs/new_document.rs
+index 2e4c5dbfb..972d56972 100644
+--- a/crates/ui-patterns/tests/it/form_dialogs/new_document.rs
++++ b/crates/ui-patterns/tests/it/form_dialogs/new_document.rs
+@@ -386,7 +386,7 @@ fn recent_preset_cards_paint_one_small_page_at_its_aspect() {
+     }
+ }
+ 
+-/// An app that sets `PresetCardLook::Page` (VectorCraft) gets each preset card's page as blank paper at the preset's
++/// An app that sets `PresetCardLook::Page` (Octoking) gets each preset card's page as blank paper at the preset's
+ /// aspect above its title, and no page outline.
+ #[trial]
+ fn preset_cards_in_the_page_look_paint_paper_and_no_outline() {
+diff --git a/crates/ui-patterns/tests/it/form_dialogs/pdf_export.rs b/crates/ui-patterns/tests/it/form_dialogs/pdf_export.rs
+index a81cb9d7b..db1c4ba34 100644
+--- a/crates/ui-patterns/tests/it/form_dialogs/pdf_export.rs
++++ b/crates/ui-patterns/tests/it/form_dialogs/pdf_export.rs
+@@ -20,7 +20,7 @@ fn mine() -> PdfPreset {
+ 
+ /// A dialog that opens on `Mine` with its settings, over four artboards.
+ fn dialog() -> HostedPdfExport {
+-    HostedPdfExport::new("VectorCraft", mine().settings).saved_presets(vec![mine()]).preset("Mine").artboard_count(4)
++    HostedPdfExport::new("Octoking", mine().settings).saved_presets(vec![mine()]).preset("Mine").artboard_count(4)
+ }
+ 
+ /// The listed value of `field` of the open dialog.
+diff --git a/crates/ui-patterns/tests/it/language_packs.rs b/crates/ui-patterns/tests/it/language_packs.rs
+index 1e1f24e5a..30c66bc50 100644
+--- a/crates/ui-patterns/tests/it/language_packs.rs
++++ b/crates/ui-patterns/tests/it/language_packs.rs
+@@ -1,5 +1,5 @@
+ //! Language packs: index text shown without hidden characters, the consent to downloading, and the missing-pack bar
+-//! as VectorCraft and WordCraft use it (Install with the size when the list has the pack, Get Language Pack before
++//! as Octoking and WordCraft use it (Install with the size when the list has the pack, Get Language Pack before
+ //! it, progress while it runs).
+ 
+ use std::cell::{Cell, RefCell};
+@@ -83,7 +83,7 @@ fn only_the_persons_own_click_turns_downloading_on() {
+     assert!(!failed.is_on() && message.contains("disk full"), "{message}");
+ }
+ 
+-/// VectorCraft's and WordCraft's bar once the list has the pack: Install with its size, reported as the person's
++/// Octoking's and WordCraft's bar once the list has the pack: Install with its size, reported as the person's
+ /// click.
+ #[trial]
+ fn the_bar_installs_a_listed_pack_on_the_persons_click() {
+diff --git a/crates/ui-shell/tests/it/shell/start.rs b/crates/ui-shell/tests/it/shell/start.rs
+index 8b5dd03e5..56664524b 100644
+--- a/crates/ui-shell/tests/it/shell/start.rs
++++ b/crates/ui-shell/tests/it/shell/start.rs
+@@ -1317,7 +1317,7 @@ fn start_page_links_stand_on_the_panel_surface() {
+ }
+ 
+ /// A Column page takes its room above the column and its call to action's height from the page sizes, which an app
+-/// sets (VectorCraft's 60-point margin and 36-point pill).
++/// sets (Octoking's 60-point margin and 36-point pill).
+ #[trial]
+ fn a_column_page_follows_its_page_sizes() {
+     let shown = |margin: f32, action: f32| {
+@@ -1369,7 +1369,7 @@ fn a_column_page_scrolls_only_when_its_column_overflows() {
+     assert!(height - source.bottom() >= margin - 0.5, "the whole margin stands under the last link at the end: {source:?} in {height}");
+ }
+ 
+-/// A Column page takes its rhythm from the page sizes, which an app sets (VectorCraft's roomier Home): the subtitle
++/// A Column page takes its rhythm from the page sizes, which an app sets (Octoking's roomier Home): the subtitle
+ /// under the title, New and Open under them and beside each other, the sections, a heading over its body and the links
+ /// each stand further apart, and New and Open stand taller and wider.
+ #[trial]
+diff --git a/crates/ui-widgets/src/buttons/mod.rs b/crates/ui-widgets/src/buttons/mod.rs
+index 9d074663c..6e376f872 100644
+--- a/crates/ui-widgets/src/buttons/mod.rs
++++ b/crates/ui-widgets/src/buttons/mod.rs
+@@ -47,7 +47,7 @@ pub enum LinkLook {
+     /// Underlined, so colour is not its only cue.
+     #[default]
+     Underlined,
+-    /// The link colour alone, as a list of links under its heading on a start page (VectorCraft's).
++    /// The link colour alone, as a list of links under its heading on a start page (Octoking's).
+     Plain,
+ }
+ 
+@@ -107,7 +107,7 @@ pub enum ActiveLook {
+     /// The pressed state's fill with no edge, and the glyph in the normal text colour.
+     Pressed,
+     /// The `surface.control` fill with no edge, and the glyph in the normal text colour: the open panel's icon of a
+-    /// dock in VectorCraft 0.24's block look (`PanelTabLook::Block`).
++    /// dock in Octoking 0.24's block look (`PanelTabLook::Block`).
+     Control,
+     /// The `surface.inverse` fill with no edge, and the glyph in `text.on_inverse`: a light tile with a dark glyph on a
+     /// dark theme, and the reverse on a light one. It stands apart from the surface by lightness, not by a tint, so
+@@ -125,7 +125,7 @@ pub enum PushButtonLook {
+     /// The outline, filled only by state.
+     #[default]
+     Outline,
+-    /// The filled neutral tile with no edge at rest (`Emphasis::Filled`): VectorCraft's buttons.
++    /// The filled neutral tile with no edge at rest (`Emphasis::Filled`): Octoking's buttons.
+     Filled,
+ }
+ 
+diff --git a/crates/ui-widgets/src/choice/mod.rs b/crates/ui-widgets/src/choice/mod.rs
+index 026accead..8b7efc66f 100644
+--- a/crates/ui-widgets/src/choice/mod.rs
++++ b/crates/ui-widgets/src/choice/mod.rs
+@@ -32,7 +32,7 @@ pub enum ChoiceLook {
+     /// `accent.solid` with a `text.on_accent` mark.
+     #[default]
+     Accent,
+-    /// `accent.strong` with a white `text.on_strong` mark: VectorCraft's.
++    /// `accent.strong` with a white `text.on_strong` mark: Octoking's.
+     Strong,
+ }
+ 
+diff --git a/crates/ui-widgets/src/form/stories.rs b/crates/ui-widgets/src/form/stories.rs
+index 4789fca2b..bea573abb 100644
+--- a/crates/ui-widgets/src/form/stories.rs
++++ b/crates/ui-widgets/src/form/stories.rs
+@@ -55,7 +55,7 @@ fn field_link_label(ui: &mut Ui, data: &mut StoryData) -> StoryOutput {
+ }
+ 
+ /// A field's link label under each `LinkLabelInk`, each with a free link to options under it: the accent (the default)
+-/// with a plain `Link`, then the body ink VectorCraft sets at its root with a `Link` in `Tone::Neutral`, the same ink.
++/// with a plain `Link`, then the body ink Octoking sets at its root with a `Link` in `Tone::Neutral`, the same ink.
+ /// Both stay underlined.
+ #[story(Field<'static>, covers = [], drive = Drive::Never)]
+ fn field_link_label_ink(ui: &mut Ui, data: &mut StoryData) -> StoryOutput {
+@@ -89,7 +89,7 @@ fn field_link_label_ink(ui: &mut Ui, data: &mut StoryData) -> StoryOutput {
+ }
+ 
+ /// A field's label under each `CaptionInk`, enabled and disabled: the muted ink (the default), then the normal ink
+-/// VectorCraft sets at its root. A disabled label reads in the disabled ink under both.
++/// Octoking sets at its root. A disabled label reads in the disabled ink under both.
+ #[story(Field<'static>, covers = [], drive = Drive::Never)]
+ fn field_caption_ink(ui: &mut Ui, data: &mut StoryData) -> StoryOutput {
+     let mut rows = |ui: &mut Ui, key: &'static str| {
+diff --git a/crates/ui-widgets/src/list/row/style.rs b/crates/ui-widgets/src/list/row/style.rs
+index c8a9f25a3..9fd8f086f 100644
+--- a/crates/ui-widgets/src/list/row/style.rs
++++ b/crates/ui-widgets/src/list/row/style.rs
+@@ -99,7 +99,7 @@ pub enum ThumbRows {
+     #[default]
+     Roomy,
+     /// The thumbnail with `space.gap.tight` around it, at least the row's own height; a level of indent is a small
+-    /// icon and `space.gap.tight`: VectorCraft's Layers panel.
++    /// icon and `space.gap.tight`: Octoking's Layers panel.
+     Tight,
+ }
+ 
+diff --git a/crates/ui-widgets/src/list/stories.rs b/crates/ui-widgets/src/list/stories.rs
+index cf247dd0d..ce2c04bb2 100644
+--- a/crates/ui-widgets/src/list/stories.rs
++++ b/crates/ui-widgets/src/list/stories.rs
+@@ -163,7 +163,7 @@ fn list_row_thumb_height(ui: &mut Ui, _: &mut StoryData) -> StoryOutput {
+     })
+ }
+ 
+-/// Thumbnail rows of a list under `ThumbRows::Tight` (VectorCraft's Layers panel): the thumbnail with a tight gap, no
++/// Thumbnail rows of a list under `ThumbRows::Tight` (Octoking's Layers panel): the thumbnail with a tight gap, no
+ /// taller than a control, and a nested row indented by a small icon and a tight gap.
+ #[story(ListRow<'static>, covers = [], drive = Drive::Never)]
+ fn list_row_tight_thumb_rows(ui: &mut Ui, _: &mut StoryData) -> StoryOutput {
+diff --git a/crates/ui-widgets/src/pickers/select.rs b/crates/ui-widgets/src/pickers/select.rs
+index a7bc1e477..b44a90c2e 100644
+--- a/crates/ui-widgets/src/pickers/select.rs
++++ b/crates/ui-widgets/src/pickers/select.rs
+@@ -75,7 +75,7 @@ pub enum SelectLook {
+     /// width with the pick (a workspace switcher at the end of an app bar).
+     Quiet,
+     /// A field filled with `surface.control`, with no edge until it has focus, as wide as its widest entry:
+-    /// VectorCraft 0.24's status bar selects.
++    /// Octoking 0.24's status bar selects.
+     Filled,
+ }
+ 
+diff --git a/crates/ui-widgets/src/pickers/select/stories.rs b/crates/ui-widgets/src/pickers/select/stories.rs
+index a45f21c8e..b58b98ebc 100644
+--- a/crates/ui-widgets/src/pickers/select/stories.rs
++++ b/crates/ui-widgets/src/pickers/select/stories.rs
+@@ -88,7 +88,7 @@ fn select_first(ui: &mut Ui, data: &mut StoryData) -> StoryOutput {
+     Select::new("Blend mode", data.bind("first", 0u8), &entries).show(ui).into()
+ }
+ 
+-/// A filled select (`SelectLook::Filled`, VectorCraft's status bar): `surface.control` with no edge until it has focus.
++/// A filled select (`SelectLook::Filled`, Octoking's status bar): `surface.control` with no edge until it has focus.
+ #[story(Select<'static, u8>, covers = [], drive = Drive::Never)]
+ fn select_filled(ui: &mut Ui, data: &mut StoryData) -> StoryOutput {
+     let entries = modes();
+diff --git a/crates/ui-widgets/src/tabs/document/stories.rs b/crates/ui-widgets/src/tabs/document/stories.rs
+index 9d42de52c..247b287b5 100644
+--- a/crates/ui-widgets/src/tabs/document/stories.rs
++++ b/crates/ui-widgets/src/tabs/document/stories.rs
+@@ -78,7 +78,7 @@ fn document_tabs_with_name_part(ui: &mut Ui, data: &mut StoryData) -> StoryOutpu
+     DocumentTabs::new("Documents", &tabs).selected(shown).show(ui).response.into()
+ }
+ 
+-/// VectorCraft's tabs (`DocumentTabLook::Semibold`): whole titles in the label's semibold face, the `*` of a modified
++/// Octoking's tabs (`DocumentTabLook::Semibold`): whole titles in the label's semibold face, the `*` of a modified
+ /// tab after its name as well. The shown tab carries its view after the name.
+ #[story(DocumentTabs<'static, usize>, covers = [], drive = Drive::Never, title = "Semibold")]
+ fn semibold_document_tabs(ui: &mut Ui, data: &mut StoryData) -> StoryOutput {
+@@ -97,7 +97,7 @@ fn semibold_document_tabs(ui: &mut Ui, data: &mut StoryData) -> StoryOutput {
+     )
+ }
+ 
+-/// VectorCraft's close buttons (`TabCloseLook::Glyph`): the × alone, a small muted glyph that turns to the text colour
++/// Octoking's close buttons (`TabCloseLook::Glyph`): the × alone, a small muted glyph that turns to the text colour
+ /// under the pointer, with no fill.
+ #[story(DocumentTabs<'static, usize>, covers = [], drive = Drive::Never, title = "Close glyph")]
+ fn close_glyph_document_tabs(ui: &mut Ui, data: &mut StoryData) -> StoryOutput {
+diff --git a/crates/ui-widgets/src/tabs/rules.rs b/crates/ui-widgets/src/tabs/rules.rs
+index 2e0c07069..6dea80625 100644
+--- a/crates/ui-widgets/src/tabs/rules.rs
++++ b/crates/ui-widgets/src/tabs/rules.rs
+@@ -15,7 +15,7 @@ pub enum DocumentTabLook {
+     /// PdfCraft's tabs: they shrink before they overflow (a name at most 22 digits wide, at its least a readable
+     /// prefix), stand the inline gap apart, and a modified tab shows the marker dot in place of the `*`.
+     Shrinking,
+-    /// VectorCraft's tabs: whole titles as [`Whole`](Self::Whole), the title and its `*` in the label's semibold face,
++    /// Octoking's tabs: whole titles as [`Whole`](Self::Whole), the title and its `*` in the label's semibold face,
+     /// or in the tab-title family's condensed face (`craft_theme::TypeRole::TabTitle`) where the app's font stack has it.
+     /// The selected tab carries an accent bar along its top edge, and an inactive tab under the pointer takes the hover
+     /// fill rather than the selected tab's.
+@@ -48,7 +48,7 @@ pub enum TabCloseLook {
+     #[default]
+     Button,
+     /// The × alone, a small icon (`size.icon.sm`) in the muted ink that turns to the text colour under the pointer, with
+-    /// no fill; it takes clicks in a square of the button's width. Production VectorCraft's.
++    /// no fill; it takes clicks in a square of the button's width. Production Octoking's.
+     Glyph,
+ }
+ 
+@@ -60,14 +60,14 @@ pub enum PanelTabLook {
+     /// The shown tab on the panel surface, square and as tall as the strip.
+     #[default]
+     Plain,
+-    /// VectorCraft's tabs: the shown tab on a filled pill (`surface.control` with `shape.radius.control` corners), a
++    /// Octoking's tabs: the shown tab on a filled pill (`surface.control` with `shape.radius.control` corners), a
+     /// small control high in the middle of the strip; a tab under the pointer shows the pill too. A dock group's panel
+     /// menu button stands in the strip's middle with them.
+     Pill,
+     /// Pill's surfaces, shapes, strip and menu button, with the tab label set in `TypeRole::SectionCaption`: upper case
+     /// at the caption size.
+     PillCaption,
+-    /// VectorCraft 0.24's tabs: the shown tab a square `surface.control` block as tall as the strip, a tab under the
++    /// Octoking 0.24's tabs: the shown tab a square `surface.control` block as tall as the strip, a tab under the
+     /// pointer `state.hover`. A dock group's strip lies on `surface.canvas`, and its panel menu button stands in the
+     /// strip's middle.
+     Block,
+diff --git a/crates/ui-widgets/src/tabs/tab.rs b/crates/ui-widgets/src/tabs/tab.rs
+index 6182e3ab2..9d8b4efa3 100644
+--- a/crates/ui-widgets/src/tabs/tab.rs
++++ b/crates/ui-widgets/src/tabs/tab.rs
+@@ -449,7 +449,7 @@ impl Component for Tab<'_> {
+             let control = c(colors.surface.control);
+             Stateful::new(c(clear)).off(States::new(c(clear), hover, hover, c(clear))).on(States::new(control, control, control, control))
+         } else if shrinking || strong {
+-            // PdfCraft's and VectorCraft's tabs: an inactive tab under the pointer takes the hover fill, a step short of
++            // PdfCraft's and Octoking's tabs: an inactive tab under the pointer takes the hover fill, a step short of
+             // the selected tab's panel fill, so hovering never reads as selecting.
+             let pressed = c(colors.state.pressed);
+             Stateful::new(c(clear)).off(States::new(c(clear), hover, pressed, c(clear))).on(States::new(c(panel), c(panel), c(panel), c(panel)))
+diff --git a/crates/ui-widgets/src/tile_grid/mod.rs b/crates/ui-widgets/src/tile_grid/mod.rs
+index 5ced3885a..2e17262b9 100644
+--- a/crates/ui-widgets/src/tile_grid/mod.rs
++++ b/crates/ui-widgets/src/tile_grid/mod.rs
+@@ -76,7 +76,7 @@ pub enum CardText {
+     /// For cards of presets whose name stands out (`PresetCardLook::OutlineStrong`): a strong name and the detail under
+     /// it, both centred.
+     PresetStrong,
+-    /// For cards of page presets (`Tile::page`: VectorCraft's New Document and start page): a strong name on up to two
++    /// For cards of page presets (`Tile::page`: Octoking's New Document and start page): a strong name on up to two
+     /// lines and the detail right under it, all centred, on a flat card: no fill of its own at rest, the hover fill
+     /// under the pointer, and the hover fill with an accent edge while selected.
+     Page,
+diff --git a/crates/ui-widgets/src/tile_grid/stories.rs b/crates/ui-widgets/src/tile_grid/stories.rs
+index f8cf547f4..3ca708d13 100644
+--- a/crates/ui-widgets/src/tile_grid/stories.rs
++++ b/crates/ui-widgets/src/tile_grid/stories.rs
+@@ -128,7 +128,7 @@ fn tile_hue(ui: &mut Ui, _: &mut StoryData) -> StoryOutput {
+ }
+ 
+ /// A page card (`CardText::Page`): a letter-size page on its shadow on a flat card, its name on up to two lines, as
+-/// VectorCraft's New Document presets and page templates show it.
++/// Octoking's New Document presets and page templates show it.
+ #[story(Tile<'static>, covers = [], drive = Drive::Never)]
+ fn tile_page(ui: &mut Ui, _: &mut StoryData) -> StoryOutput {
+     Tile::new("Social Square Post 1080×1080").card().card_text(CardText::Page).detail("1080 × 1080 px").page(1080.0, 1080.0).show(ui).into()
+diff --git a/crates/ui-widgets/tests/it/list.rs b/crates/ui-widgets/tests/it/list.rs
+index 131e1ebf5..c2202ee02 100644
+--- a/crates/ui-widgets/tests/it/list.rs
++++ b/crates/ui-widgets/tests/it/list.rs
+@@ -2611,7 +2611,7 @@ fn thumb_row_geometry(rows: craft_ui::list::ThumbRows) -> (f32, f32) {
+     (height, label_x(NAMES[1]) - label_x(NAMES[0]))
+ }
+ 
+-/// A list under `ThumbRows::Tight` (VectorCraft's Layers panel) stands its thumbnail rows lower, the thumbnail with a
++/// A list under `ThumbRows::Tight` (Octoking's Layers panel) stands its thumbnail rows lower, the thumbnail with a
+ /// tight gap and no control-and-padding floor, and indents a level by less than an icon slot.
+ #[trial]
+ fn tight_thumbnail_rows_stand_lower_and_indent_less() {
+diff --git a/crates/ui-widgets/tests/it/menu/rows.rs b/crates/ui-widgets/tests/it/menu/rows.rs
+index 1bd2c3024..21f53ac29 100644
+--- a/crates/ui-widgets/tests/it/menu/rows.rs
++++ b/crates/ui-widgets/tests/it/menu/rows.rs
+@@ -544,7 +544,7 @@ fn the_open_submenu_parent_keeps_the_accent_when_the_pointer_enters_its_child()
+     }
+ }
+ 
+-/// A menu row stands `size.row.menu` high (VectorCraft's 29-point rows), and an app that sets only the control height
++/// A menu row stands `size.row.menu` high (Octoking's 29-point rows), and an app that sets only the control height
+ /// keeps its rows a control high.
+ #[trial]
+ fn a_menu_row_stands_a_menu_row_high() {
+diff --git a/crates/ui-widgets/tests/it/pickers/select_width.rs b/crates/ui-widgets/tests/it/pickers/select_width.rs
+index 01df22e4b..21e5e1044 100644
+--- a/crates/ui-widgets/tests/it/pickers/select_width.rs
++++ b/crates/ui-widgets/tests/it/pickers/select_width.rs
+@@ -114,7 +114,7 @@ fn a_quiet_select_fits_the_entry_it_shows() {
+     assert!(short > 0.0 && short < long, "the quiet select is narrower showing the short entry: {short} against {long}");
+ }
+ 
+-/// A filled select (`SelectLook::Filled`, VectorCraft's status bar) paints its closed box in `surface.control`, which
++/// A filled select (`SelectLook::Filled`, Octoking's status bar) paints its closed box in `surface.control`, which
+ /// a field does not, and keeps a field's width whichever entry it shows.
+ #[trial]
+ fn a_filled_select_lies_on_the_control_surface_at_a_fields_width() {
+diff --git a/crates/ui-widgets/tests/it/semibold_tab_look.rs b/crates/ui-widgets/tests/it/semibold_tab_look.rs
+index c58387eb6..5ba3ea305 100644
+--- a/crates/ui-widgets/tests/it/semibold_tab_look.rs
++++ b/crates/ui-widgets/tests/it/semibold_tab_look.rs
+@@ -1,4 +1,4 @@
+-//! Document tabs under `DocumentTabLook::Semibold` (VectorCraft's): an inactive tab under the pointer takes a fill apart
++//! Document tabs under `DocumentTabLook::Semibold` (Octoking's): an inactive tab under the pointer takes a fill apart
+ //! from the selected tab's, and the selected tab carries the accent bar in the standard contrast.
+ 
+ use craft_theme::{Contrast, Mode};
+diff --git a/crates/update/src/install/tests.rs b/crates/update/src/install/tests.rs
+index acf23c523..c7d50face 100644
+--- a/crates/update/src/install/tests.rs
++++ b/crates/update/src/install/tests.rs
+@@ -1099,7 +1099,7 @@ pub(crate) mod macos_checks {
+                 two
+             },
+             {
+-                let other = apps.join(".artcraft-launcher-Wx34Yz/VectorCraft.app");
++                let other = apps.join(".artcraft-launcher-Wx34Yz/Octoking.app");
+                 std::fs::create_dir_all(&other).unwrap();
+                 other
+             },
+diff --git a/crates/update/src/suite.rs b/crates/update/src/suite.rs
+index 5d6ac9e25..1ec430af3 100644
+--- a/crates/update/src/suite.rs
++++ b/crates/update/src/suite.rs
+@@ -7,8 +7,8 @@ use crate::app::App;
+ 
+ /// PhotoCraft, the image editor.
+ pub const PHOTOCRAFT: App = App::new("photocraft", "PhotoCraft", "Image editing", "storytold/photocraft");
+-/// VectorCraft, the vector illustration app.
+-pub const VECTORCRAFT: App = App::new("vectorcraft", "VectorCraft", "Vector illustration", "storytold/vectorcraft");
++/// Octoking, the vector illustration app.
++pub const VECTORCRAFT: App = App::new("vectorcraft", "Octoking", "Vector illustration", "storytold/vectorcraft");
+ /// FilmCraft, the video editor.
+ pub const FILMCRAFT: App = App::new("filmcraft", "FilmCraft", "Video editing, color and sound", "storytold/filmcraft");
+ /// LightCraft, the photo library and raw developer.
+diff --git a/crates/vectorcraft-format/src/base64.rs b/crates/vectorcraft-format/src/base64.rs
+index 4a7e8fd80..eaff57e2b 100644
+--- a/crates/vectorcraft-format/src/base64.rs
++++ b/crates/vectorcraft-format/src/base64.rs
+@@ -1,4 +1,4 @@
+-//! Standard base64 (RFC 4648 §4, with `=` padding), as VectorCraft writes members in the JSON.
++//! Standard base64 (RFC 4648 §4, with `=` padding), as Octoking writes members in the JSON.
+ //! The decoder skips ASCII whitespace.
+ 
+ const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+@@ -107,7 +107,7 @@ fn decode_chunks<E>(s: &str, capacity: usize, check: &mut impl FnMut() -> Result
+ /// The bytes `s` encodes; `None` when it is not valid padded base64. Padding is allowed only at
+ /// the end. The unused bits before the padding are not checked, so a non-canonical group decodes
+ /// like its canonical form (`Zh==` gives the bytes of `Zg==`, and `Zm9=` those of `Zm8=`), as
+-/// VectorCraft's own decoder reads them.
++/// Octoking's own decoder reads them.
+ pub fn decode(s: &str) -> Option<Vec<u8>> {
+     let clean = s.bytes().filter(|b| !b.is_ascii_whitespace());
+     let n = clean.clone().count();
+diff --git a/crates/vectorcraft-format/src/container.rs b/crates/vectorcraft-format/src/container.rs
+index cfcad17cb..37e1548b5 100644
+--- a/crates/vectorcraft-format/src/container.rs
++++ b/crates/vectorcraft-format/src/container.rs
+@@ -14,11 +14,11 @@ pub fn entry(tail: &[u8], [offset, len]: [u64; 2]) -> Option<&[u8]> {
+ }
+ 
+ /// Reads the entries of one file, copying at most as many bytes from the data after the JSON as
+-/// that data holds, in all. A file VectorCraft writes names each of those bytes once, so all of
++/// that data holds, in all. A file Octoking writes names each of those bytes once, so all of
+ /// its entries read. Entries that name the same `[offset, length]` share one copy, which counts
+ /// once. Entries whose different ranges overlap copy the shared bytes once each, and are refused
+-/// once their copies pass that size, as VectorCraft's reader refuses them. Unlike
+-/// [`Image::bytes`], `Entries` puts no limit on one entry: VectorCraft opens an uncompressed file
++/// once their copies pass that size, as Octoking's reader refuses them. Unlike
++/// [`Image::bytes`], `Entries` puts no limit on one entry: Octoking opens an uncompressed file
+ /// whose entry is larger than [`crate::MAX_ENTRY`].
+ #[derive(Debug, Clone)]
+ pub struct Entries<'a> {
+@@ -76,7 +76,7 @@ pub fn is_compressed(bytes: &[u8]) -> bool {
+ 
+ /// Does `head`, the first bytes of a file (compressed or not), start a `.vectorcraft` file? It
+ /// must hold a JSON object whose top-level `format` member is `"vectorcraft"` or `"drawcraft"`
+-/// within the first 256 bytes after decompression. VectorCraft writes `format` first.
++/// within the first 256 bytes after decompression. Octoking writes `format` first.
+ pub fn sniff(head: &[u8]) -> bool {
+     const HEAD: usize = 256;
+     let mut unpacked = Vec::new();
+@@ -209,7 +209,7 @@ pub fn split_tail(file: &[u8]) -> (&[u8], &[u8]) {
+     (file, &[])
+ }
+ 
+-/// Where [`BLOB_MAGIC`] starts in `file` when it is where VectorCraft writes it: right after a
++/// Where [`BLOB_MAGIC`] starts in `file` when it is where Octoking writes it: right after a
+ /// JSON object, array or string, and holding the first NUL of `file`, which JSON never contains.
+ /// `file` may be the first bytes of a file, up to the end of the marker. [`split_tail`] splits
+ /// there first; a reader that unpacks a compressed file as a stream finds the end of its JSON with
+diff --git a/crates/vectorcraft-format/src/lib.rs b/crates/vectorcraft-format/src/lib.rs
+index cfa1dae10..c3c21d067 100644
+--- a/crates/vectorcraft-format/src/lib.rs
++++ b/crates/vectorcraft-format/src/lib.rs
+@@ -1,14 +1,14 @@
+ #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
+ #![forbid(unsafe_code)]
+ 
+-//! The envelope of VectorCraft's `.vectorcraft` file, shared by VectorCraft and by the apps that
+-//! read its files. The document is a type parameter: VectorCraft supplies its own document type,
++//! The envelope of Octoking's `.vectorcraft` file, shared by Octoking and by the apps that
++//! read its files. The document is a type parameter: Octoking supplies its own document type,
+ //! and a reader that needs only the envelope uses [`serde::de::IgnoredAny`].
+ //!
+ //! A `.vectorcraft` file is UTF-8 JSON, gzip-compressed when saved with Use Compression:
+ //!
+ //! ```text
+-//! { "format": "vectorcraft", "version": 4, "generator": "VectorCraft 0.17.0",
++//! { "format": "vectorcraft", "version": 4, "generator": "Octoking 0.17.0",
+ //!   "preview": { "mime": "image/png", "data": "<base64>" },
+ //!   "profiles": { "<profile name>": { "mime": "application/vnd.iccprofile", "blob": [0, 9000] } },
+ //!   "pdf": { "mime": "application/pdf", "blob": [9000, 52000] },
+@@ -21,7 +21,7 @@
+ //! `data`. In a compressed file, the marker and the data after it are inside the gzip stream.
+ //! Files written under the former name say `"format": "drawcraft"`.
+ //!
+-//! - [`File`], [`Head`] and [`Image`] are the members, in the order VectorCraft writes them.
++//! - [`File`], [`Head`] and [`Image`] are the members, in the order Octoking writes them.
+ //!   [`File::read`] reads all of them, and [`Contents::read`] reads a file's document, images and
+ //!   profiles and skips the preview and PDF. Both refuse another format and a newer version.
+ //! - [`split_tail`] separates a file's JSON from the data after it, and [`marker_at`] finds the
+@@ -50,13 +50,13 @@ use serde::{Deserialize, Serialize};
+ 
+ /// The newest version: documents with live stars. Versions 1 to 4 still load.
+ pub const VERSION: u32 = 5;
+-/// The oldest version VectorCraft writes.
++/// The oldest version Octoking writes.
+ pub const MIN_VERSION: u32 = 1;
+ /// The first version whose readers open compressed files.
+ pub const COMPRESSED_SINCE: u32 = 3;
+ /// The first version that keeps entries after the JSON.
+ pub const TAIL_SINCE: u32 = 4;
+-/// The first version whose documents may hold live stars. VectorCraft writes a star as a plain
++/// The first version whose documents may hold live stars. Octoking writes a star as a plain
+ /// path in an older version. A reader of version 4 refuses a newer file with [`Error::TooNew`]
+ /// when its document type reads the document, and with a JSON error when it does not.
+ pub const LIVE_STAR_SINCE: u32 = 5;
+@@ -68,12 +68,12 @@ pub const BLOB_MAGIC: &[u8] = b"\n\0VCBLOBS\0";
+ pub const PREVIEW_MAX: u32 = 256;
+ /// The file extension, and the `format` name since version 3.
+ pub const EXTENSION: &str = "vectorcraft";
+-/// The extension and `format` name from before the rename (DrawCraft), still read; VectorCraft
++/// The extension and `format` name from before the rename (DrawCraft), still read; Octoking
+ /// writes it for versions 1 and 2.
+ pub const LEGACY_EXTENSION: &str = "drawcraft";
+ /// The MIME type of embedded ICC profiles.
+ pub const ICC_MIME: &str = "application/vnd.iccprofile";
+-/// The most bytes [`Image::bytes`] gives for one entry: VectorCraft's limit on one entry of the
++/// The most bytes [`Image::bytes`] gives for one entry: Octoking's limit on one entry of the
+ /// data after the JSON of a compressed file (1 GiB).
+ pub const MAX_ENTRY: u64 = 1 << 30;
+ 
+@@ -82,7 +82,7 @@ pub const MAX_ENTRY: u64 = 1 << 30;
+ #[non_exhaustive]
+ pub enum Error {
+     /// The `format` member is not [`EXTENSION`] or [`LEGACY_EXTENSION`]; it holds the value found.
+-    #[error("not a VectorCraft file: format is `{0}`")]
++    #[error("not a Octoking file: format is `{0}`")]
+     Format(String),
+     /// The file's version is newer than [`VERSION`]; it holds the file's version.
+     #[error("file version {0} is newer than this reader supports ({VERSION})")]
+@@ -108,7 +108,7 @@ pub enum ReadError {
+ }
+ 
+ /// The top-level object of a file, with the document as `D`. Serialized with `serde_json`, it
+-/// gives the bytes VectorCraft writes, compact or pretty: the members in this order, `generator`,
++/// gives the bytes Octoking writes, compact or pretty: the members in this order, `generator`,
+ /// `preview`, `profiles` and `pdf` left out when absent, `images` always written. [`File::read`]
+ /// reads one. A reader that does not use `generator`, `preview` and `pdf` reads [`Contents`]
+ /// instead.
+@@ -121,7 +121,7 @@ pub struct File<D> {
+     pub format: String,
+     /// The file format version, at most [`VERSION`] for a file this reader accepts.
+     pub version: u32,
+-    /// `"VectorCraft <app version>"`.
++    /// `"Octoking <app version>"`.
+     #[serde(skip_serializing_if = "Option::is_none")]
+     pub generator: Option<String>,
+     /// A PNG of the first artboard, at most [`PREVIEW_MAX`] pixels on its longer side.
+@@ -154,7 +154,7 @@ impl<D> File<D> {
+         }
+     }
+ 
+-    /// Is `format` a VectorCraft name, and `version` one this crate reads?
++    /// Is `format` a Octoking name, and `version` one this crate reads?
+     pub fn check(&self) -> Result<(), Error> {
+         check(&self.format, self.version)
+     }
+@@ -170,8 +170,8 @@ impl<D> File<D> {
+     }
+ 
+     /// Reads a file's JSON (from [`split_tail`]), and refuses another format or a version newer
+-    /// than [`VERSION`] ([`ReadError::Envelope`]), as VectorCraft does after reading it. A file
+-    /// reads as VectorCraft opens it:
++    /// than [`VERSION`] ([`ReadError::Envelope`]), as Octoking does after reading it. A file
++    /// reads as Octoking opens it:
+     ///
+     /// - A `generator`, `preview` or `pdf` of the wrong shape reads as `None`. One that appears
+     ///   more than once reads as its last value, as `serde_json` reads a repeated key into a
+@@ -213,7 +213,7 @@ struct PdfPreference {
+ /// The members of a file, in the order of the array form.
+ const MEMBERS: &[&str] = &["format", "version", "document", "images", "profiles"];
+ 
+-/// The array form of a file, read as VectorCraft reads it.
++/// The array form of a file, read as Octoking reads it.
+ #[derive(Deserialize)]
+ #[serde(rename = "File")]
+ struct Members<D> {
+@@ -319,8 +319,8 @@ fn lenient<'de, De: serde::Deserializer<'de>, T: Deserialize<'de>>(d: De) -> Res
+ }
+ 
+ /// [`File::check`] for a `format` and `version` read on their own. Every version up to
+-/// [`VERSION`] passes, 0 included, as VectorCraft opens them; [`MIN_VERSION`] limits only the
+-/// versions VectorCraft writes.
++/// [`VERSION`] passes, 0 included, as Octoking opens them; [`MIN_VERSION`] limits only the
++/// versions Octoking writes.
+ pub fn check(format: &str, version: u32) -> Result<(), Error> {
+     if format != EXTENSION && format != LEGACY_EXTENSION {
+         return Err(Error::Format(format.into()));
+diff --git a/crates/vectorcraft-format/src/stream.rs b/crates/vectorcraft-format/src/stream.rs
+index 3b41fe119..b907e358d 100644
+--- a/crates/vectorcraft-format/src/stream.rs
++++ b/crates/vectorcraft-format/src/stream.rs
+@@ -1,11 +1,11 @@
+ //! Streaming helpers for the native JSON envelope.
+ //!
+ //! Field values are emitted in bounded chunks. The decoded JSON and tail framing stay the same
+-//! as VectorCraft's previous writer, but compressed bytes can differ when a deflate backend's
++//! as Octoking's previous writer, but compressed bytes can differ when a deflate backend's
+ //! output depends on input chunking. Gzip readers still validate the CRC and size trailer.
+ //!
+-//! Copyright (c) 2026 ArtCraft Team and the VectorCraft contributors.
+-//! Extracted from VectorCraft, licensed under MIT OR Apache-2.0.
++//! Copyright (c) 2026 ArtCraft Team and the Octoking contributors.
++//! Extracted from Octoking, licensed under MIT OR Apache-2.0.
+ 
+ use serde::Serialize;
+ use std::collections::{BTreeMap, HashSet};
+diff --git a/crates/vectorcraft-format/tests/envelope.rs b/crates/vectorcraft-format/tests/envelope.rs
+index 763c680a4..58cc10489 100644
+--- a/crates/vectorcraft-format/tests/envelope.rs
++++ b/crates/vectorcraft-format/tests/envelope.rs
+@@ -51,7 +51,7 @@ fn written(file: &File<Doc>, tail: &Tail<'_>, pretty: bool) -> Vec<u8> {
+ fn full_file(pdf: &[u8]) -> (File<Doc>, Tail<'_>) {
+     let mut tail = Tail::new(VERSION);
+     let mut file = File::new(doc());
+-    file.generator = Some("VectorCraft 0.17.0".into());
++    file.generator = Some("Octoking 0.17.0".into());
+     file.preview = Some(Image::inline("image/png", PNG));
+     file.pdf = Some(tail.image("application/pdf", pdf, false));
+     file.images.insert("k".into(), tail.image("image/png", &[1, 2, 3, 250], false));
+@@ -97,7 +97,7 @@ fn a_written_file_reads_back_with_its_entries() {
+         assert_eq!(head.preview, file.preview);
+         assert_eq!(head.pdf, file.pdf);
+         let skipped = File::<IgnoredAny>::read(json).unwrap();
+-        assert_eq!(skipped.generator.as_deref(), Some("VectorCraft 0.17.0"));
++        assert_eq!(skipped.generator.as_deref(), Some("Octoking 0.17.0"));
+     }
+ }
+ 
+@@ -216,7 +216,7 @@ fn a_new_file_is_written_at_the_live_star_version() {
+ 
+ #[test]
+ fn an_array_holds_format_version_document_images_and_profiles_in_that_order() {
+-    // VectorCraft reads a top-level array by position, in this order.
++    // Octoking reads a top-level array by position, in this order.
+     let png = r#"{"mime":"image/png","data":"iVBORw0KGgo="}"#;
+     let images = format!(r#"{{"k":{png}}}"#);
+     let profiles = format!(r#"{{"Gray":{png}}}"#);
+diff --git a/crates/vectorcraft-format/tests/stream.rs b/crates/vectorcraft-format/tests/stream.rs
+index 98f4685e2..0e54d158e 100644
+--- a/crates/vectorcraft-format/tests/stream.rs
++++ b/crates/vectorcraft-format/tests/stream.rs
+@@ -142,7 +142,7 @@ fn streamed_native_file_matches_previous_framing() {
+             let document = serde_json::json!({"layers": [{"key": "image", "name": "A"}]});
+             let header = FileHeader {
+                 version,
+-                generator: "VectorCraft test",
++                generator: "Octoking test",
+                 pdf_compatible: Some(true),
+                 preview: None,
+                 profiles: &profiles,
+@@ -161,7 +161,7 @@ fn streamed_native_file_matches_previous_framing() {
+             let format = if version < 3 { "drawcraft" } else { "vectorcraft" };
+             old_field(&mut old, &mut first, pretty, "format", &format);
+             old_field(&mut old, &mut first, pretty, "version", &version);
+-            old_field(&mut old, &mut first, pretty, "generator", &"VectorCraft test");
++            old_field(&mut old, &mut first, pretty, "generator", &"Octoking test");
+             old_field(&mut old, &mut first, pretty, "pdfCompatible", &true);
+             old_field(&mut old, &mut first, pretty, "profiles", &profiles);
+             old_field(&mut old, &mut first, pretty, "pdf", &pdf);
+diff --git a/crates/web-api/src/lib.rs b/crates/web-api/src/lib.rs
+index 3528c518c..67a4edbe4 100644
+--- a/crates/web-api/src/lib.rs
++++ b/crates/web-api/src/lib.rs
+@@ -2,7 +2,7 @@
+ 
+ //! One page command API for every Craft web build.
+ //!
+-//! Craft web apps (the `apps/<app>-web` builds of VectorCraft, PhotoCraft, FilmCraft, …) accept
++//! Craft web apps (the `apps/<app>-web` builds of Octoking, PhotoCraft, FilmCraft, …) accept
+ //! JSON control requests `{method, params}` from their page and answer `{ok, result}` or
+ //! `{ok: false, error}` — the same protocol as the desktop control server. Until now each app kept
+ //! its own copy of the code that exposes this to the page as `window.<app>`, in a different shape.
+diff --git a/crates/web-api/src/page.rs b/crates/web-api/src/page.rs
+index 1e92398f9..52463c6a0 100644
+--- a/crates/web-api/src/page.rs
++++ b/crates/web-api/src/page.rs
+@@ -302,12 +302,12 @@ fn get_prop(target: &js_sys::Object, name: &str) -> Option<JsValue> {
+     js_sys::Reflect::get(target, &JsValue::from_str(name)).ok()
+ }
+ 
+-/// JSON → JS. VectorCraft's `to_js`.
++/// JSON → JS. Octoking's `to_js`.
+ fn to_js(v: &Value) -> JsValue {
+     js_sys::JSON::parse(&v.to_string()).unwrap_or(JsValue::NULL)
+ }
+ 
+-/// JS → JSON. VectorCraft's `from_js`; absent values become an empty object.
++/// JS → JSON. Octoking's `from_js`; absent values become an empty object.
+ fn from_js(v: &JsValue) -> Value {
+     if v.is_undefined() || v.is_null() {
+         return json!({});
+diff --git a/crates/web-api/src/reply.rs b/crates/web-api/src/reply.rs
+index 54b1c6065..5989eeeeb 100644
+--- a/crates/web-api/src/reply.rs
++++ b/crates/web-api/src/reply.rs
+@@ -3,7 +3,7 @@
+ use serde_json::Value;
+ 
+ /// The names the desktop control protocols give the base64 PNG of a screenshot reply, in the order
+-/// they are looked for. VectorCraft sends `pngBase64` (when asked with `data: true`), SoundCraft
++/// they are looked for. Octoking sends `pngBase64` (when asked with `data: true`), SoundCraft
+ /// `png_base64`, WordCraft `png`, GridCraft `base64`.
+ const PNG_FIELDS: [&str; 4] = ["pngBase64", "png_base64", "png", "base64"];
+ 
+diff --git a/crates/xtask/src/assets/tests.rs b/crates/xtask/src/assets/tests.rs
+index 4abb2717c..8915cafcb 100644
+--- a/crates/xtask/src/assets/tests.rs
++++ b/crates/xtask/src/assets/tests.rs
+@@ -208,7 +208,7 @@ fn repeated_names_are_listed_once() {
+ #[test]
+ fn union_holds_every_app_list() {
+     const APPS: &[&[&str]] = &[
+-        // VectorCraft
++        // Octoking
+         &[
+             "png",
+             "jpg",
+@@ -240,7 +240,7 @@ fn union_holds_every_app_list() {
+             "wav",
+             "mp3",
+         ],
+-        // DesignCraft, CADCraft and WordCraft add these to VectorCraft's list without `vectorcraft` and `drawcraft`.
++        // DesignCraft, CADCraft and WordCraft add these to Octoking's list without `vectorcraft` and `drawcraft`.
+         &["indd", "idml", "designcraft", "dxf", "dwg", "docx", "odt", "rtf"],
+         // DeckCraft
+         &["deckcraft", "pptx", "potx", "ppsx", "thmx", "mov", "webm", "m4a", "ogg", "flac"],
+diff --git a/crates/xtask/src/pins.rs b/crates/xtask/src/pins.rs
+index 255ec45ed..30d12adfa 100644
+--- a/crates/xtask/src/pins.rs
++++ b/crates/xtask/src/pins.rs
+@@ -1483,7 +1483,7 @@ mod tests {
+         }
+     }
+ 
+-    /// Fixtures and tests from VectorCraft's `xtask/src/pdf_deps.rs`.
++    /// Fixtures and tests from Octoking's `xtask/src/pdf_deps.rs`.
+     mod vectorcraft {
+         use super::super::{FeatureRule, Pin, Policy, git_source};
+         use super::validate;

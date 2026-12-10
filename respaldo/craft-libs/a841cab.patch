@@ -1,0 +1,57 @@
+diff --git a/crates/theme/themes/artcraft.json b/crates/theme/themes/artcraft.json
+index e25e70226..effef1c1b 100644
+--- a/crates/theme/themes/artcraft.json
++++ b/crates/theme/themes/artcraft.json
+@@ -2,12 +2,12 @@
+   "schema": "craft-design-theme",
+   "schema_version": 1,
+   "id": "craft.artcraft",
+-  "name": "ArtCraft",
++  "name": "Abyss",
+   "version": 1,
+   "variants": "both",
+   "contrast_intent": "standard",
+   "seeds": {
+-    "accent": "#78adf6",
++    "accent": "#ea77ff",
+     "neutral": "#535353",
+     "status": {
+       "bad": "#ff8080",
+@@ -19,7 +19,7 @@
+   "shape": null,
+   "light": {
+     "accent.soft": "#d6d6d6",
+-    "accent.solid": "#378ef0",
++    "accent.solid": "#b040ce",
+     "accent.text": "#1062c4",
+     "caption.close_hover": "#c42b1c",
+     "caption.close_text": "#ffffff",
+@@ -41,7 +41,7 @@
+   },
+   "dark": {
+     "accent.soft": "#6e6e6e",
+-    "accent.solid": "#378ef0",
++    "accent.solid": "#c94fe6",
+     "caption.close_hover": "#c42b1c",
+     "caption.close_text": "#ffffff",
+     "line.border": "#424242",
+@@ -212,4 +212,4 @@
+       }
+     }
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/crates/update/src/suite.rs b/crates/update/src/suite.rs
+index 5d6ac9e25..a7b9bf395 100644
+--- a/crates/update/src/suite.rs
++++ b/crates/update/src/suite.rs
+@@ -28,7 +28,7 @@ pub const FIGCRAFT: App = App::new("figcraft", "FigCraft", "Interface design and
+ /// WordCraft, the writing and document design app.
+ pub const WORDCRAFT: App = App::new("wordcraft", "WordCraft", "Writing and document design", "storytold/wordcraft");
+ /// SoundCraft, the audio app.
+-pub const SOUNDCRAFT: App = App::new("soundcraft", "SoundCraft", "Recording, editing and mixing audio", "storytold/soundcraft");
++pub const SOUNDCRAFT: App = App::new("soundcraft", "Whalsing", "Recording, editing and mixing audio", "storytold/soundcraft");
+ /// DeckCraft, the presentation app.
+ pub const DECKCRAFT: App = App::new("deckcraft", "DeckCraft", "Presentations and slide shows", "storytold/deckcraft");
+ /// CADCraft, the computer-aided design app.

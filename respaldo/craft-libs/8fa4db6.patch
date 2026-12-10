@@ -1,0 +1,75 @@
+diff --git a/crates/theme/themes/artcraft.json b/crates/theme/themes/artcraft.json
+index aec135deb..de95213c6 100644
+--- a/crates/theme/themes/artcraft.json
++++ b/crates/theme/themes/artcraft.json
+@@ -2,12 +2,12 @@
+   "schema": "craft-design-theme",
+   "schema_version": 1,
+   "id": "craft.artcraft",
+-  "name": "ArtCraft",
++  "name": "Abyss",
+   "version": 1,
+   "variants": "both",
+   "contrast_intent": "standard",
+   "seeds": {
+-    "accent": "#78adf6",
++    "accent": "#f8cc0c",
+     "neutral": "#535353",
+     "status": {
+       "bad": "#ff8080",
+@@ -19,8 +19,8 @@
+   "shape": null,
+   "light": {
+     "accent.soft": "#d6d6d6",
+-    "accent.solid": "#378ef0",
+-    "accent.text": "#1062c4",
++    "accent.solid": "#d9a800",
++    "accent.text": "#8a6600",
+     "caption.close_hover": "#c42b1c",
+     "caption.close_text": "#ffffff",
+     "line.border": "#d6d6d6",
+@@ -37,11 +37,11 @@
+     "text.faint": "#787878",
+     "text.muted": "#404040",
+     "text.normal": "#141414",
+-    "text.on_accent": "#ffffff"
++    "text.on_accent": "#1a1500"
+   },
+   "dark": {
+-    "accent.soft": "#6e6e6e",
+-    "accent.solid": "#378ef0",
++    "accent.soft": "#4d3f05",
++    "accent.solid": "#f5c400",
+     "caption.close_hover": "#c42b1c",
+     "caption.close_text": "#ffffff",
+     "line.border": "#424242",
+@@ -58,7 +58,8 @@
+     "text.faint": "#a0a0a0",
+     "text.muted": "#d4d4d4",
+     "text.normal": "#eeeeee",
+-    "text.on_accent": "#ffffff"
++    "text.on_accent": "#1a1500",
++    "accent.text": "#ffd84d"
+   },
+   "apps": {
+     "wordcraft": {
+@@ -165,4 +166,4 @@
+       }
+     }
+   }
+-}
++}
+\ No newline at end of file
+diff --git a/crates/update/src/suite.rs b/crates/update/src/suite.rs
+index 5d6ac9e25..e9774065d 100644
+--- a/crates/update/src/suite.rs
++++ b/crates/update/src/suite.rs
+@@ -20,7 +20,7 @@ pub const PDFCRAFT: App = App {
+     ..App::new("pdfcraft", "PdfCraft", "Reading, organizing and protecting PDFs", "storytold/pdfcraft")
+ };
+ /// EffectCraft, the motion graphics app.
+-pub const EFFECTCRAFT: App = App::new("effectcraft", "EffectCraft", "Motion graphics and visual effects", "storytold/effectcraft");
++pub const EFFECTCRAFT: App = App::new("effectcraft", "Cloweffect", "Motion graphics and visual effects", "storytold/effectcraft");
+ /// DesignCraft, the page layout app.
+ pub const DESIGNCRAFT: App = App::new("designcraft", "DesignCraft", "Page layout and publishing", "storytold/designcraft");
+ /// FigCraft, the interface design app.

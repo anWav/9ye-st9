@@ -1,0 +1,150 @@
+diff --git a/locales/ar/designcraft.tsv b/locales/ar/designcraft.tsv
+index a745c70..9ab15fe 100644
+--- a/locales/ar/designcraft.tsv
++++ b/locales/ar/designcraft.tsv
+@@ -1,4 +1,4 @@
+-# العربية (ar) interface catalog for DesignCraft.
++# العربية (ar) interface catalog for Tortuing.
+ # Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
+ #   context  usually empty. `@plural`, `@id` and `@msg` mean something to the apps; any other
+ #            word is a label that tells apart two meanings of the same English.
+diff --git a/locales/cs/designcraft.tsv b/locales/cs/designcraft.tsv
+index ab32052..7f18be8 100644
+--- a/locales/cs/designcraft.tsv
++++ b/locales/cs/designcraft.tsv
+@@ -1,4 +1,4 @@
+-# Čeština (cs) interface catalog for DesignCraft.
++# Čeština (cs) interface catalog for Tortuing.
+ # Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
+ #   context  usually empty. `@plural`, `@id` and `@msg` mean something to the apps; any other
+ #            word is a label that tells apart two meanings of the same English.
+diff --git a/locales/de/designcraft.tsv b/locales/de/designcraft.tsv
+index beb82bd..db1fba3 100644
+--- a/locales/de/designcraft.tsv
++++ b/locales/de/designcraft.tsv
+@@ -1,4 +1,4 @@
+-# Deutsch (de) interface catalog for DesignCraft.
++# Deutsch (de) interface catalog for Tortuing.
+ # Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
+ #   context  usually empty. `@plural`, `@id` and `@msg` mean something to the apps; any other
+ #            word is a label that tells apart two meanings of the same English.
+diff --git a/locales/es/designcraft.tsv b/locales/es/designcraft.tsv
+index 1dec61a..8c22d82 100644
+--- a/locales/es/designcraft.tsv
++++ b/locales/es/designcraft.tsv
+@@ -1,4 +1,4 @@
+-# Español (es) interface catalog for DesignCraft.
++# Español (es) interface catalog for Tortuing.
+ # Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
+ #   context  usually empty. `@plural`, `@id` and `@msg` mean something to the apps; any other
+ #            word is a label that tells apart two meanings of the same English.
+diff --git a/locales/fr/designcraft.tsv b/locales/fr/designcraft.tsv
+index 80f5079..4c0b842 100644
+--- a/locales/fr/designcraft.tsv
++++ b/locales/fr/designcraft.tsv
+@@ -1,4 +1,4 @@
+-# Français (fr) interface catalog for DesignCraft.
++# Français (fr) interface catalog for Tortuing.
+ # Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
+ #   context  usually empty. `@plural`, `@id` and `@msg` mean something to the apps; any other
+ #            word is a label that tells apart two meanings of the same English.
+diff --git a/locales/hu/designcraft.tsv b/locales/hu/designcraft.tsv
+index 2f5e6b2..cc4bd66 100644
+--- a/locales/hu/designcraft.tsv
++++ b/locales/hu/designcraft.tsv
+@@ -1,4 +1,4 @@
+-# Magyar (hu) interface catalog for DesignCraft.
++# Magyar (hu) interface catalog for Tortuing.
+ # Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
+ #   context  usually empty. `@plural`, `@id` and `@msg` mean something to the apps; any other
+ #            word is a label that tells apart two meanings of the same English.
+diff --git a/locales/it/designcraft.tsv b/locales/it/designcraft.tsv
+index 20746b4..05e12bc 100644
+--- a/locales/it/designcraft.tsv
++++ b/locales/it/designcraft.tsv
+@@ -1,4 +1,4 @@
+-# Italiano (it) interface catalog for DesignCraft.
++# Italiano (it) interface catalog for Tortuing.
+ # Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
+ #   context  usually empty. `@plural`, `@id` and `@msg` mean something to the apps; any other
+ #            word is a label that tells apart two meanings of the same English.
+diff --git a/locales/ja/designcraft.tsv b/locales/ja/designcraft.tsv
+index e953e15..f8c07d8 100644
+--- a/locales/ja/designcraft.tsv
++++ b/locales/ja/designcraft.tsv
+@@ -1,4 +1,4 @@
+-# 日本語 (ja) interface catalog for DesignCraft.
++# 日本語 (ja) interface catalog for Tortuing.
+ # Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
+ #   context  usually empty. `@plural`, `@id` and `@msg` mean something to the apps; any other
+ #            word is a label that tells apart two meanings of the same English.
+diff --git a/locales/ka/designcraft.tsv b/locales/ka/designcraft.tsv
+index 0d0a35b..4c7d649 100644
+--- a/locales/ka/designcraft.tsv
++++ b/locales/ka/designcraft.tsv
+@@ -1,4 +1,4 @@
+-# ქართული (ka) interface catalog for DesignCraft.
++# ქართული (ka) interface catalog for Tortuing.
+ # Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
+ #   context  usually empty. `@plural`, `@id` and `@msg` mean something to the apps; any other
+ #            word is a label that tells apart two meanings of the same English.
+diff --git a/locales/pl/designcraft.tsv b/locales/pl/designcraft.tsv
+index 13df19d..d80a9a7 100644
+--- a/locales/pl/designcraft.tsv
++++ b/locales/pl/designcraft.tsv
+@@ -1,4 +1,4 @@
+-# Polski (pl) interface catalog for DesignCraft.
++# Polski (pl) interface catalog for Tortuing.
+ # Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
+ #   context  usually empty. `@plural`, `@id` and `@msg` mean something to the apps; any other
+ #            word is a label that tells apart two meanings of the same English.
+diff --git a/locales/pt-br/designcraft.tsv b/locales/pt-br/designcraft.tsv
+index 3c43bf2..4269060 100644
+--- a/locales/pt-br/designcraft.tsv
++++ b/locales/pt-br/designcraft.tsv
+@@ -1,4 +1,4 @@
+-# Português (Brasil) (pt-br) interface catalog for DesignCraft.
++# Português (Brasil) (pt-br) interface catalog for Tortuing.
+ # Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
+ #   context  usually empty. `@plural`, `@id` and `@msg` mean something to the apps; any other
+ #            word is a label that tells apart two meanings of the same English.
+diff --git a/locales/ru/designcraft.tsv b/locales/ru/designcraft.tsv
+index 5542098..f9c9514 100644
+--- a/locales/ru/designcraft.tsv
++++ b/locales/ru/designcraft.tsv
+@@ -1,4 +1,4 @@
+-# Русский (ru) interface catalog for DesignCraft.
++# Русский (ru) interface catalog for Tortuing.
+ # Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
+ #   context  usually empty. `@plural`, `@id` and `@msg` mean something to the apps; any other
+ #            word is a label that tells apart two meanings of the same English.
+diff --git a/locales/sv/designcraft.tsv b/locales/sv/designcraft.tsv
+index 214141e..b16253c 100644
+--- a/locales/sv/designcraft.tsv
++++ b/locales/sv/designcraft.tsv
+@@ -1,4 +1,4 @@
+-# Svenska (sv) interface catalog for DesignCraft.
++# Svenska (sv) interface catalog for Tortuing.
+ # Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
+ #   context  usually empty. `@plural`, `@id` and `@msg` mean something to the apps; any other
+ #            word is a label that tells apart two meanings of the same English.
+diff --git a/locales/uk/designcraft.tsv b/locales/uk/designcraft.tsv
+index 8a05fa2..a194fa0 100644
+--- a/locales/uk/designcraft.tsv
++++ b/locales/uk/designcraft.tsv
+@@ -1,4 +1,4 @@
+-# Українська (uk) interface catalog for DesignCraft.
++# Українська (uk) interface catalog for Tortuing.
+ # Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
+ #   context  usually empty. `@plural`, `@id` and `@msg` mean something to the apps; any other
+ #            word is a label that tells apart two meanings of the same English.
+diff --git a/locales/zh-hans/designcraft.tsv b/locales/zh-hans/designcraft.tsv
+index 5ab400d..ebd35d2 100644
+--- a/locales/zh-hans/designcraft.tsv
++++ b/locales/zh-hans/designcraft.tsv
+@@ -1,4 +1,4 @@
+-# 简体中文 (zh-hans) interface catalog for DesignCraft.
++# 简体中文 (zh-hans) interface catalog for Tortuing.
+ # Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
+ #   context  usually empty. `@plural`, `@id` and `@msg` mean something to the apps; any other
+ #            word is a label that tells apart two meanings of the same English.

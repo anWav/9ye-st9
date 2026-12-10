@@ -1,0 +1,13 @@
+diff --git a/crates/update/src/suite.rs b/crates/update/src/suite.rs
+index 57e2e2a31..5dba14f8a 100644
+--- a/crates/update/src/suite.rs
++++ b/crates/update/src/suite.rs
+@@ -14,7 +14,7 @@ pub const PDFCRAFT: App = App {
+     former_names: &["PrintCraft"],
+     ..App::new("pdfcraft", "PdfCraft", "Reading, organizing and protecting PDFs", "storytold/pdfcraft")
+ };
+-pub const EFFECTCRAFT: App = App::new("effectcraft", "EffectCraft", "Motion graphics and visual effects", "storytold/effectcraft");
++pub const EFFECTCRAFT: App = App::new("effectcraft", "Cloweffect", "Motion graphics and visual effects", "storytold/effectcraft");
+ pub const DESIGNCRAFT: App = App::new("designcraft", "DesignCraft", "Page layout and publishing", "storytold/designcraft");
+ pub const FIGCRAFT: App = App::new("figcraft", "FigCraft", "Interface design and prototyping", "storytold/figcraft");
+ pub const WORDCRAFT: App = App::new("wordcraft", "WordCraft", "Writing and document design", "storytold/wordcraft");
