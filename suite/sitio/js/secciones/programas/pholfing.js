@@ -16,13 +16,13 @@ registrarPrograma("pholfing", {
   // Rectángulo de acceso (mismo diseño que la descarga de Abyss Suite)
   acceso: {
     titulo: "Usa Pholfing",
-    texto: "Ábrelo ahora en tu navegador, sin instalar nada. Pronto también estará en Abyss Suite para Windows.",
+    texto: "Ábrelo ahora en tu navegador, sin instalar nada, o instálalo en Windows con Abyss Suite.",
     encabezado: "Elige cómo usar",
     opciones: [
       { icono: "navegador", texto: "Navegador", enlace: "web.html#pholfing" }, // su página en Abyss Web
       { icono: "instalar", texto: "Abyss Suite", enlace: "#abyss-suite" },
     ],
-    nota: "Versión beta · Gratis",
+    nota: `Versión ${versionPrograma("pholfing")} · Gratis`,
   },
 
   fotos: [
@@ -73,8 +73,8 @@ registrarPrograma("pholfing", {
   ficha: [
     ["Tipo", "Editor de imágenes"],
     ["Categoría", "Imagen y diseño"],
-    ["Estado", "Beta"],
-    ["Disponible en", "Navegador · Windows próximamente"],
+    ["Versión", versionPrograma("pholfing")],
+    ["Disponible en", "Navegador · Windows (Abyss Suite)"],
     ["Formatos", "PSD, PSB, TIFF, PNG, JPG, WebP, GIF, BMP, SVG y más"],
     ["Color", "RGB, CMYK, escala de grises y Lab · 8, 16 y 32 bits"],
   ],

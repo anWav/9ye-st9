@@ -22,7 +22,7 @@ registrarPrograma("tortuing", {
       { icono: "navegador", texto: "Navegador", enlace: "web.html#tortuing" }, // su página en Abyss Web
       { icono: "instalar", texto: "Abyss Suite", enlace: "#abyss-suite" },
     ],
-    nota: "Versión beta · Gratis",
+    nota: `Versión ${versionPrograma("tortuing")} · Gratis`,
   },
 
   // Capturas hechas en Tortuing con contenido propio de Abyss
@@ -74,7 +74,7 @@ registrarPrograma("tortuing", {
   ficha: [
     ["Tipo", "Maquetación y diseño editorial"],
     ["Categoría", "Imagen y diseño"],
-    ["Estado", "Beta"],
+    ["Versión", versionPrograma("tortuing")],
     ["Disponible en", "Navegador · Windows próximamente"],
     ["Abre", "Documentos de Tortuing, IDML, INDD y más"],
     ["Exporta", "PDF (PDF/X-4, PDF/A), PNG, EPUB, PPTX e IDML"],

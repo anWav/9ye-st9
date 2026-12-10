@@ -22,7 +22,7 @@ registrarPrograma("octoking", {
       { icono: "navegador", texto: "Navegador", enlace: "web.html#octoking" }, // su página en Abyss Web
       { icono: "instalar", texto: "Abyss Suite", enlace: "#abyss-suite" },
     ],
-    nota: "Versión beta · Gratis",
+    nota: `Versión ${versionPrograma("octoking")} · Gratis`,
   },
 
   // Capturas hechas en Octoking con ilustraciones propias de Abyss
@@ -74,7 +74,7 @@ registrarPrograma("octoking", {
   ficha: [
     ["Tipo", "Editor vectorial"],
     ["Categoría", "Imagen y diseño"],
-    ["Estado", "Beta"],
+    ["Versión", versionPrograma("octoking")],
     ["Disponible en", "Navegador · Windows próximamente"],
     ["Abre", "SVG, PDF, AI, EPS, DXF, PNG, JPG y más"],
     ["Exporta", "SVG, PDF, PNG, JPG, WebP y PSD"],

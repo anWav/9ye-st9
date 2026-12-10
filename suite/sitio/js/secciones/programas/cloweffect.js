@@ -22,7 +22,7 @@ registrarPrograma("cloweffect", {
       { icono: "navegador", texto: "Navegador", enlace: "web.html#cloweffect" }, // su página en Abyss Web
       { icono: "instalar", texto: "Abyss Suite", enlace: "#abyss-suite" },
     ],
-    nota: "Versión beta · Gratis",
+    nota: `Versión ${versionPrograma("cloweffect")} · Gratis`,
   },
 
   // Capturas hechas en Cloweffect con composiciones propias de Abyss
@@ -74,7 +74,7 @@ registrarPrograma("cloweffect", {
   ficha: [
     ["Tipo", "Animación y efectos visuales"],
     ["Categoría", "Video"],
-    ["Estado", "Beta"],
+    ["Versión", versionPrograma("cloweffect")],
     ["Disponible en", "Navegador · Windows próximamente"],
     ["Abre", "Proyectos de Cloweffect, video, imágenes, PSD, SVG y más"],
     ["Exporta", "MP4 (H.264, HEVC), WebM, ProRes, GIF, PNG y más"],

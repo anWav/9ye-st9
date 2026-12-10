@@ -46,6 +46,13 @@ pub struct Programa {
     /// El .exe dentro del .zip que abre el programa.
     #[serde(default)]
     pub ejecutable: String,
+    /// Copia del .zip en la página de Abyss, partida en pedazos `<espejo>.000`, `.001`… (Cloudflare
+    /// Pages no acepta archivos de más de 25 MB). Se prueba antes que `url` (GitHub).
+    #[serde(default)]
+    pub espejo: String,
+    /// Cuántos pedazos tiene `espejo`.
+    #[serde(default)]
+    pub partes: u32,
 }
 
 fn copia() -> std::path::PathBuf {
@@ -73,10 +80,10 @@ fn descargar() -> Result<(Catalogo, String), String> {
         .get(&url())
         .set("Cache-Control", "no-cache")
         .call()
-        .map_err(|e| format!("No se pudo conectar con Abyss: {e}"))?
+        .map_err(|_| "No se pudo conectar con Abyss. Revisa tu conexión a internet.".to_string())?
         .into_string()
-        .map_err(|e| format!("No se pudo leer la lista de programas: {e}"))?;
-    let cat: Catalogo = serde_json::from_str(&texto).map_err(|e| format!("La lista de programas no es válida: {e}"))?;
+        .map_err(|_| "No se pudo cargar la lista de programas. Inténtalo de nuevo.".to_string())?;
+    let cat: Catalogo = serde_json::from_str(&texto).map_err(|_| "No se pudo cargar la lista de programas. Inténtalo de nuevo.".to_string())?;
     Ok((cat, texto))
 }
 

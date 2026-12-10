@@ -22,7 +22,7 @@ registrarPrograma("mantling", {
       { icono: "navegador", texto: "Navegador", enlace: "web.html#mantling" }, // su página en Abyss Web
       { icono: "instalar", texto: "Abyss Suite", enlace: "#abyss-suite" },
     ],
-    nota: "Versión beta · Gratis",
+    nota: `Versión ${versionPrograma("mantling")} · Gratis`,
   },
 
   // Capturas hechas en Mantling con dibujos propios de Abyss
@@ -74,7 +74,7 @@ registrarPrograma("mantling", {
   ficha: [
     ["Tipo", "Dibujo técnico y diseño asistido (CAD)"],
     ["Categoría", "Arquitectura e ingeniería"],
-    ["Estado", "Beta"],
+    ["Versión", versionPrograma("mantling")],
     ["Disponible en", "Navegador · Windows próximamente"],
     ["Abre", "DWG, DXF y más"],
     ["Exporta", "DWG, DXF, PDF, SVG y PNG"],

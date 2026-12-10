@@ -19,16 +19,20 @@ Código de **Abyss Suite** (el lanzador de escritorio de Abyss) y las versiones 
 
 ## Publicar una versión nueva de un programa
 1. Crear un Release en GitHub con la etiqueta `<programa>-v<versión>` y adjuntar el `.zip`.
-2. Poner en `suite/catalogo.json` de la página la versión, el enlace del `.zip`, su tamaño y su
-   SHA-256, y subir la página (`git push`). Abyss Suite mostrará **Actualizar** a todos.
+2. Partir el `.zip` en pedazos de 20 MB en `suite/descargas/` de la página
+   (`<programa>-<versión>-windows.zip.000`, `.001`…): Abyss Suite descarga primero de ahí y usa
+   GitHub solo si falla.
+3. Poner en `suite/catalogo.json` de la página la versión, el enlace del `.zip` (`url`), el de los
+   pedazos (`espejo`) y cuántos son (`partes`), su tamaño y su SHA-256, y subir la página
+   (`git push`). Abyss Suite mostrará **Actualizar** a todos.
 
 ## Compilar Abyss Suite
 Desde `suite/`: `cargo build --release --target x86_64-pc-windows-gnu` (o `x86_64-pc-windows-msvc`
-en Windows). Sale un solo `AbyssSuite.exe`: `parches/webview2-com-sys` hace que
+en Windows). Sale un solo `Abyss.exe`: `parches/webview2-com-sys` hace que
 `WebView2Loader.dll` vaya dentro del programa y se cargue al abrirlo.
 
 ## Publicar una versión nueva de Abyss Suite
-Copiar `AbyssSuite.exe` a `suite/` en la página, subir su versión en `catalogo.json` y hacer
+Copiar `Abyss.exe` a `suite/` en la página, subir su versión en `catalogo.json` y hacer
 `git push`. La suite se actualiza sola.
 
 Basado en programas de [storytold](https://github.com/storytold) (licencia MIT o Apache-2.0).

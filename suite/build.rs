@@ -1,4 +1,4 @@
-// Ícono y datos del programa para Windows (AbyssSuite.exe), con el windres de MinGW.
+// Ícono y datos del programa para Windows (Abyss.exe), con el windres de MinGW.
 use std::path::PathBuf;
 use std::process::Command;
 
@@ -60,7 +60,7 @@ BEGIN
       VALUE "FileVersion", "{version}"
       VALUE "ProductName", "Abyss Suite"
       VALUE "ProductVersion", "{version}"
-      VALUE "OriginalFilename", "AbyssSuite.exe"
+      VALUE "OriginalFilename", "Abyss.exe"
     END
   END
   BLOCK "VarFileInfo"

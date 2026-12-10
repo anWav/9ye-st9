@@ -3,7 +3,7 @@
    ----------------------------------------------------------
    La misma interfaz de Abyss Web (menú, inicio, página de cada
    programa), pero los botones instalan, abren y actualizan las
-   versiones de Windows a través del programa AbyssSuite.exe.
+   versiones de Windows a través del programa Abyss.exe.
 
    Comunicación con el programa:
    - la página manda:  window.ipc.postMessage(JSON) con { accion, id }
@@ -72,6 +72,23 @@
     return false;
   }
 
+  // Mensajes de error claros: las versiones viejas del programa mandaban detalles técnicos
+  // ("No se pudo descargar: https://…: Connection Failed…"); aquí se dejan solo en palabras simples.
+  const ERRORES = [
+    [/^No se pudo descargar/, "No se pudo descargar. Revisa tu conexión a internet e inténtalo de nuevo."],
+    [/^La descarga se interrumpió/, "La descarga se interrumpió. Inténtalo de nuevo."],
+    [/^No se pudo guardar|^No se pudo escribir/, "No se pudo guardar el programa. Revisa que haya espacio libre e inténtalo de nuevo."],
+    [/^El archivo descargado no es|^La descarga llegó dañada/, "La descarga llegó dañada. Inténtalo de nuevo."],
+    [/^No se pudo actualizar/, "No se pudo actualizar Abyss Suite. Ciérrala y vuelve a abrirla."],
+    [/^No se pudo conectar con Abyss/, "No se pudo conectar con Abyss. Revisa tu conexión a internet."],
+  ];
+
+  function textoError(mensaje = "") {
+    const claro = ERRORES.find(([patron]) => patron.test(mensaje));
+    if (claro) return claro[1];
+    return mensaje.split(/:\s/)[0].replace(/\.?$/, ".");
+  }
+
   const TEXTO_ACCION = { instalar: "Instalar", abrir: "Abrir", actualizar: "Actualizar", proximamente: "Próximamente" };
 
   function hacer(id, accion) {
@@ -134,7 +151,7 @@
       <div class="suite-fuera">
         <p>Esta es la interfaz de <strong>Abyss Suite</strong>. Para instalar y abrir los programas en tu computadora,
         descarga Abyss Suite para Windows.</p>
-        <a class="boton-abrir" href="suite/AbyssSuite.exe" download>Descargar Abyss Suite ${ICONO_FLECHA}</a>
+        <a class="boton-abrir" href="suite/Abyss.exe" download>Descargar Abyss Suite ${ICONO_FLECHA}</a>
       </div>`;
 
     return `
@@ -160,7 +177,7 @@
     }, d.coloresLogo || []);
 
     // Ficha técnica: "Disponible en" y "Versión" dependen de lo que hay para Windows
-    const ficha = (d.ficha || []).filter(([dato]) => dato !== "Disponible en");
+    const ficha = (d.ficha || []).filter(([dato]) => dato !== "Disponible en" && dato !== "Versión");
     ficha.splice(Math.min(3, ficha.length), 0, ["Disponible en", `<span data-parte="disponible" data-id="${p.id}"></span>`]);
     ficha.push(["Versión", `<span data-parte="version" data-id="${p.id}"></span>`]);
 
@@ -222,7 +239,7 @@
       if (t?.fase === "instalando") return `<span>Instalando…</span>`;
       if (t?.fase === "desinstalando") return `<span>Desinstalando…</span>`;
       const a = enPrograma ? accionDe(id) : "ver";
-      const error = t?.fase === "error" ? `<em class="suite-error">${t.mensaje}</em>` : "";
+      const error = t?.fase === "error" ? `<em class="suite-error">${textoError(t.mensaje)}</em>` : "";
       if (a === "ver") return `<span>Ver</span> <span aria-hidden="true">↗</span>`;
       if (a === "proximamente") return `<span>Próximamente</span>${error}`;
       return `<span class="suite-accion__texto" data-accion="${a}">${TEXTO_ACCION[a]}</span>${error} <span aria-hidden="true">↗</span>`;
@@ -249,12 +266,12 @@
       const p = programa(id);
       const s = E.programas?.[id] || {};
       const t = s.tarea;
-      if (!enPrograma) return `<a class="boton-abrir" href="suite/AbyssSuite.exe" download>Descargar Abyss Suite ${ICONO_FLECHA}</a>`;
+      if (!enPrograma) return `<a class="boton-abrir" href="suite/Abyss.exe" download>Descargar Abyss Suite ${ICONO_FLECHA}</a>`;
       if (t?.fase === "descargando") return barraProgreso(t);
       if (t?.fase === "instalando") return `<span class="boton-abrir boton-abrir--quieto">Instalando…</span>`;
       if (t?.fase === "desinstalando") return `<span class="boton-abrir boton-abrir--quieto">Desinstalando…</span>`;
       const a = accionDe(id);
-      const error = t?.fase === "error" ? `<p class="suite-error">${t.mensaje}</p>` : "";
+      const error = t?.fase === "error" ? `<p class="suite-error">${textoError(t.mensaje)}</p>` : "";
       if (a === "proximamente") return `<span class="boton-abrir boton-abrir--quieto">Próximamente</span>`;
       if (!s.instalada) {
         return `<button class="boton-abrir" type="button" data-accion="instalar">Instalar ${p.nombre} ${ICONO_FLECHA}</button>${error}`;
@@ -304,7 +321,7 @@
       if (!s.nueva) return "";
       const t = s.tarea;
       const control = t?.fase === "descargando" ? barraProgreso(t)
-        : t?.fase === "error" ? `<p class="suite-error">${t.mensaje}</p>`
+        : t?.fase === "error" ? `<p class="suite-error">${textoError(t.mensaje)}</p>`
         : `<button class="boton-abrir" type="button" data-accion="actualizar-suite">Actualizar ahora ${ICONO_FLECHA}</button>`;
       return `
         <section class="suite-nueva">
@@ -334,7 +351,7 @@
       clearTimeout(avisoReloj);
       if (E.aviso) avisoReloj = setTimeout(() => { avisoOculto = true; actualizarPartes(); }, 5000);
     }
-    const aviso = E.sinConexion ? "Sin conexión: mostrando la última lista" : E.error || (avisoOculto ? "" : E.aviso) || "";
+    const aviso = E.sinConexion ? "Sin conexión: mostrando la última lista" : (E.error && textoError(E.error)) || (avisoOculto ? "" : E.aviso) || "";
     $("#barra-aviso").textContent = aviso;
     $("#buscar").textContent = E.cargando ? "Buscando…" : "Buscar actualizaciones";
   }

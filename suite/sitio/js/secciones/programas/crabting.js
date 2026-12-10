@@ -22,7 +22,7 @@ registrarPrograma("crabting", {
       { icono: "navegador", texto: "Navegador", enlace: "web.html#crabting" }, // su página en Abyss Web
       { icono: "instalar", texto: "Abyss Suite", enlace: "#abyss-suite" },
     ],
-    nota: "Versión beta · Gratis",
+    nota: `Versión ${versionPrograma("crabting")} · Gratis`,
   },
 
   // Capturas hechas en Crabting con clips propios de Abyss
@@ -74,7 +74,7 @@ registrarPrograma("crabting", {
   ficha: [
     ["Tipo", "Edición de video"],
     ["Categoría", "Video"],
-    ["Estado", "Beta"],
+    ["Versión", versionPrograma("crabting")],
     ["Disponible en", "Navegador · Windows próximamente"],
     ["Abre", "MP4, MOV, MKV, WebM, imágenes y audio"],
     ["Exporta", "MP4 (H.264, HEVC), ProRes, GIF, PNG, WAV, MP3 y más"],

@@ -22,7 +22,7 @@ registrarPrograma("sealroom", {
       { icono: "navegador", texto: "Navegador", enlace: "web.html#sealroom" }, // su página en Abyss Web
       { icono: "instalar", texto: "Abyss Suite", enlace: "#abyss-suite" },
     ],
-    nota: "Versión beta · Gratis",
+    nota: `Versión ${versionPrograma("sealroom")} · Gratis`,
   },
 
   // Capturas hechas en Sealroom con imágenes propias de Abyss
@@ -74,7 +74,7 @@ registrarPrograma("sealroom", {
   ficha: [
     ["Tipo", "Revelado y organización de fotos"],
     ["Categoría", "Fotografía"],
-    ["Estado", "Beta"],
+    ["Versión", versionPrograma("sealroom")],
     ["Disponible en", "Navegador · Windows próximamente"],
     ["Abre", "RAW, JPEG, PNG, TIFF, HEIC y más"],
     ["Exporta", "JPEG, PNG, TIFF y más"],

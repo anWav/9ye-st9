@@ -1,7 +1,7 @@
 //! Descargar, instalar, abrir y quitar programas, y mantener Abyss Suite al día.
 //!
 //! Todo vive en `%LOCALAPPDATA%\Abyss`: una carpeta por programa (`pholfing\`, …), la de la propia
-//! suite (`suite\AbyssSuite.exe`), la copia del catálogo y los logos. No hace falta ser
+//! suite (`suite\Abyss.exe`), la copia del catálogo y los logos. No hace falta ser
 //! administrador. Los accesos directos van al menú Inicio, en la carpeta "Abyss".
 
 use std::fs;
@@ -12,7 +12,9 @@ use sha2::{Digest, Sha256};
 
 use crate::catalogo::Programa;
 
-pub const NOMBRE_EXE: &str = "AbyssSuite.exe";
+pub const NOMBRE_EXE: &str = "Abyss.exe";
+/// Nombres de la 0.3.2 y anteriores (el programa se llamaba AbyssSuite.exe).
+const NOMBRES_VIEJOS: [&str; 3] = ["AbyssSuite.exe", "AbyssSuite.vieja.exe", "AbyssSuite.nueva.exe"];
 
 /// `%LOCALAPPDATA%\Abyss` (o `~/.local/share/abyss` fuera de Windows, para pruebas).
 pub fn base() -> PathBuf {
@@ -44,24 +46,43 @@ pub fn version_instalada(id: &str) -> Option<String> {
 
 /// Descarga `url` a `destino`, comprobando su SHA-256 si se conoce. `progreso(hecho, total)`.
 pub fn descargar(url: &str, sha256: &str, destino: &Path, mut progreso: impl FnMut(u64, u64)) -> Result<(), String> {
-    let resp = agente().get(url).call().map_err(|e| format!("No se pudo descargar: {e}"))?;
-    let total = resp.header("Content-Length").and_then(|l| l.parse::<u64>().ok()).unwrap_or(0);
-    let mut lector = resp.into_reader();
-    let mut archivo = fs::File::create(destino).map_err(|e| format!("No se pudo guardar la descarga: {e}"))?;
+    let urls = [url.to_string()];
+    let mut ultimo = String::new();
+    for _ in 0..3 {
+        match descargar_pedazos(&urls, sha256, 0, destino, &mut progreso) {
+            Ok(()) => return Ok(()),
+            Err(e) => ultimo = e,
+        }
+    }
+    Err(ultimo)
+}
+
+/// Descarga uno o varios pedazos seguidos en un solo archivo y revisa su huella (SHA-256).
+/// `total`: tamaño esperado (si es 0, se usa el que diga el servidor).
+fn descargar_pedazos(urls: &[String], sha256: &str, total: u64, destino: &Path, progreso: &mut impl FnMut(u64, u64)) -> Result<(), String> {
+    let mut archivo = fs::File::create(destino).map_err(disco)?;
     let mut hash = Sha256::new();
     let mut buf = vec![0u8; 256 * 1024];
     let mut hecho = 0u64;
-    loop {
-        let n = lector.read(&mut buf).map_err(|e| format!("La descarga se interrumpió: {e}"))?;
-        if n == 0 {
-            break;
+    let mut total = total;
+    for url in urls {
+        let resp = agente().get(url).call().map_err(|_| "No se pudo descargar. Revisa tu conexión a internet e inténtalo de nuevo.".to_string())?;
+        if total == 0 {
+            total = resp.header("Content-Length").and_then(|l| l.parse::<u64>().ok()).unwrap_or(0);
         }
-        archivo.write_all(&buf[..n]).map_err(|e| format!("No se pudo guardar la descarga: {e}"))?;
-        hash.update(&buf[..n]);
-        hecho += n as u64;
-        progreso(hecho, total);
+        let mut lector = resp.into_reader();
+        loop {
+            let n = lector.read(&mut buf).map_err(|_| "La descarga se interrumpió. Inténtalo de nuevo.".to_string())?;
+            if n == 0 {
+                break;
+            }
+            archivo.write_all(&buf[..n]).map_err(disco)?;
+            hash.update(&buf[..n]);
+            hecho += n as u64;
+            progreso(hecho, total);
+        }
     }
-    archivo.flush().map_err(|e| e.to_string())?;
+    archivo.flush().map_err(disco)?;
     let obtenido: String = hash.finalize().iter().map(|b| format!("{b:02x}")).collect();
     if !sha256.is_empty() && !obtenido.eq_ignore_ascii_case(sha256.trim()) {
         let _ = fs::remove_file(destino);
@@ -70,40 +91,68 @@ pub fn descargar(url: &str, sha256: &str, destino: &Path, mut progreso: impl FnM
     Ok(())
 }
 
+/// Error al escribir en el disco, dicho para cualquier persona.
+fn disco<E>(_: E) -> String {
+    "No se pudo guardar el programa. Revisa que haya espacio libre e inténtalo de nuevo.".to_string()
+}
+
 fn extraer(zip_path: &Path, destino: &Path) -> Result<(), String> {
-    let archivo = fs::File::open(zip_path).map_err(|e| e.to_string())?;
-    let mut zip = zip::ZipArchive::new(archivo).map_err(|e| format!("El archivo descargado no es un .zip válido: {e}"))?;
+    let archivo = fs::File::open(zip_path).map_err(disco)?;
+    let mut zip = zip::ZipArchive::new(archivo).map_err(|_| "La descarga llegó dañada. Inténtalo de nuevo.".to_string())?;
     for i in 0..zip.len() {
-        let mut entrada = zip.by_index(i).map_err(|e| e.to_string())?;
+        let mut entrada = zip.by_index(i).map_err(disco)?;
         let Some(relativa) = entrada.enclosed_name() else { continue };
         let ruta = destino.join(relativa);
         if entrada.is_dir() {
-            fs::create_dir_all(&ruta).map_err(|e| e.to_string())?;
+            fs::create_dir_all(&ruta).map_err(disco)?;
             continue;
         }
         if let Some(padre) = ruta.parent() {
-            fs::create_dir_all(padre).map_err(|e| e.to_string())?;
+            fs::create_dir_all(padre).map_err(disco)?;
         }
-        let mut salida = fs::File::create(&ruta).map_err(|e| format!("No se pudo escribir {}: {e}", ruta.display()))?;
-        std::io::copy(&mut entrada, &mut salida).map_err(|e| e.to_string())?;
+        let mut salida = fs::File::create(&ruta).map_err(disco)?;
+        std::io::copy(&mut entrada, &mut salida).map_err(disco)?;
     }
     Ok(())
 }
 
+/// Descarga el .zip de un programa: primero de la página de Abyss (en pedazos) y, si falla, de
+/// GitHub. Cada lugar se intenta dos veces.
+fn descargar_programa(p: &Programa, destino: &Path, progreso: &mut impl FnMut(u64, u64)) -> Result<(), String> {
+    let mut lugares: Vec<Vec<String>> = Vec::new();
+    if !p.espejo.is_empty() && p.partes > 0 {
+        lugares.push((0..p.partes).map(|i| format!("{}.{i:03}", p.espejo)).collect());
+    }
+    if !p.url.is_empty() {
+        lugares.push(vec![p.url.clone()]);
+    }
+    let mut ultimo = "Este programa todavía no tiene descarga.".to_string();
+    for urls in &lugares {
+        for _ in 0..2 {
+            match descargar_pedazos(urls, &p.sha256, p.tamano, destino, progreso) {
+                Ok(()) => return Ok(()),
+                Err(e) => ultimo = e,
+            }
+        }
+    }
+    let _ = fs::remove_file(destino);
+    Err(ultimo)
+}
+
 /// Instala o actualiza un programa: descarga su .zip, lo descomprime y reemplaza la versión anterior.
-pub fn instalar(p: &Programa, progreso: impl FnMut(u64, u64)) -> Result<(), String> {
+pub fn instalar(p: &Programa, mut progreso: impl FnMut(u64, u64)) -> Result<(), String> {
     let version = p.version.clone().ok_or("Este programa todavía no está disponible.")?;
     let base = base();
-    fs::create_dir_all(&base).map_err(|e| e.to_string())?;
+    fs::create_dir_all(&base).map_err(disco)?;
     let zip_path = base.join(format!("{}.descarga.zip", p.id));
-    descargar(&p.url, &p.sha256, &zip_path, progreso)?;
+    descargar_programa(p, &zip_path, &mut progreso)?;
     let nueva = base.join(format!("{}.nueva", p.id));
     let _ = fs::remove_dir_all(&nueva);
-    fs::create_dir_all(&nueva).map_err(|e| e.to_string())?;
+    fs::create_dir_all(&nueva).map_err(disco)?;
     let r = extraer(&zip_path, &nueva);
     let _ = fs::remove_file(&zip_path);
     r?;
-    fs::write(nueva.join(".abyss-version"), &version).map_err(|e| e.to_string())?;
+    fs::write(nueva.join(".abyss-version"), &version).map_err(disco)?;
     let destino = carpeta(&p.id);
     if destino.exists() {
         let vieja = base.join(format!("{}.vieja", p.id));
@@ -111,7 +160,7 @@ pub fn instalar(p: &Programa, progreso: impl FnMut(u64, u64)) -> Result<(), Stri
         fs::rename(&destino, &vieja).map_err(|_| format!("Cierra {} para poder actualizarlo.", p.nombre))?;
         let _ = fs::remove_dir_all(&vieja);
     }
-    fs::rename(&nueva, &destino).map_err(|e| e.to_string())?;
+    fs::rename(&nueva, &destino).map_err(disco)?;
     acceso_directo(&p.nombre, &destino.join(&p.ejecutable), false);
     Ok(())
 }
@@ -131,7 +180,7 @@ pub fn abrir(p: &Programa) -> Result<std::process::Child, String> {
     if !exe.exists() {
         return Err(format!("No se encontró {}. Vuelve a instalarlo.", p.ejecutable));
     }
-    std::process::Command::new(&exe).current_dir(&dir).spawn().map_err(|e| format!("No se pudo abrir {}: {e}", p.nombre))
+    std::process::Command::new(&exe).current_dir(&dir).spawn().map_err(|_| format!("No se pudo abrir {}. Vuelve a instalarlo.", p.nombre))
 }
 
 /// Carpeta "Abyss" del menú Inicio.
@@ -196,8 +245,14 @@ pub fn instalarse(version: &str) -> bool {
     let dir = base().join("suite");
     let destino = dir.join(NOMBRE_EXE);
     let marca = dir.join("version.txt");
-    // Restos de una actualización anterior.
-    let _ = fs::remove_file(dir.join("AbyssSuite.vieja.exe"));
+    // Restos de una actualización anterior (la vieja, y la nueva si la descarga se cortó), y el
+    // programa con su nombre de antes. Si todavía está abierto no se borra: se borra la próxima vez.
+    for viejo in ["Abyss.vieja.exe", "Abyss.nueva.exe"].iter().chain(NOMBRES_VIEJOS.iter()) {
+        let ruta = dir.join(viejo);
+        if fs::canonicalize(&ruta).ok() != fs::canonicalize(&actual).ok() {
+            let _ = fs::remove_file(ruta);
+        }
+    }
     let misma = fs::canonicalize(&actual).ok() == fs::canonicalize(&destino).ok();
     if misma {
         let _ = fs::write(&marca, version);
@@ -220,11 +275,14 @@ pub fn instalarse(version: &str) -> bool {
     abrir_suite(&destino, &dir)
 }
 
-/// ¿Se acaba de actualizar? La versión anterior queda como `AbyssSuite.vieja.exe` y no se puede
+/// ¿Se acaba de actualizar? La versión anterior queda como `Abyss.vieja.exe` (o `AbyssSuite.vieja.exe` en la 0.3.2 y anteriores) y no se puede
 /// borrar mientras siga abierta (también cubre las actualizaciones hechas por la 0.3.1 y anteriores).
 pub fn recien_actualizada() -> bool {
     std::env::args().any(|a| a == ACTUALIZADA)
-        || std::env::current_exe().ok().and_then(|e| e.parent().map(|d| d.join("AbyssSuite.vieja.exe").exists())).unwrap_or(false)
+        || std::env::current_exe()
+            .ok()
+            .and_then(|e| e.parent().map(|d| ["Abyss.vieja.exe", "AbyssSuite.vieja.exe", "AbyssSuite.exe"].iter().any(|v| d.join(v).exists())))
+            .unwrap_or(false)
 }
 
 fn abrir_suite(exe: &Path, dir: &Path) -> bool {
@@ -233,18 +291,18 @@ fn abrir_suite(exe: &Path, dir: &Path) -> bool {
 
 /// Descarga la versión nueva de Abyss Suite, la pone en lugar de esta y la abre.
 pub fn actualizarse(url: &str, sha256: &str, progreso: impl FnMut(u64, u64)) -> Result<(), String> {
-    let actual = std::env::current_exe().map_err(|e| e.to_string())?;
+    let actual = std::env::current_exe().map_err(|_| "No se pudo actualizar Abyss Suite. Ciérrala y vuelve a abrirla.".to_string())?;
     let dir = actual.parent().map(Path::to_path_buf).unwrap_or_else(|| base().join("suite"));
-    let nueva = dir.join("AbyssSuite.nueva.exe");
+    let nueva = dir.join("Abyss.nueva.exe");
     descargar(url, sha256, &nueva, progreso)?;
-    let vieja = dir.join("AbyssSuite.vieja.exe");
+    let vieja = dir.join("Abyss.vieja.exe");
     let _ = fs::remove_file(&vieja);
     // Windows deja renombrar un .exe abierto, pero no borrarlo.
-    fs::rename(&actual, &vieja).map_err(|e| format!("No se pudo actualizar: {e}"))?;
-    if let Err(e) = fs::rename(&nueva, &actual) {
+    fs::rename(&actual, &vieja).map_err(|_| "No se pudo actualizar Abyss Suite. Ciérrala y vuelve a abrirla.".to_string())?;
+    if fs::rename(&nueva, &actual).is_err() {
         let _ = fs::rename(&vieja, &actual);
-        return Err(format!("No se pudo actualizar: {e}"));
+        return Err("No se pudo actualizar Abyss Suite. Ciérrala y vuelve a abrirla.".to_string());
     }
-    std::process::Command::new(&actual).arg(ACTUALIZADA).current_dir(&dir).spawn().map_err(|e| e.to_string())?;
+    std::process::Command::new(&actual).arg(ACTUALIZADA).current_dir(&dir).spawn().map_err(|_| "No se pudo actualizar Abyss Suite. Ciérrala y vuelve a abrirla.".to_string())?;
     Ok(())
 }

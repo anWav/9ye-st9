@@ -22,7 +22,7 @@ registrarPrograma("whalsing", {
       { icono: "navegador", texto: "Navegador", enlace: "web.html#whalsing" }, // su página en Abyss Web
       { icono: "instalar", texto: "Abyss Suite", enlace: "#abyss-suite" },
     ],
-    nota: "Versión beta · Gratis",
+    nota: `Versión ${versionPrograma("whalsing")} · Gratis`,
   },
 
   // Capturas hechas en Whalsing con una canción propia de Abyss
@@ -74,7 +74,7 @@ registrarPrograma("whalsing", {
   ficha: [
     ["Tipo", "Estación de audio digital (DAW)"],
     ["Categoría", "Audio"],
-    ["Estado", "Beta"],
+    ["Versión", versionPrograma("whalsing")],
     ["Disponible en", "Navegador · Windows próximamente"],
     ["Abre", "Sesiones de Whalsing, WAV, MP3, FLAC, OGG y MIDI"],
     ["Exporta", "WAV, AIFF, FLAC, MP3, AAC, OGG y más"],

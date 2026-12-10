@@ -22,7 +22,7 @@ registrarPrograma("jellyon", {
       { icono: "navegador", texto: "Navegador", enlace: "web.html#jellyon" }, // su página en Abyss Web
       { icono: "instalar", texto: "Abyss Suite", enlace: "#abyss-suite" },
     ],
-    nota: "Versión beta · Gratis",
+    nota: `Versión ${versionPrograma("jellyon")} · Gratis`,
   },
 
   // Capturas hechas en Jellyon con animaciones propias de Abyss
@@ -74,7 +74,7 @@ registrarPrograma("jellyon", {
   ficha: [
     ["Tipo", "Animación 2D"],
     ["Categoría", "Animación"],
-    ["Estado", "Beta"],
+    ["Versión", versionPrograma("jellyon")],
     ["Disponible en", "Navegador · Windows próximamente"],
     ["Abre", "Proyectos de Jellyon, FLA, XFL, Lottie, SVG e imágenes"],
     ["Exporta", "GIF, APNG, WebP, MP4, WebM, Lottie, SVG y secuencias PNG"],
