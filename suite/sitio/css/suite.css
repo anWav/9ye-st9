@@ -1,0 +1,157 @@
+/* ==========================================================
+   ABYSS SUITE — lo propio de la interfaz del programa
+   (el resto viene de css/web.css y de las secciones)
+   ========================================================== */
+
+/* Fuentes guardadas en el sitio: así la interfaz se ve igual sin internet
+   (dentro del programa) aunque no carguen las de Google */
+@font-face { font-family: "Amarante"; src: url("fuentes/Amarante-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Space Mono"; src: url("fuentes/SpaceMono-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("fuentes/Inter-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("fuentes/Inter-SemiBold.ttf") format("truetype"); font-weight: 500 600; font-display: swap; }
+
+/* Aviso a la izquierda del botón "Buscar actualizaciones" */
+.barra__aviso {
+  align-self: center;
+  margin: 0 0 0 auto;
+  padding: 0 18px;
+  font-size: 12px;
+  color: var(--gris);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+button.barra__cuenta {
+  border: 0;
+  cursor: pointer;
+}
+
+/* Botones de instalar/abrir: el mismo estilo de "Abrir" en Abyss Web */
+button.boton-abrir {
+  cursor: pointer;
+}
+
+.boton-abrir--quieto,
+.boton-abrir--quieto:hover {
+  background: transparent;
+  color: var(--tinta);
+  border-color: var(--linea);
+  cursor: default;
+}
+
+.suite-control {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  min-width: 260px;
+}
+
+/* Abrir / Desinstalar, debajo del botón */
+.suite-enlaces {
+  display: flex;
+  gap: 18px;
+}
+
+.suite-enlaces button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tinta-suave);
+  font: 13px var(--fuente-texto);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: transparent;
+  transition: color .2s ease, text-decoration-color .2s ease;
+}
+
+.suite-enlaces button:hover {
+  color: var(--tinta);
+  text-decoration-color: currentColor;
+}
+
+/* Barra de progreso de una descarga */
+.suite-progreso {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 220px;
+  height: 22px;
+  border: 1px solid var(--linea);
+  background:
+    linear-gradient(var(--acento, var(--tinta)), var(--acento, var(--tinta))) left / var(--avance, 0%) 100% no-repeat,
+    rgba(255, 255, 255, .05);
+  transition: background-size .2s linear;
+}
+
+.suite-progreso span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--tinta);
+  mix-blend-mode: difference;
+}
+
+.catalogo-descarga .suite-progreso { --acento: var(--tinta); }
+
+.suite-error {
+  margin: 0;
+  font-size: 12px;
+  font-style: normal;
+  color: #ff8a8a;
+}
+
+/* Tarjetas del inicio: el texto de la acción */
+.suite-accion { align-items: center; gap: 10px; }
+.suite-accion .suite-progreso { min-width: 0; }
+.suite-accion .suite-error { margin-left: 10px; flex: 1; }
+.suite-accion__texto { cursor: pointer; }
+.suite-accion__texto:hover { color: var(--tinta); }
+
+/* Versión nueva de Abyss Suite */
+.suite-nueva {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 26px var(--margen);
+  border-top: 1px solid var(--linea);
+  background: linear-gradient(90deg, rgba(255, 90, 90, .22), rgba(180, 224, 42, .16), rgba(111, 107, 255, .26));
+}
+
+.suite-nueva h2 {
+  margin: 6px 0 4px;
+  font-family: var(--fuente-titulo);
+  font-size: 30px;
+  font-weight: 400;
+}
+
+.suite-nueva p:not(.etiqueta) {
+  font-size: 14px;
+  color: var(--tinta-suave);
+}
+
+/* Aviso fuera del programa (abierto en un navegador) */
+.suite-fuera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 22px var(--margen);
+  border-top: 1px solid var(--linea);
+  font-size: 14px;
+  color: var(--tinta-suave);
+}
+
+.lateral__insignia:empty { display: none; }
+
+/* En el programa no hay texto seleccionable por accidente en el menú */
+.lateral, .barra { user-select: none; }

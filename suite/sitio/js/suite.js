@@ -1,0 +1,411 @@
+/* ==========================================================
+   ABYSS SUITE — Lógica de la interfaz
+   ----------------------------------------------------------
+   La misma interfaz de Abyss Web (menú, inicio, página de cada
+   programa), pero los botones instalan, abren y actualizan las
+   versiones de Windows a través del programa AbyssSuite.exe.
+
+   Comunicación con el programa:
+   - la página manda:  window.ipc.postMessage(JSON) con { accion, id }
+       acciones: "listo", "instalar", "abrir", "desinstalar",
+                 "actualizar-suite", "buscar", "enlace" (con url)
+   - el programa responde llamando a window.abyssEstado(estado):
+       { version, cargando, sinConexion, error, aviso,
+         suite: { version, nueva, tarea },
+         programas: { id: { disponible, tamano, instalada, tarea } } }
+       tarea: null | { fase: "descargando", hecho, total }
+                   | { fase: "instalando" } | { fase: "error", mensaje }
+
+   Fuera del programa (en un navegador) no hay window.ipc: la
+   página solo muestra la información y un enlace de descarga.
+
+   1. Estado y mensajes con el programa
+   2. Menú lateral
+   3. Vistas: Inicio y página del programa
+   4. Partes que cambian con el estado (botones, progreso…)
+   5. Navegación por #hash
+   6. Desinstalar (confirmación), enlaces y menú
+   ========================================================== */
+
+(() => {
+  "use strict";
+
+  const $ = (s) => document.querySelector(s);
+  const programa = (id) => PROGRAMAS.find((p) => p.id === id);
+
+  /* 1. ESTADO Y MENSAJES =================================== */
+  const enPrograma = Boolean(window.ipc && window.ipc.postMessage);
+  let E = { programas: {}, suite: {} };   // último estado que mandó el programa
+
+  function enviar(accion, datos = {}) {
+    if (enPrograma) window.ipc.postMessage(JSON.stringify({ accion, ...datos }));
+  }
+
+  // El programa llama a esta función cada vez que algo cambia
+  window.abyssEstado = (estado) => {
+    E = estado || E;
+    actualizarPartes();
+  };
+
+  const mb = (b) => {
+    const m = (b || 0) / 1e6;
+    return m < 10 ? `${m.toFixed(1)} MB` : `${Math.round(m)} MB`;
+  };
+
+  // Qué se puede hacer con un programa: instalar, abrir, actualizar o nada aún
+  function accionDe(id) {
+    const s = E.programas?.[id] || {};
+    if (s.instalada && s.disponible && esMasNueva(s.disponible, s.instalada)) return "actualizar";
+    if (s.instalada) return "abrir";
+    if (s.disponible) return "instalar";
+    return "proximamente";
+  }
+
+  function esMasNueva(a, b) {
+    const n = (v) => String(v).replace(/^v/, "").split(".").map((x) => parseInt(x, 10) || 0);
+    const [x, y] = [n(a), n(b)];
+    for (let i = 0; i < Math.max(x.length, y.length); i++) {
+      if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+    }
+    return false;
+  }
+
+  const TEXTO_ACCION = { instalar: "Instalar", abrir: "Abrir", actualizar: "Actualizar", proximamente: "Próximamente" };
+
+  function hacer(id, accion) {
+    if (accion === "instalar" || accion === "actualizar") enviar("instalar", { id });
+    else if (accion === "abrir") enviar("abrir", { id });
+  }
+
+
+  /* 2. MENÚ LATERAL ======================================== */
+  const ICONO_INICIO = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-6h-5v6H4z"/></svg>`;
+  const ICONO_FLECHA = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+
+  function dibujarMenu() {
+    const enlaces = PROGRAMAS.map((p) => `
+      <a class="lateral__enlace" href="#${p.id}" data-ruta="${p.id}" style="--acento:${p.acento}">
+        <img src="${imagenesPrograma(p.id).emoji}" alt="">
+        <span class="lateral__texto">${p.nombre}</span>
+        <span class="lateral__insignia" data-parte="insignia" data-id="${p.id}"></span>
+      </a>`).join("");
+
+    $("#lateral-nav").innerHTML = `
+      <section class="lateral__grupo">
+        <a class="lateral__enlace lateral__enlace--inicio" href="#" data-ruta="">
+          ${ICONO_INICIO}
+          <span class="lateral__texto">Inicio</span>
+        </a>
+      </section>
+      <section class="lateral__grupo">
+        <h2 class="lateral__titulo">Suite</h2>
+        ${enlaces}
+      </section>`;
+  }
+
+
+  /* 3. VISTAS ============================================== */
+
+  // Inicio: bienvenida, aviso de Abyss Suite nueva y una tarjeta por programa
+  function vistaInicio() {
+    const bloques = PROGRAMAS.map((p) => `
+      <a class="herramienta" href="#${p.id}" style="--acento:${p.acento}">
+        <header class="herramienta__arriba">
+          <span>${p.categoria}</span>
+          <span data-parte="estado" data-id="${p.id}">${p.estado}</span>
+        </header>
+        <div class="herramienta__titulo">
+          <img src="${imagenesPrograma(p.id).logo}" alt="">
+          <div>
+            <h3>${p.nombre}</h3>
+            <p>${p.tipo}</p>
+          </div>
+        </div>
+        <p class="herramienta__descripcion">${p.descripcion}</p>
+        <span class="herramienta__abrir suite-accion" data-parte="tarjeta" data-id="${p.id}"></span>
+      </a>`).join("");
+
+    const fuera = enPrograma ? "" : `
+      <div class="suite-fuera">
+        <p>Esta es la interfaz de <strong>Abyss Suite</strong>. Para instalar y abrir los programas en tu computadora,
+        descarga Abyss Suite para Windows.</p>
+        <a class="boton-abrir" href="suite/AbyssSuite.exe" download>Descargar Abyss Suite ${ICONO_FLECHA}</a>
+      </div>`;
+
+    return `
+      <section class="bienvenida">
+        <p class="etiqueta">Accesos rápidos</p>
+        <h1>¿Qué vas a crear hoy?</h1>
+        <p>Elige un programa del menú o de la lista. Instálalo una sola vez y ábrelo desde aquí; Abyss Suite lo mantiene actualizado.</p>
+      </section>
+      ${fuera}
+      <div data-parte="suite"></div>
+      <div class="herramientas">${bloques}</div>`;
+  }
+
+  // Página del programa: la misma de Abyss Web, con el rectángulo de acceso para instalar o abrir
+  function vistaPrograma(p) {
+    const d = PAGINAS_PROGRAMA[p.id] || {};
+    const acceso = plantillaDescarga({
+      etiqueta: "Acceso",
+      titulo: `Usa ${p.nombre}`,
+      texto: `<span data-parte="explica" data-id="${p.id}"></span>`,
+      boton: `<div class="suite-control" data-parte="control" data-id="${p.id}"></div>`,
+      nota: `<span data-parte="nota" data-id="${p.id}"></span>`,
+    }, d.coloresLogo || []);
+
+    // Ficha técnica: "Disponible en" y "Versión" dependen de lo que hay para Windows
+    const ficha = (d.ficha || []).filter(([dato]) => dato !== "Disponible en");
+    ficha.splice(Math.min(3, ficha.length), 0, ["Disponible en", `<span data-parte="disponible" data-id="${p.id}"></span>`]);
+    ficha.push(["Versión", `<span data-parte="version" data-id="${p.id}"></span>`]);
+
+    return `
+      <section class="pagina-programa" style="--acento:${p.acento}">
+        ${logoPrograma(p.id)}
+        <h1 class="pagina-programa__titulo" aria-label="${p.nombre}">
+          <span class="pagina-programa__efecto" id="titulo-programa"></span>
+        </h1>
+        <p class="pagina-programa__intro">${(d.intro || p.descripcion).replace("directo en tu navegador y ", "")}</p>
+        ${etiquetasPrograma(p.id)}
+      </section>
+      <div class="programa" style="--acento:${p.acento}">
+        ${acceso}
+        ${galeriaPrograma(d.fotos || [])}
+        ${funcionesPrograma(d.caracteristicas || [], d.resumenFunciones)}
+        ${fichaPrograma(ficha, p.nombre)}
+      </div>`;
+  }
+
+  // Efectos de la página del programa (nombre con vidrio y galería)
+  let limpiarPagina = null;
+
+  function montarPrograma(p) {
+    const lienzo = $("#titulo-programa");
+    const efecto = window.crearWarpText
+      ? window.crearWarpText(lienzo, {
+          ...TITULO_CATALOGO,
+          text: p.nombre,
+          align: "center",
+          fontFamily: "Amarante",
+          fontWeight: 400,
+          fontSize: TAMANO_TITULO_PROGRAMA,
+          letterSpacing: 0,
+          lineHeight: 1,
+        })
+      : null;
+    if (!efecto) lienzo.textContent = p.nombre;
+    const quitarGaleria = activarGaleria($("#contenido"), p.id);
+    limpiarPagina = () => {
+      efecto?.destruir();
+      quitarGaleria();
+    };
+  }
+
+
+  /* 4. PARTES QUE CAMBIAN CON EL ESTADO ==================== */
+  const barraProgreso = (t) => {
+    const frac = t.total ? Math.min(1, t.hecho / t.total) : 0;
+    const texto = t.total ? `${mb(t.hecho)} de ${mb(t.total)}` : "Descargando…";
+    return `<span class="suite-progreso" style="--avance:${(frac * 100).toFixed(1)}%"><span>${texto}</span></span>`;
+  };
+
+  const PARTES = {
+    // Abajo de cada tarjeta del inicio
+    tarjeta(id) {
+      const t = E.programas?.[id]?.tarea;
+      if (t?.fase === "descargando") return barraProgreso(t);
+      if (t?.fase === "instalando") return `<span>Instalando…</span>`;
+      const a = enPrograma ? accionDe(id) : "ver";
+      const error = t?.fase === "error" ? `<em class="suite-error">${t.mensaje}</em>` : "";
+      if (a === "ver") return `<span>Ver</span> <span aria-hidden="true">↗</span>`;
+      if (a === "proximamente") return `<span>Próximamente</span>${error}`;
+      return `<span class="suite-accion__texto" data-accion="${a}">${TEXTO_ACCION[a]}</span>${error} <span aria-hidden="true">↗</span>`;
+    },
+
+    // Arriba a la derecha de cada tarjeta
+    estado(id) {
+      const s = E.programas?.[id] || {};
+      if (s.instalada) return "Instalado";
+      if (enPrograma && !s.disponible) return "Próximamente";
+      return programa(id).estado;
+    },
+
+    // Insignia en el menú lateral
+    insignia(id) {
+      const a = enPrograma ? accionDe(id) : "";
+      return a === "actualizar" ? "Nuevo" : "";
+    },
+
+    // Botón del rectángulo de acceso
+    control(id) {
+      const p = programa(id);
+      const s = E.programas?.[id] || {};
+      const t = s.tarea;
+      if (!enPrograma) return `<a class="boton-abrir" href="suite/AbyssSuite.exe" download>Descargar Abyss Suite ${ICONO_FLECHA}</a>`;
+      if (t?.fase === "descargando") return barraProgreso(t);
+      if (t?.fase === "instalando") return `<span class="boton-abrir boton-abrir--quieto">Instalando…</span>`;
+      const a = accionDe(id);
+      const error = t?.fase === "error" ? `<p class="suite-error">${t.mensaje}</p>` : "";
+      if (a === "proximamente") return `<span class="boton-abrir boton-abrir--quieto">Próximamente</span>`;
+      const extra = [];
+      if (a === "actualizar") extra.push(`<button type="button" data-accion="abrir">Abrir</button>`);
+      if (s.instalada) extra.push(`<button type="button" data-accion="desinstalar">Desinstalar</button>`);
+      return `
+        <button class="boton-abrir" type="button" data-accion="${a}">${TEXTO_ACCION[a]} ${p.nombre} ${ICONO_FLECHA}</button>
+        ${extra.length ? `<div class="suite-enlaces">${extra.join("")}</div>` : ""}
+        ${error}`;
+    },
+
+    nota(id) {
+      const s = E.programas?.[id] || {};
+      if (s.instalada) return `Instalado · versión ${s.instalada}`;
+      if (s.disponible) return `Versión ${s.disponible} · Gratis`;
+      return "Disponible en Abyss Web";
+    },
+
+    explica(id) {
+      const s = E.programas?.[id] || {};
+      if (!enPrograma) return "Instálalo en tu computadora con Abyss Suite para Windows, o úsalo en tu navegador con Abyss Web.";
+      switch (accionDe(id)) {
+        case "instalar": return `Instálalo en tu computadora y ábrelo desde Abyss Suite. Se descarga una sola vez${s.tamano ? ` (${mb(s.tamano)})` : ""}.`;
+        case "abrir": return "Ya está instalado en tu computadora. Ábrelo cuando quieras desde aquí o desde el menú Inicio.";
+        case "actualizar": return `Hay una versión nueva (${s.disponible}). Actualízalo para tener las últimas mejoras.`;
+        default: return "La versión para Windows llegará pronto a Abyss Suite. Mientras tanto, úsalo en tu navegador con Abyss Web.";
+      }
+    },
+
+    disponible(id) {
+      return E.programas?.[id]?.disponible ? "Windows · Navegador" : "Navegador · Windows próximamente";
+    },
+
+    version(id) {
+      const s = E.programas?.[id] || {};
+      if (!s.disponible) return "—";
+      return `${s.disponible}${s.tamano ? ` · ${mb(s.tamano)}` : ""}${s.instalada ? ` · instalada ${s.instalada}` : ""}`;
+    },
+
+    // Aviso de versión nueva de Abyss Suite (arriba del inicio)
+    suite() {
+      const s = E.suite || {};
+      if (!s.nueva) return "";
+      const t = s.tarea;
+      const control = t?.fase === "descargando" ? barraProgreso(t)
+        : t?.fase === "error" ? `<p class="suite-error">${t.mensaje}</p>`
+        : `<button class="boton-abrir" type="button" data-accion="actualizar-suite">Actualizar ahora ${ICONO_FLECHA}</button>`;
+      return `
+        <section class="suite-nueva">
+          <div>
+            <p class="etiqueta">Abyss Suite</p>
+            <h2>Hay una versión nueva: ${s.version}</h2>
+            <p>Tienes la ${E.version}. Se actualiza en unos segundos y se vuelve a abrir sola.</p>
+          </div>
+          <div class="suite-control">${control}</div>
+        </section>`;
+    },
+  };
+
+  function actualizarPartes() {
+    document.querySelectorAll("[data-parte]").forEach((el) => {
+      const hacerParte = PARTES[el.dataset.parte];
+      if (!hacerParte) return;
+      const html = hacerParte(el.dataset.id);
+      if (el.innerHTML !== html) el.innerHTML = html;
+    });
+    const aviso = E.sinConexion ? "Sin conexión: mostrando la última lista" : E.error || E.aviso || "";
+    $("#barra-aviso").textContent = aviso;
+    $("#buscar").textContent = E.cargando ? "Buscando…" : "Buscar actualizaciones";
+  }
+
+
+  /* 5. NAVEGACIÓN ========================================== */
+  function mostrar() {
+    const id = location.hash.replace(/^#/, "");
+    const p = programa(id);
+
+    limpiarPagina?.();
+    limpiarPagina = null;
+    $("#contenido").innerHTML = p ? vistaPrograma(p) : vistaInicio();
+    if (p) montarPrograma(p);
+    $("#contenido").scrollTop = 0;
+    $("#barra-ruta").innerHTML = p ? `<a href="#">Inicio</a> <span>/</span> ${p.nombre}` : "Inicio";
+    document.title = p ? `${p.nombre} — Abyss Suite` : "Abyss Suite";
+    document.querySelectorAll("[data-ruta]").forEach((a) =>
+      a.classList.toggle("activo", a.dataset.ruta === (p ? p.id : ""))
+    );
+    actualizarPartes();
+    $("#app").classList.remove("menu-abierto");
+  }
+
+  window.addEventListener("hashchange", mostrar);
+
+
+  /* 6. BOTONES, DESINSTALAR, ENLACES Y MENÚ ================ */
+  document.addEventListener("click", (e) => {
+    // Botones de instalar, abrir, actualizar…
+    const boton = e.target.closest("[data-accion]");
+    if (boton && boton.closest("[data-parte]")) {
+      e.preventDefault();
+      e.stopPropagation();
+      const id = boton.closest("[data-id]")?.dataset.id;
+      const accion = boton.dataset.accion;
+      if (accion === "desinstalar") return pedirDesinstalar(id);
+      if (accion === "actualizar-suite") return enviar("actualizar-suite");
+      if (accion === "proximamente") return;
+      return hacer(id, accion);
+    }
+    // Dentro del programa, los enlaces a otras páginas se abren en el navegador
+    const enlace = e.target.closest("a[href]");
+    if (enlace && enPrograma) {
+      const href = enlace.getAttribute("href");
+      if (!href.startsWith("#") && !enlace.hasAttribute("download")) {
+        e.preventDefault();
+        enviar("enlace", { url: new URL(href, location.href).href });
+      }
+    }
+  });
+
+  $("#buscar").addEventListener("click", () => enviar("buscar"));
+
+  const aviso = $("#aviso");
+  let porDesinstalar = null;
+
+  function pedirDesinstalar(id) {
+    const p = programa(id);
+    porDesinstalar = id;
+    $("#aviso-titulo").textContent = `¿Desinstalar ${p.nombre}?`;
+    $("#aviso-texto").textContent = `${p.nombre} se quitará de esta computadora. Tus archivos y proyectos no se borran, y puedes volver a instalarlo cuando quieras.`;
+    aviso.hidden = false;
+    aviso.querySelector('[data-accion="cancelar"]').focus();
+  }
+
+  function cerrarAviso() {
+    aviso.hidden = true;
+    porDesinstalar = null;
+  }
+
+  aviso.addEventListener("click", (e) => {
+    const accion = e.target.closest("[data-accion]")?.dataset.accion;
+    if (e.target === aviso || accion === "cancelar") return cerrarAviso();
+    if (accion === "aceptar") {
+      enviar("desinstalar", { id: porDesinstalar });
+      cerrarAviso();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !aviso.hidden) cerrarAviso();
+  });
+
+  const app = $("#app");
+  $("#plegar").addEventListener("click", () => {
+    const plegado = app.classList.toggle("plegado");
+    $("#plegar").setAttribute("aria-label", plegado ? "Desplegar menú" : "Plegar menú");
+  });
+  $("#abrir-menu").addEventListener("click", () => app.classList.toggle("menu-abierto"));
+
+
+  /* INICIO ================================================= */
+  dibujarMenu();
+  mostrar();
+  enviar("listo"); // el programa responde con el estado
+})();

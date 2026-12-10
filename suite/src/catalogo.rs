@@ -48,14 +48,6 @@ pub struct Programa {
     pub ejecutable: String,
 }
 
-impl Programa {
-    pub fn color32(&self) -> eframe::egui::Color32 {
-        let h = self.color.trim_start_matches('#');
-        let v = |i: usize| h.get(i..i + 2).and_then(|x| u8::from_str_radix(x, 16).ok()).unwrap_or(200);
-        eframe::egui::Color32::from_rgb(v(0), v(2), v(4))
-    }
-}
-
 fn copia() -> std::path::PathBuf {
     crate::instalar::base().join("catalogo.json")
 }

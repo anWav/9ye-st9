@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abyss Suite</title>
+
+  <!-- Fuentes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amarante&family=Space+Mono:wght@700&family=Inter:wght@400;500;600&display=swap">
+
+  <!-- Estilos: variables generales + estilos propios de Abyss Web -->
+  <link rel="stylesheet" href="css/web.css">
+  <!-- Página informativa de los programas (la misma del sitio) -->
+  <link rel="stylesheet" href="css/secciones/catalogo.css">
+  <link rel="stylesheet" href="css/secciones/programa.css">
+  <!-- Lo propio de Abyss Suite (botones de instalar, progreso, avisos) -->
+  <link rel="stylesheet" href="css/suite.css">
+</head>
+<body>
+
+  <!-- =========================================================
+       ABYSS SUITE — la interfaz del programa de escritorio (AbyssSuite.exe).
+       Es Abyss Web con botones para instalar, abrir y actualizar las versiones
+       de Windows. Fuera del programa solo muestra la información.
+       Estructura:  [ menú lateral ] | [ barra superior ]
+                                     | [ contenido      ]
+       ========================================================= -->
+  <div class="app" id="app">
+
+    <!-- Menú lateral (se llena desde js/web.js) -->
+    <aside class="lateral" id="lateral">
+      <header class="lateral__cabecera">
+        <a class="lateral__marca" href="#" title="Inicio">Abyss Suite</a>
+        <button class="lateral__plegar" id="plegar" type="button" aria-label="Plegar menú">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/></svg>
+        </button>
+      </header>
+
+      <nav class="lateral__nav" id="lateral-nav" aria-label="Herramientas"></nav>
+
+      <footer class="lateral__pie">
+        <a class="lateral__volver" href="index.html" data-externo title="Abrir la página de Abyss en el navegador">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          <span class="lateral__texto">Abrir Abyss en el navegador</span>
+        </a>
+      </footer>
+    </aside>
+
+    <!-- Zona principal -->
+    <div class="principal">
+      <header class="barra">
+        <button class="barra__menu" id="abrir-menu" type="button" aria-label="Abrir menú">
+          <span></span><span></span>
+        </button>
+        <p class="barra__ruta" id="barra-ruta">Inicio</p>
+        <p class="barra__aviso" id="barra-aviso"></p>
+        <button class="barra__cuenta" id="buscar" type="button">Buscar actualizaciones</button>
+      </header>
+
+      <main class="contenido" id="contenido"></main>
+    </div>
+  </div>
+
+  <!-- Confirmar antes de desinstalar -->
+  <div class="aviso" id="aviso" hidden>
+    <div class="aviso__caja" role="alertdialog" aria-modal="true" aria-labelledby="aviso-titulo" aria-describedby="aviso-texto">
+      <p class="etiqueta">Desinstalar</p>
+      <h2 id="aviso-titulo"></h2>
+      <p id="aviso-texto"></p>
+      <div class="aviso__botones">
+        <button type="button" data-accion="cancelar">Cancelar</button>
+        <button type="button" data-accion="aceptar" class="aviso__principal">Desinstalar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Datos de los programas (los mismos de Abyss Web) y lógica de Abyss Suite -->
+  <script src="js/catalogo-programas.js"></script>
+
+  <!-- Página informativa de cada programa (la misma que en Programas del sitio) -->
+  <script src="js/plantilla-catalogo.js"></script>
+  <script src="js/plantilla-programa.js"></script>
+  <script src="js/secciones/programas/pholfing.js"></script>
+  <script src="js/secciones/programas/octoking.js"></script>
+  <script src="js/secciones/programas/tortuing.js"></script>
+  <script src="js/secciones/programas/mantling.js"></script>
+  <script src="js/secciones/programas/crabting.js"></script>
+  <script src="js/secciones/programas/cloweffect.js"></script>
+  <script src="js/secciones/programas/whalsing.js"></script>
+  <script src="js/secciones/programas/sealroom.js"></script>
+  <script src="js/secciones/programas/jellyon.js"></script>
+  <script src="js/warp-text.js"></script>
+
+  <script src="js/suite.js"></script>
+</body>
+</html>

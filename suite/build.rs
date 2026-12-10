@@ -2,7 +2,38 @@
 use std::path::PathBuf;
 use std::process::Command;
 
+/// Escribe en OUT_DIR/sitio.rs la lista de archivos de sitio/ con sus bytes.
+fn sitio() {
+    let raiz = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap_or_default()).join("sitio");
+    println!("cargo:rerun-if-changed=sitio");
+    let mut archivos = Vec::new();
+    let mut pendientes = vec![raiz.clone()];
+    while let Some(dir) = pendientes.pop() {
+        let Ok(lista) = std::fs::read_dir(&dir) else { continue };
+        for e in lista.flatten() {
+            let ruta = e.path();
+            if ruta.is_dir() {
+                println!("cargo:rerun-if-changed={}", ruta.display());
+                pendientes.push(ruta);
+            } else if let Ok(rel) = ruta.strip_prefix(&raiz) {
+                println!("cargo:rerun-if-changed={}", ruta.display());
+                let web = format!("/{}", rel.to_string_lossy().replace('\\', "/"));
+                archivos.push((web, ruta.display().to_string().replace('\\', "/")));
+            }
+        }
+    }
+    archivos.sort();
+    let mut src = String::from("pub static ARCHIVOS: &[(&str, &[u8])] = &[\n");
+    for (web, ruta) in archivos {
+        src.push_str(&format!("    ({web:?}, include_bytes!({ruta:?})),\n"));
+    }
+    src.push_str("];\n");
+    let out = PathBuf::from(std::env::var("OUT_DIR").unwrap_or_default());
+    std::fs::write(out.join("sitio.rs"), src).expect("sitio.rs");
+}
+
 fn main() {
+    sitio();
     println!("cargo:rerun-if-changed=assets/icono.ico");
     println!("cargo:rerun-if-changed=build.rs");
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {

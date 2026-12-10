@@ -2,12 +2,18 @@
 
 Código de **Abyss Suite** (el lanzador de escritorio de Abyss) y las versiones de Windows de sus programas.
 
-- `suite/`: el lanzador (Rust + egui). Lee la lista de programas de la página
+- `suite/`: el lanzador (Rust + WebView2). Muestra `suite.html` de la página (o la copia
+  de `suite/sitio/` sin internet) y lee la lista de programas
   (`https://abyss-cv5.pages.dev/suite/catalogo.json`) e instala, abre, actualiza y desinstala
   cada programa en `%LOCALAPPDATA%\Abyss`.
 - `respaldo/`: los cambios de Abyss sobre cada programa base de storytold (nombres, logos,
   colores, español, sin Help ni enlaces de ArtCraft), como parches sobre el commit indicado en
   `respaldo/BASES.txt`. Sirven para volver a compilar o actualizar los programas.
+- `herramientas/`: scripts que se corren desde la carpeta Abyss:
+  - `preparar.py`: comprime y parte los `.wasm` de `apps/` para Cloudflare Pages (correrlo
+    antes de cada `git push` de la página si cambió algún programa).
+  - `sincronizar-sitio.py`: copia `suite.html` y lo que usa a `suite/sitio/` (correrlo antes
+    de compilar la suite).
 - **Releases**: cada programa de Windows se publica como un Release con la etiqueta
   `<programa>-v<versión>` (por ejemplo `pholfing-v0.1.0`) y un `.zip` adjunto.
 
@@ -15,6 +21,11 @@ Código de **Abyss Suite** (el lanzador de escritorio de Abyss) y las versiones 
 1. Crear un Release en GitHub con la etiqueta `<programa>-v<versión>` y adjuntar el `.zip`.
 2. Poner en `suite/catalogo.json` de la página la versión, el enlace del `.zip`, su tamaño y su
    SHA-256, y subir la página (`git push`). Abyss Suite mostrará **Actualizar** a todos.
+
+## Compilar Abyss Suite
+Desde `suite/`: `cargo build --release --target x86_64-pc-windows-gnu` (o `x86_64-pc-windows-msvc`
+en Windows). Sale un solo `AbyssSuite.exe`: `parches/webview2-com-sys` hace que
+`WebView2Loader.dll` vaya dentro del programa y se cargue al abrirlo.
 
 ## Publicar una versión nueva de Abyss Suite
 Copiar `AbyssSuite.exe` a `suite/` en la página, subir su versión en `catalogo.json` y hacer

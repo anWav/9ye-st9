@@ -1,0 +1,414 @@
+/* ==========================================================
+   CATÁLOGO — Abyss Suite, Abyss Web y Programas
+   Contenido en js/plantilla-catalogo.js
+   Cada logo y cada bloque recibe --acento (su color).
+   ========================================================== */
+
+/* --- Logos al lado del título ---------------------------- */
+.catalogo-logos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px 8px;
+  max-width: 400px;              /* 5 logos por fila */
+}
+
+.catalogo-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 72px;
+}
+
+.catalogo-logo__imagen {
+  width: 60px;
+  height: 60px;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .5));
+  transition: transform .25s cubic-bezier(.3, 1.4, .5, 1);
+}
+
+.catalogo-logo__nombre {
+  font-size: 10px;
+  color: var(--gris);
+  transition: color .2s ease;
+}
+
+/* Al pasar el mouse: el logo sube y su nombre toma su color */
+.catalogo-logo:hover .catalogo-logo__imagen {
+  transform: translateY(-4px);
+}
+
+.catalogo-logo:hover .catalogo-logo__nombre {
+  color: var(--acento);
+}
+
+
+/* Un solo logo grande (logoTitulo, ej. Abyss Suite):
+   casi del alto del título y centrado con sus letras */
+.catalogo-logos--grande .catalogo-logo {
+  width: auto;
+  gap: 10px;
+}
+
+.catalogo-logos--grande {
+  --logo-grande: clamp(110px, 12vw, 190px);
+}
+
+/* Logo grande */
+.catalogo-logos--grande .catalogo-logo__imagen {
+  width: var(--logo-grande);
+  height: var(--logo-grande);
+}
+
+/* Nombre: gris en reposo; al pasar el cursor, degradado de los colores
+   del logo que se desplaza de forma continua */
+.catalogo-logos--grande .catalogo-logo__nombre {
+  font-size: 13px;
+  font-weight: 500;
+  background-image: linear-gradient(90deg,
+    var(--color-logo-1, var(--tinta)),
+    var(--color-logo-2, var(--tinta)),
+    var(--color-logo-3, var(--tinta)),
+    var(--color-logo-1, var(--tinta)));
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: var(--gris);
+  transition: color .4s ease;
+}
+
+.catalogo-logos--grande .catalogo-logo:hover .catalogo-logo__nombre {
+  color: transparent;
+  animation: degradado-nombre 3s linear infinite;
+}
+
+@keyframes degradado-nombre {
+  from { background-position: 0% 50%; }
+  to   { background-position: 150% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalogo-logos--grande .catalogo-logo:hover .catalogo-logo__nombre { animation: none; }
+}
+
+/* Nombre de programa con su logo como "emoji" dentro de un texto */
+.emoji-programa {
+  color: var(--acento);
+  white-space: nowrap;   /* la ilustración nunca queda separada de su nombre */
+}
+
+.emoji-programa img {
+  display: inline-block;
+  width: 1.6em;
+  height: 1.6em;
+  margin-right: .25em;
+  vertical-align: -.45em;   /* centrado con las letras de la línea */
+}
+
+/* --- Rectángulo de descarga ------------------------------ */
+/* Fondo: degradado animado con los colores del logo (--color-logo-1/2/3),
+   oscurecido para que el texto se lea bien */
+.catalogo-descarga {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 40px;
+  padding: 34px var(--margen);
+  border-bottom: 1px solid var(--linea);
+  background:
+    linear-gradient(rgba(0, 0, 0, .55), rgba(0, 0, 0, .55)),
+    linear-gradient(110deg,
+      var(--color-logo-1, #333),
+      var(--color-logo-2, #555),
+      var(--color-logo-3, #333),
+      var(--color-logo-1, #333));
+  background-size: 100% 100%, 300% 100%;
+  animation: degradado-descarga 9s linear infinite;
+}
+
+@keyframes degradado-descarga {
+  from { background-position: 0 0, 0% 50%; }
+  to   { background-position: 0 0, 150% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalogo-descarga { animation: none; }
+}
+
+.catalogo-descarga__info {
+  max-width: 560px;
+}
+
+.catalogo-descarga__etiqueta,
+.catalogo-descarga__nota {
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: rgba(242, 242, 242, .7);
+}
+
+.catalogo-descarga h3 {
+  margin: 10px 0 8px;
+  font-family: var(--fuente-titulo);
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.catalogo-descarga__info > p:last-child {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--tinta);
+}
+
+.catalogo-descarga__acciones {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* Bloque unido: encabezado blanco arriba, opciones divididas abajo */
+.catalogo-descarga__bloque {
+  min-width: 300px;
+  border: 1px solid var(--tinta);
+  background: rgba(0, 0, 0, .35);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.catalogo-descarga__encabezado,
+.catalogo-descarga__opcion {
+  font-family: var(--fuente-boton);
+  font-size: 11px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.catalogo-descarga__encabezado {
+  padding: 15px 24px;
+  background: var(--tinta);
+  color: var(--fondo);
+  text-align: center;
+}
+
+.catalogo-descarga__opciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-auto-flow: column;
+}
+
+.catalogo-descarga__opcion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 18px;
+  white-space: nowrap;
+  color: var(--tinta);
+  transition: background .25s ease, color .25s ease;
+}
+
+.catalogo-descarga__opcion + .catalogo-descarga__opcion {
+  border-left: 1px solid var(--tinta);
+}
+
+.catalogo-descarga__opcion svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.catalogo-descarga__opcion svg[fill="none"] {
+  fill: none;
+}
+
+.catalogo-descarga__opcion:hover {
+  background: var(--tinta);
+  color: var(--fondo);
+}
+
+/* Logo sin imagen: inicial en un cuadro de su color */
+.catalogo-inicial {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--acento);
+  border-radius: 22%;
+  background: color-mix(in srgb, var(--acento) 18%, #0a0a0a);
+  font-family: var(--fuente-titulo);
+  font-size: 26px;
+  line-height: 1;
+  color: var(--acento);
+}
+
+/* --- Información de cada elemento ------------------------ */
+/* Bloques en 3 columnas separados por líneas (estilo ArtCraft).
+   Cada bloque dibuja su línea derecha e inferior. */
+.catalogo-fichas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.catalogo-ficha {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px var(--margen) 26px;
+  border-right: 1px solid var(--linea);
+  border-bottom: 1px solid var(--linea);
+  transition: background .25s ease;
+}
+
+.catalogo-ficha:nth-child(3n) {
+  border-right: 0;
+}
+
+.catalogo-ficha:hover {
+  background: color-mix(in srgb, var(--acento) 6%, transparent);
+}
+
+/* Bloque con página propia (ej. Pholfing en Programas) */
+.catalogo-ficha--enlace { cursor: pointer; }
+
+/* Fila de abajo: etiquetas a la izquierda y "Ver programa" a la derecha */
+.catalogo-ficha__pie {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+}
+
+.catalogo-ficha__pie .catalogo-ficha__etiquetas { margin-top: 0; }
+
+.catalogo-ficha__ver {
+  flex-shrink: 0;
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gris);
+  transition: color .2s ease;
+}
+
+.catalogo-ficha--enlace:hover .catalogo-ficha__ver { color: var(--acento); }
+
+/* Fila de arriba: número y categoría */
+.catalogo-ficha__arriba {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gris);
+}
+
+.catalogo-ficha__numero {
+  padding: 3px 7px;
+  background: var(--acento);
+  color: var(--fondo);
+}
+
+/* Logo + nombre */
+.catalogo-ficha__titulo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.catalogo-ficha__logo {
+  width: 52px;
+  height: 52px;
+}
+
+.catalogo-ficha__titulo h3 {
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -.02em;
+}
+
+.catalogo-ficha__descripcion {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--tinta-suave);
+}
+
+/* Etiquetas: tipo de programa y estado */
+.catalogo-ficha__etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  list-style: none;
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.catalogo-ficha__etiquetas li {
+  padding: 4px 8px;
+  border: 1px solid var(--linea);
+  color: var(--gris);
+}
+
+.catalogo-ficha__etiquetas .catalogo-ficha__etiqueta--tipo {
+  border-color: color-mix(in srgb, var(--acento) 60%, transparent);
+  color: var(--acento);
+}
+
+
+/* Pantallas medianas: 2 columnas */
+@media (max-width: 1050px) {
+  .catalogo-fichas {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .catalogo-ficha:nth-child(3n) {
+    border-right: 1px solid var(--linea);
+  }
+
+  .catalogo-ficha:nth-child(2n) {
+    border-right: 0;
+  }
+}
+
+
+/* Móvil */
+@media (max-width: 760px) {
+  .catalogo-descarga {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 24px;
+  }
+
+  .catalogo-descarga__acciones {
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .catalogo-descarga__bloque {
+    min-width: 0;
+  }
+
+  .catalogo-logos {
+    max-width: none;
+    justify-content: flex-start;
+  }
+
+  .catalogo-fichas {
+    grid-template-columns: 1fr;
+  }
+
+  .catalogo-ficha,
+  .catalogo-ficha:nth-child(3n) {
+    border-right: 0;
+  }
+}

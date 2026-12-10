@@ -1,0 +1,271 @@
+/* ==========================================================
+   PÁGINA DE PROGRAMA  (#programas/<id>)
+   ----------------------------------------------------------
+   1. Barra de arriba (volver + etiquetas)
+   2. Bloques con cabecera
+   3. Galería de capturas
+   4. Características
+   5. Ficha técnica
+   6. Móvil
+   Lógica en js/plantilla-programa.js
+   ========================================================== */
+
+
+/* 1. BARRA DE ARRIBA ======================================= */
+.programa-barra {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  border-bottom: 1px solid var(--linea);
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.programa-barra a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px var(--margen);
+  border-right: 1px solid var(--linea);
+  color: var(--gris);
+  transition: color .2s ease, background .2s ease;
+}
+
+.programa-barra a:hover {
+  color: var(--tinta);
+  background: var(--resalte);
+}
+
+.programa-barra .programa-etiquetas { padding: 10px var(--margen); }
+
+/* Etiquetas del programa (en la barra del sitio y bajo la descripción en Abyss Web) */
+.programa-etiquetas {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.programa-etiquetas li {
+  padding: 4px 8px;
+  border: 1px solid var(--linea);
+  color: var(--gris);
+}
+
+.programa-etiquetas .programa-etiquetas__tipo {
+  border-color: color-mix(in srgb, var(--acento) 60%, transparent);
+  color: var(--acento);
+}
+
+
+/* 2. BLOQUES CON CABECERA ================================== */
+.programa-bloque {
+  border-bottom: 1px solid var(--linea);
+}
+
+.programa-bloque__cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 26px var(--margen) 18px;
+  border-bottom: 1px solid var(--linea);
+}
+
+.programa-bloque__cabecera h3 {
+  font-family: var(--fuente-titulo);
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.programa-bloque__cabecera span {
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gris);
+}
+
+
+/* 3. GALERÍA =============================================== */
+.programa-galeria {
+  border-bottom: 1px solid var(--linea);
+}
+
+.programa-galeria__foto {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  background: #262626;
+}
+
+.programa-galeria__texto {
+  padding: 14px var(--margen);
+  border-top: 1px solid var(--linea);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--tinta-suave);
+}
+
+.programa-galeria__texto strong {
+  margin-right: 6px;
+  font-weight: 600;
+  color: var(--acento);
+}
+
+/* Miniaturas, divididas por líneas */
+.programa-galeria__miniaturas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.programa-galeria__miniatura {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px var(--margen) 16px;
+  border-right: 1px solid var(--linea);
+  text-align: left;
+  opacity: .55;
+  transition: opacity .2s ease, background .2s ease;
+}
+
+.programa-galeria__miniatura:last-child { border-right: 0; }
+
+.programa-galeria__miniatura:hover { opacity: .85; background: var(--resalte); }
+
+.programa-galeria__miniatura.activa { opacity: 1; }
+
+.programa-galeria__miniatura img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border: 1px solid var(--linea);
+}
+
+.programa-galeria__miniatura.activa img { border-color: var(--acento); }
+
+.programa-galeria__miniatura span {
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--tinta);
+}
+
+
+/* 4. CARACTERÍSTICAS ======================================= */
+.programa-caracteristicas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.programa-caracteristica {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px var(--margen) 26px;
+  border-right: 1px solid var(--linea);
+  border-bottom: 1px solid var(--linea);
+  transition: background .25s ease;
+}
+
+.programa-caracteristica:nth-child(3n) { border-right: 0; }
+
+/* La última fila no lleva línea de abajo (ya la pone el bloque) */
+.programa-caracteristica:nth-last-child(-n + 3):nth-child(3n + 1),
+.programa-caracteristica:nth-last-child(-n + 3):nth-child(3n + 1) ~ .programa-caracteristica {
+  border-bottom: 0;
+}
+
+.programa-caracteristica:hover {
+  background: color-mix(in srgb, var(--acento) 6%, transparent);
+}
+
+.programa-caracteristica__numero {
+  align-self: flex-start;
+  padding: 3px 7px;
+  background: var(--acento);
+  color: var(--fondo);
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  letter-spacing: .14em;
+}
+
+.programa-caracteristica h4 {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -.02em;
+}
+
+.programa-caracteristica p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--tinta-suave);
+}
+
+
+/* 5. FICHA TÉCNICA ========================================= */
+.programa-ficha div {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  border-bottom: 1px solid var(--linea);
+}
+
+.programa-ficha div:last-child { border-bottom: 0; }
+
+.programa-ficha dt,
+.programa-ficha dd {
+  padding: 13px var(--margen);
+}
+
+.programa-ficha dt {
+  border-right: 1px solid var(--linea);
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gris);
+  display: flex;
+  align-items: center;
+}
+
+.programa-ficha dd {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--tinta);
+}
+
+
+/* 6. MÓVIL ================================================= */
+@media (max-width: 1050px) {
+  .programa-caracteristicas { grid-template-columns: repeat(2, 1fr); }
+  .programa-caracteristica { border-bottom: 1px solid var(--linea) !important; }
+  .programa-caracteristica:nth-child(3n) { border-right: 1px solid var(--linea); }
+  .programa-caracteristica:nth-child(2n) { border-right: 0; }
+}
+
+@media (max-width: 760px) {
+  .programa-barra { flex-direction: column; }
+  .programa-barra a { border-right: 0; border-bottom: 1px solid var(--linea); }
+
+  .programa-galeria__miniaturas { grid-template-columns: 1fr 1fr 1fr; }
+  .programa-galeria__miniatura { padding: 10px; }
+  .programa-galeria__miniatura span { display: none; }
+
+  .programa-caracteristicas { grid-template-columns: 1fr; }
+  .programa-caracteristica { border-right: 0 !important; }
+
+  .programa-ficha div { grid-template-columns: 1fr; }
+  .programa-ficha dt { border-right: 0; padding-bottom: 0; }
+  .programa-ficha dd { padding-top: 6px; }
+}

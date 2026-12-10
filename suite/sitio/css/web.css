@@ -1,0 +1,701 @@
+/* ==========================================================
+   ABYSS WEB — Estilos
+   ----------------------------------------------------------
+   1. Variables (las mismas del sitio)
+   2. Base
+   3. Estructura con líneas
+   4. Menú lateral
+   5. Barra superior
+   6. Inicio
+   7. Vista de herramienta
+   8. Menú plegado
+   9. Móvil
+   ========================================================== */
+
+
+/* 1. VARIABLES ============================================= */
+:root {
+  --tinta: #f2f2f2;
+  --tinta-suave: rgba(242, 242, 242, .8);
+  --fondo: #000;
+  --panel: #0b0b0c;                     /* fondo del menú lateral */
+  --gris: #8a8a8a;
+  --linea: rgba(255, 255, 255, .18);
+  --resalte: rgba(255, 255, 255, .06);
+
+  --fuente-titulo: "Amarante", serif;
+  --fuente-texto: Inter, system-ui, sans-serif;
+  --fuente-boton: "Space Mono", ui-monospace, monospace;
+
+  --margen: 18px;
+  --alto-barra: 50px;                   /* igual que el encabezado del sitio */
+  --ancho-lateral: 248px;
+  --ancho-plegado: 60px;
+}
+
+
+/* 2. BASE ================================================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  color-scheme: dark;
+  background: var(--fondo);
+  color: var(--tinta);
+  font-family: var(--fuente-texto);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+.etiqueta {
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gris);
+}
+
+
+/* Sin barra de desplazamiento visible (se sigue pudiendo desplazar
+   con la rueda del mouse, el teclado o el dedo) */
+* {
+  scrollbar-width: none;            /* Firefox */
+}
+
+::-webkit-scrollbar {
+  display: none;                    /* Chrome, Edge, Safari */
+}
+
+
+/* 3. ESTRUCTURA CON LÍNEAS ================================= */
+/* La página no se desplaza: el menú lateral y la barra superior
+   quedan fijos y solo se desplaza .contenido */
+body {
+  overflow: hidden;
+}
+
+.app {
+  display: grid;
+  grid-template-columns: var(--ancho-lateral) 1fr;
+  grid-template-rows: 100%;
+  height: 100vh;
+  height: 100dvh;
+  transition: grid-template-columns .3s ease;
+}
+
+.principal {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.contenido {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Programa abierto: ocupa todo el contenido, sin desplazamiento */
+.contenido--app {
+  display: flex;
+  overflow: hidden;
+}
+
+.programa-app {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #0b0b0c;
+}
+
+
+/* 4. MENÚ LATERAL ========================================== */
+.lateral {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--panel);
+  border-right: 1px solid var(--linea);
+}
+
+.lateral__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--alto-barra);
+  flex-shrink: 0;
+  padding: 0 12px 0 16px;
+  border-bottom: 1px solid var(--linea);
+}
+
+.lateral__marca {
+  font-family: var(--fuente-titulo);
+  font-size: 24px;
+  white-space: nowrap;
+  transition: opacity .2s ease;
+}
+
+.lateral__marca:hover { opacity: .7; }
+
+.lateral__plegar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--gris);
+  transition: background .2s ease, color .2s ease;
+}
+
+.lateral__plegar:hover { background: var(--resalte); color: var(--tinta); }
+
+.lateral__plegar svg { width: 18px; height: 18px; }
+
+.lateral__nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 10px 20px;
+}
+
+.lateral__grupo + .lateral__grupo {
+  margin-top: 18px;
+}
+
+.lateral__titulo {
+  padding: 0 10px 8px;
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--gris);
+  white-space: nowrap;
+}
+
+.lateral__enlace {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 15px;
+  color: var(--tinta-suave);
+  white-space: nowrap;
+  transition: background .2s ease, color .2s ease;
+}
+
+.lateral__enlace svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+/* Ilustración del animal (sin fondo), un poco más grande que un ícono */
+.lateral__enlace img {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.lateral__enlace:hover {
+  background: var(--resalte);
+  color: var(--tinta);
+}
+
+/* Elemento activo: fondo marcado + barrita en su color a la izquierda */
+.lateral__enlace.activo {
+  background: rgba(255, 255, 255, .1);
+  color: var(--tinta);
+}
+
+.lateral__enlace.activo::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--acento, var(--tinta));
+}
+
+/* Insignia opcional (Beta, Nuevo…) */
+.lateral__insignia {
+  margin-left: auto;
+  padding: 2px 6px;
+  border: 1px solid var(--acento, var(--linea));
+  font-family: var(--fuente-boton);
+  font-size: 9px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--acento, var(--gris));
+}
+
+.lateral__pie {
+  flex-shrink: 0;
+  padding: 10px;
+  border-top: 1px solid var(--linea);
+}
+
+/* "Volver a Abyss": flecha + texto (plegado, solo la flecha) */
+.lateral__volver {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--gris);
+  white-space: nowrap;
+  transition: background .2s ease, color .2s ease;
+}
+
+.lateral__volver svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.lateral__volver:hover {
+  background: var(--resalte);
+  color: var(--tinta);
+}
+
+
+/* 5. BARRA SUPERIOR ======================================== */
+.barra {
+  display: flex;
+  align-items: stretch;
+  height: var(--alto-barra);
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.barra__menu {
+  display: none;
+  position: relative;
+  width: var(--alto-barra);
+  border-right: 1px solid var(--linea);
+}
+
+.barra__menu span {
+  position: absolute;
+  left: 50%;
+  width: 22px;
+  height: 2px;
+  margin-left: -11px;
+  background: var(--tinta);
+}
+
+.barra__menu span:first-child { top: calc(50% - 4px); }
+.barra__menu span:last-child  { top: calc(50% + 3px); }
+
+.barra__ruta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  padding: 0 var(--margen);
+  font-family: var(--fuente-boton);
+  font-size: 11px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--tinta);
+}
+
+.barra__ruta a { color: var(--gris); }
+.barra__ruta a:hover { color: var(--tinta); }
+.barra__ruta span { color: var(--gris); }
+
+/* Botón Cuenta: igual que en el sitio */
+.barra__cuenta {
+  display: flex;
+  align-items: center;
+  padding: 0 30px;
+  background: var(--tinta);
+  color: var(--fondo);
+  font-family: var(--fuente-boton);
+  font-size: 11px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  transition: background .25s ease, color .25s ease;
+}
+
+.barra__cuenta:hover {
+  background: transparent;
+  color: var(--tinta);
+}
+
+/* "Abierto" junto al nombre del programa */
+.barra__ruta .barra__estado {
+  margin-left: 4px;
+  padding: 3px 6px;
+  border: 1px solid var(--linea);
+  font-size: 9px;
+  color: var(--gris);
+}
+
+/* Pantalla completa (solo con un programa abierto) */
+.barra__completa {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px;
+  border-left: 1px solid var(--linea);
+  font-family: var(--fuente-boton);
+  font-size: 11px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gris);
+  white-space: nowrap;
+  transition: color .2s ease, background .2s ease;
+}
+
+.barra__completa[hidden] { display: none; }
+
+.barra__completa svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+.barra__completa:hover {
+  color: var(--tinta);
+  background: var(--resalte);
+}
+
+
+/* 6. INICIO ================================================ */
+.bienvenida {
+  padding: 48px var(--margen) 40px;
+  border-bottom: 1px solid var(--linea);
+}
+
+.bienvenida h1 {
+  margin: 12px 0 10px;
+  font-family: var(--fuente-titulo);
+  font-size: clamp(40px, 6vw, 84px);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.bienvenida > p:last-child {
+  max-width: 560px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--tinta-suave);
+}
+
+/* Herramientas en bloques separados por líneas */
+.herramientas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.herramienta {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px var(--margen) 24px;
+  border-right: 1px solid var(--linea);
+  border-bottom: 1px solid var(--linea);
+  transition: background .25s ease;
+}
+
+.herramienta:nth-child(3n) { border-right: 0; }
+
+.herramienta:hover {
+  background: color-mix(in srgb, var(--acento) 6%, transparent);
+}
+
+.herramienta__arriba {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gris);
+}
+
+.herramienta__titulo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.herramienta__titulo img { width: 48px; height: 48px; }
+
+.herramienta__titulo h3 {
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -.02em;
+}
+
+.herramienta__titulo p {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--acento);
+}
+
+.herramienta__descripcion {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--tinta-suave);
+}
+
+.herramienta__abrir {
+  display: flex;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--linea);
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gris);
+  transition: color .2s ease;
+}
+
+.herramienta:hover .herramienta__abrir { color: var(--acento); }
+
+
+/* 7. VISTA DE HERRAMIENTA ================================== */
+/* Botón Abrir: mismo estilo que Cuenta */
+.boton-abrir {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 22px;
+  border: 1px solid var(--tinta);
+  background: var(--tinta);
+  color: var(--fondo);
+  font-family: var(--fuente-boton);
+  font-size: 11px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background .25s ease, color .25s ease;
+}
+
+.boton-abrir svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+.boton-abrir:hover {
+  background: transparent;
+  color: var(--tinta);
+}
+
+/* Página informativa del programa (la misma del sitio):
+   logo, nombre con efecto de vidrio y descripción, centrados */
+.pagina-programa {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px var(--margen) 44px;
+  border-bottom: 1px solid var(--linea);
+  text-align: center;
+}
+
+.pagina-programa .catalogo-logos--grande { --logo-grande: clamp(76px, 7vw, 112px); }
+.pagina-programa .catalogo-logo__nombre { display: none; }
+
+.pagina-programa__titulo {
+  width: 100%;
+  margin-top: 8px;
+  font-weight: 400;
+}
+
+.pagina-programa__efecto {
+  display: block;
+  height: clamp(68px, 9.8vw, 157px);
+  font-family: var(--fuente-titulo);
+  font-size: clamp(48px, 7vw, 112px);
+  line-height: 1.3;
+}
+
+.pagina-programa__intro {
+  max-width: 760px;
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--tinta-suave);
+}
+
+.pagina-programa .programa-etiquetas {
+  justify-content: center;
+  margin-top: 20px;
+}
+
+/* Componente WarpText (igual que en el sitio) */
+.warp-text {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.warp-text canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.warp-text__respaldo {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: pre-line;
+}
+
+/* Aviso al salir de un programa abierto */
+.aviso {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: var(--margen);
+  background: rgba(0, 0, 0, .6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.aviso[hidden] { display: none; }
+
+.aviso__caja {
+  width: min(480px, 100%);
+  border: 1px solid var(--linea);
+  background: var(--panel);
+}
+
+.aviso__caja > .etiqueta { padding: 22px 22px 0; }
+
+.aviso__caja h2 {
+  padding: 8px 22px 10px;
+  font-family: var(--fuente-titulo);
+  font-size: 28px;
+  font-weight: 400;
+}
+
+.aviso__caja > p:not(.etiqueta) {
+  padding: 0 22px 22px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--tinta-suave);
+}
+
+/* Tres botones divididos por líneas */
+.aviso__botones {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  border-top: 1px solid var(--linea);
+}
+
+.aviso__botones button {
+  padding: 15px 10px;
+  font-family: var(--fuente-boton);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--tinta);
+  transition: background .2s ease, color .2s ease;
+}
+
+.aviso__botones button + button { border-left: 1px solid var(--linea); }
+
+.aviso__botones button:hover { background: var(--resalte); }
+
+.aviso__botones .aviso__principal {
+  background: var(--tinta);
+  color: var(--fondo);
+}
+
+.aviso__botones .aviso__principal:hover {
+  background: transparent;
+  color: var(--tinta);
+}
+
+
+/* 8. MENÚ PLEGADO (solo íconos) ============================ */
+.app.plegado { grid-template-columns: var(--ancho-plegado) 1fr; }
+
+.plegado .lateral__texto,
+.plegado .lateral__insignia,
+.plegado .lateral__titulo { display: none; }
+
+.plegado .lateral__cabecera {
+  flex-direction: column;
+  justify-content: center;
+  padding: 0;
+}
+
+.plegado .lateral__marca { display: none; }
+
+.plegado .lateral__grupo + .lateral__grupo {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--linea);
+}
+
+.plegado .lateral__enlace,
+.plegado .lateral__volver { justify-content: center; padding: 0; }
+
+
+/* 9. MÓVIL ================================================= */
+@media (max-width: 1100px) {
+  .herramientas { grid-template-columns: repeat(2, 1fr); }
+  .herramienta:nth-child(3n) { border-right: 1px solid var(--linea); }
+  .herramienta:nth-child(2n) { border-right: 0; }
+}
+
+@media (max-width: 760px) {
+  .app,
+  .app.plegado { grid-template-columns: 1fr; }
+
+  /* El menú lateral pasa a ser un cajón que sale por la izquierda */
+  .lateral {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 30;
+    width: min(280px, 85vw);
+    transform: translateX(-100%);
+    transition: transform .35s cubic-bezier(.7, 0, .2, 1);
+  }
+
+  .menu-abierto .lateral { transform: none; }
+
+  .lateral__plegar { display: none; }
+
+  .barra__menu { display: block; }
+
+  .barra__cuenta { padding: 0 18px; }
+
+  .herramientas { grid-template-columns: 1fr; }
+  .herramienta,
+  .herramienta:nth-child(3n) { border-right: 0; }
+
+  .ficha__info { flex-direction: column; align-items: flex-start; }
+  .ficha__info > .boton-abrir { margin-left: 0; align-self: flex-start; }
+
+  .barra__completa { padding: 0 16px; }
+  .barra__completa span { display: none; }   /* solo el ícono */
+
+  .aviso__botones { grid-template-columns: 1fr; }
+  .aviso__botones button + button { border-left: 0; border-top: 1px solid var(--linea); }
+}
