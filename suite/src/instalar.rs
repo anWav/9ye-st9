@@ -32,7 +32,7 @@ pub fn carpeta(id: &str) -> PathBuf {
 pub fn agente() -> ureq::Agent {
     ureq::AgentBuilder::new()
         .timeout_connect(std::time::Duration::from_secs(20))
-        .timeout_read(std::time::Duration::from_secs(60))
+        .timeout_read(std::time::Duration::from_secs(20))
         .user_agent(concat!("AbyssSuite/", env!("CARGO_PKG_VERSION")))
         .build()
 }
@@ -59,29 +59,34 @@ pub fn descargar(url: &str, sha256: &str, destino: &Path, mut progreso: impl FnM
 
 /// Descarga uno o varios pedazos seguidos en un solo archivo y revisa su huella (SHA-256).
 /// `total`: tamaño esperado (si es 0, se usa el que diga el servidor).
+/// Si la conexión se corta o se queda quieta, sigue desde donde iba (no empieza de cero).
 fn descargar_pedazos(urls: &[String], sha256: &str, total: u64, destino: &Path, progreso: &mut impl FnMut(u64, u64)) -> Result<(), String> {
-    let mut archivo = fs::File::create(destino).map_err(disco)?;
-    let mut hash = Sha256::new();
-    let mut buf = vec![0u8; 256 * 1024];
-    let mut hecho = 0u64;
-    let mut total = total;
+    let mut d = Descarga {
+        archivo: fs::File::create(destino).map_err(disco)?,
+        hash: Sha256::new(),
+        buf: vec![0u8; 256 * 1024],
+        hecho: 0,
+        total,
+    };
     for url in urls {
-        let resp = agente().get(url).call().map_err(|_| "No se pudo descargar. Revisa tu conexión a internet e inténtalo de nuevo.".to_string())?;
-        if total == 0 {
-            total = resp.header("Content-Length").and_then(|l| l.parse::<u64>().ok()).unwrap_or(0);
-        }
-        let mut lector = resp.into_reader();
+        let mut en_pedazo = 0u64;
+        let mut fallos = 0u32;
         loop {
-            let n = lector.read(&mut buf).map_err(|_| "La descarga se interrumpió. Inténtalo de nuevo.".to_string())?;
-            if n == 0 {
-                break;
+            let antes = en_pedazo;
+            match d.pedazo(url, &mut en_pedazo, progreso) {
+                Ok(()) => break,
+                Err(e) => {
+                    // Si avanzó algo, la cuenta de fallos vuelve a empezar.
+                    fallos = if en_pedazo > antes { 1 } else { fallos + 1 };
+                    if fallos > 6 {
+                        return Err(e);
+                    }
+                    std::thread::sleep(std::time::Duration::from_secs(u64::from(fallos.min(5)) * 2));
+                }
             }
-            archivo.write_all(&buf[..n]).map_err(disco)?;
-            hash.update(&buf[..n]);
-            hecho += n as u64;
-            progreso(hecho, total);
         }
     }
+    let Descarga { mut archivo, hash, .. } = d;
     archivo.flush().map_err(disco)?;
     let obtenido: String = hash.finalize().iter().map(|b| format!("{b:02x}")).collect();
     if !sha256.is_empty() && !obtenido.eq_ignore_ascii_case(sha256.trim()) {
@@ -89,6 +94,61 @@ fn descargar_pedazos(urls: &[String], sha256: &str, total: u64, destino: &Path, 
         return Err("La descarga llegó dañada (no coincide su huella). Inténtalo de nuevo.".to_string());
     }
     Ok(())
+}
+
+struct Descarga {
+    archivo: fs::File,
+    hash: Sha256,
+    buf: Vec<u8>,
+    hecho: u64,
+    total: u64,
+}
+
+impl Descarga {
+    /// Baja un pedazo desde el byte `en_pedazo` (pidiendo solo lo que falta con `Range`).
+    fn pedazo(&mut self, url: &str, en_pedazo: &mut u64, progreso: &mut impl FnMut(u64, u64)) -> Result<(), String> {
+        let mut pedido = agente().get(url);
+        if *en_pedazo > 0 {
+            pedido = pedido.set("Range", &format!("bytes={}-", *en_pedazo));
+        }
+        let resp = pedido
+            .call()
+            .map_err(|_| "No se pudo descargar. Revisa tu conexión a internet e inténtalo de nuevo.".to_string())?;
+        // El servidor no aceptó continuar: manda todo desde el principio, y se salta lo que ya está.
+        let mut saltar = if *en_pedazo > 0 && resp.status() != 206 { *en_pedazo } else { 0 };
+        let largo = resp.header("Content-Length").and_then(|l| l.parse::<u64>().ok());
+        if self.total == 0 && *en_pedazo == 0 {
+            self.total = largo.unwrap_or(0);
+        }
+        // Dónde debe terminar este pedazo, para notar si la conexión se cerró antes de tiempo.
+        let fin = largo.map(|l| if saltar > 0 || *en_pedazo == 0 { l } else { *en_pedazo + l });
+        let mut lector = resp.into_reader();
+        loop {
+            let n = lector
+                .read(&mut self.buf)
+                .map_err(|_| "La descarga se interrumpió. Inténtalo de nuevo.".to_string())?;
+            if n == 0 {
+                if fin.is_some_and(|f| *en_pedazo < f) {
+                    return Err("La descarga se interrumpió. Inténtalo de nuevo.".to_string());
+                }
+                return Ok(());
+            }
+            let mut trozo = &self.buf[..n];
+            if saltar > 0 {
+                let s = saltar.min(n as u64) as usize;
+                saltar -= s as u64;
+                trozo = &trozo[s..];
+            }
+            if trozo.is_empty() {
+                continue;
+            }
+            self.archivo.write_all(trozo).map_err(disco)?;
+            self.hash.update(trozo);
+            self.hecho += trozo.len() as u64;
+            *en_pedazo += trozo.len() as u64;
+            progreso(self.hecho, self.total);
+        }
+    }
 }
 
 /// Error al escribir en el disco, dicho para cualquier persona.

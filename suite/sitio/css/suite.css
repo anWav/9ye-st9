@@ -22,6 +22,31 @@
   text-overflow: ellipsis;
 }
 
+/* Botón Recargar, junto a "Buscar actualizaciones" */
+.barra__recargar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 24px;
+  border: 0;
+  border-left: 1px solid var(--linea);
+  background: transparent;
+  color: var(--tinta);
+  font-family: var(--fuente-boton);
+  font-size: 11px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background .25s ease;
+}
+
+.barra__recargar svg { width: 16px; height: 16px; flex-shrink: 0; }
+.barra__recargar:hover { background: var(--resalte); }
+
+@media (max-width: 760px) {
+  .barra__recargar span { display: none; }
+}
+
 button.barra__cuenta {
   border: 0;
   cursor: pointer;
@@ -124,6 +149,12 @@ button.catalogo-descarga__opcion:hover { background: var(--tinta); color: var(--
 .suite-accion .suite-error { margin-left: 10px; flex: 1; }
 .suite-accion__texto { cursor: pointer; }
 .suite-accion__texto:hover { color: var(--tinta); }
+
+/* Programas sin instalar: en blanco y negro (los instalados quedan a color) */
+.herramienta--sin-instalar .herramienta__titulo { filter: grayscale(1); }
+.herramienta--sin-instalar .herramienta__titulo p { color: var(--gris); }
+.herramienta--sin-instalar:hover { background: rgba(255, 255, 255, .04); }
+.herramienta--sin-instalar:hover .herramienta__abrir { color: var(--tinta); }
 
 /* Versión nueva de Abyss Suite */
 .suite-nueva {

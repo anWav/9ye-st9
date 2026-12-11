@@ -23,14 +23,12 @@ CARPETAS = ["css/fuentes", "js/secciones/programas", "img/abyss", "img/programas
 
 
 def main() -> None:
-    if SITIO.exists():
-        shutil.rmtree(SITIO)
     for ruta in ARCHIVOS:
         destino = SITIO / ruta
         destino.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ABYSS / ruta, destino)
     for carpeta in CARPETAS:
-        shutil.copytree(ABYSS / carpeta, SITIO / carpeta,
+        shutil.copytree(ABYSS / carpeta, SITIO / carpeta, dirs_exist_ok=True,
                         ignore=shutil.ignore_patterns("ilustracion.*"))
     total = sum(1 for f in SITIO.rglob("*") if f.is_file())
     print(f"suite/sitio: {total} archivos copiados desde {ABYSS}")

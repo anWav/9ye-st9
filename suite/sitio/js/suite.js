@@ -128,10 +128,12 @@
 
   /* 3. VISTAS ============================================== */
 
-  // Inicio: bienvenida, aviso de Abyss Suite nueva y una tarjeta por programa
+  // Inicio: bienvenida, aviso de Abyss Suite nueva y una tarjeta por programa.
+  // Instalado: la tarjeta va a color y al tocarla abre el programa.
+  // Sin instalar: va en blanco y negro y lleva a su página para instalarlo.
   function vistaInicio() {
     const bloques = PROGRAMAS.map((p) => `
-      <a class="herramienta" href="#${p.id}" style="--acento:${p.acento}">
+      <a class="herramienta" href="#${p.id}" data-tarjeta="${p.id}" style="--acento:${p.acento}">
         <header class="herramienta__arriba">
           <span>${p.categoria}</span>
           <span data-parte="estado" data-id="${p.id}">${p.estado}</span>
@@ -242,6 +244,7 @@
       const error = t?.fase === "error" ? `<em class="suite-error">${textoError(t.mensaje)}</em>` : "";
       if (a === "ver") return `<span>Ver</span> <span aria-hidden="true">↗</span>`;
       if (a === "proximamente") return `<span>Próximamente</span>${error}`;
+      if (a === "instalar") return `<span>Ver e instalar</span>${error} <span aria-hidden="true">↗</span>`;
       return `<span class="suite-accion__texto" data-accion="${a}">${TEXTO_ACCION[a]}</span>${error} <span aria-hidden="true">↗</span>`;
     },
 
@@ -338,6 +341,9 @@
   let avisoVisto = null, avisoOculto = false, avisoReloj = 0;
 
   function actualizarPartes() {
+    document.querySelectorAll("[data-tarjeta]").forEach((el) => {
+      el.classList.toggle("herramienta--sin-instalar", enPrograma && !E.programas?.[el.dataset.tarjeta]?.instalada);
+    });
     document.querySelectorAll("[data-parte]").forEach((el) => {
       const hacerParte = PARTES[el.dataset.parte];
       if (!hacerParte) return;
@@ -393,6 +399,14 @@
       if (accion === "proximamente") return;
       return hacer(id, accion);
     }
+    // Tarjeta del inicio de un programa instalado: lo abre (sin instalar, lleva a su página)
+    const tarjeta = e.target.closest("[data-tarjeta]");
+    if (tarjeta && enPrograma && E.programas?.[tarjeta.dataset.tarjeta]?.instalada) {
+      e.preventDefault();
+      const t = E.programas[tarjeta.dataset.tarjeta].tarea;
+      if (!t || t.fase === "error") hacer(tarjeta.dataset.tarjeta, "abrir");
+      return;
+    }
     // Dentro del programa, los enlaces a otras páginas se abren en el navegador
     const enlace = e.target.closest("a[href]");
     if (enlace && enPrograma) {
@@ -405,6 +419,20 @@
   });
 
   $("#buscar").addEventListener("click", () => enviar("buscar"));
+
+  // Recargar: vuelve a cargar la página (con los últimos cambios) y la lista de programas.
+  // Lo que se esté descargando sigue: eso lo hace el programa, no la página.
+  function recargar() {
+    enviar("buscar");
+    location.reload();
+  }
+  $("#recargar").addEventListener("click", recargar);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "F5" || (e.ctrlKey && e.key.toLowerCase() === "r")) {
+      e.preventDefault();
+      recargar();
+    }
+  });
 
   const aviso = $("#aviso");
   let porDesinstalar = null;
