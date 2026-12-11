@@ -22,7 +22,7 @@ registrarPrograma("crabting", {
       { icono: "navegador", texto: "Navegador", enlace: "web.html#crabting" }, // su página en Abyss Web
       { icono: "instalar", texto: "Abyss Suite", enlace: "#abyss-suite" },
     ],
-    nota: `Versión ${versionPrograma("crabting")} · Gratis`,
+    nota: `Versión ${versionPrograma("crabting")}`,
   },
 
   // Capturas hechas en Crabting con clips propios de Abyss

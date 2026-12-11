@@ -1,6 +1,6 @@
 [package]
 name = "abyss-suite"
-version = "0.3.4"
+version = "26.12.1"
 edition = "2021"
 description = "Abyss Suite: instala, abre y actualiza los programas de Abyss."
 license = "MIT OR Apache-2.0"

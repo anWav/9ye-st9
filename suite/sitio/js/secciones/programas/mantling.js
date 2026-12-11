@@ -22,7 +22,7 @@ registrarPrograma("mantling", {
       { icono: "navegador", texto: "Navegador", enlace: "web.html#mantling" }, // su página en Abyss Web
       { icono: "instalar", texto: "Abyss Suite", enlace: "#abyss-suite" },
     ],
-    nota: `Versión ${versionPrograma("mantling")} · Gratis`,
+    nota: `Versión ${versionPrograma("mantling")}`,
   },
 
   // Capturas hechas en Mantling con dibujos propios de Abyss

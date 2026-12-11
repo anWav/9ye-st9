@@ -22,7 +22,7 @@ registrarPrograma("jellyon", {
       { icono: "navegador", texto: "Navegador", enlace: "web.html#jellyon" }, // su página en Abyss Web
       { icono: "instalar", texto: "Abyss Suite", enlace: "#abyss-suite" },
     ],
-    nota: `Versión ${versionPrograma("jellyon")} · Gratis`,
+    nota: `Versión ${versionPrograma("jellyon")}`,
   },
 
   // Capturas hechas en Jellyon con animaciones propias de Abyss

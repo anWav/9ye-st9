@@ -17,6 +17,11 @@ Código de **Abyss Suite** (el lanzador de escritorio de Abyss) y las versiones 
 - **Releases**: cada programa de Windows se publica como un Release con la etiqueta
   `<programa>-v<versión>` (por ejemplo `pholfing-v0.1.0`) y un `.zip` adjunto.
 
+## Versiones
+Van por fecha: `año.mes.número` (por ejemplo `26.12.1` = 2026, diciembre, primera versión del
+mes; la siguiente de ese mes es `26.12.2`). Abyss Suite y cada programa llevan la suya. Lo que se
+instaló como `0.1.0` cuenta como `26.12.1` (ver `VERSIONES_VIEJAS` en `js/suite.js` de la página).
+
 ## Publicar una versión nueva de un programa
 1. Crear un Release en GitHub con la etiqueta `<programa>-v<versión>` y adjuntar el `.zip`.
 2. Partir el `.zip` en pedazos de 20 MB en `suite/descargas/` de la página

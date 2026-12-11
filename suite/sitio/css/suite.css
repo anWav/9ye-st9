@@ -150,6 +150,41 @@ button.catalogo-descarga__opcion:hover { background: var(--tinta); color: var(--
 .suite-accion__texto { cursor: pointer; }
 .suite-accion__texto:hover { color: var(--tinta); }
 
+/* Inicio: programas instalados arriba y los demás abajo, cada grupo con su título */
+.suite-grupo[hidden] { display: none; }
+
+.suite-grupo__titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 20px var(--margen);
+  border-bottom: 1px solid var(--linea);
+  line-height: 1;
+  font-family: var(--fuente-boton);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--tinta);
+}
+
+/* El segundo grupo dibuja la línea completa de arriba (la fila de tarjetas de arriba
+   puede no llenar todo el ancho, y entonces su borde de abajo queda cortado) */
+.suite-grupo + .suite-grupo .suite-grupo__titulo {
+  margin-top: -1px;
+  border-top: 1px solid var(--linea);
+}
+
+.suite-grupo__titulo [data-cuenta] {
+  padding: 4px 7px 3px;
+  line-height: 1;
+  border: 1px solid var(--linea);
+  font-size: 10px;
+  letter-spacing: .1em;
+  color: var(--gris);
+}
+
 /* Programas sin instalar: en blanco y negro (los instalados quedan a color) */
 .herramienta--sin-instalar .herramienta__titulo { filter: grayscale(1); }
 .herramienta--sin-instalar .herramienta__titulo p { color: var(--gris); }

@@ -22,7 +22,7 @@ registrarPrograma("sealroom", {
       { icono: "navegador", texto: "Navegador", enlace: "web.html#sealroom" }, // su página en Abyss Web
       { icono: "instalar", texto: "Abyss Suite", enlace: "#abyss-suite" },
     ],
-    nota: `Versión ${versionPrograma("sealroom")} · Gratis`,
+    nota: `Versión ${versionPrograma("sealroom")}`,
   },
 
   // Capturas hechas en Sealroom con imágenes propias de Abyss

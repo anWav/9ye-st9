@@ -22,7 +22,7 @@ registrarPrograma("pholfing", {
       { icono: "navegador", texto: "Navegador", enlace: "web.html#pholfing" }, // su página en Abyss Web
       { icono: "instalar", texto: "Abyss Suite", enlace: "#abyss-suite" },
     ],
-    nota: `Versión ${versionPrograma("pholfing")} · Gratis`,
+    nota: `Versión ${versionPrograma("pholfing")}`,
   },
 
   fotos: [

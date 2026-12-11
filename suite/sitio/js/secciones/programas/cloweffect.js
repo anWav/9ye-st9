@@ -22,7 +22,7 @@ registrarPrograma("cloweffect", {
       { icono: "navegador", texto: "Navegador", enlace: "web.html#cloweffect" }, // su página en Abyss Web
       { icono: "instalar", texto: "Abyss Suite", enlace: "#abyss-suite" },
     ],
-    nota: `Versión ${versionPrograma("cloweffect")} · Gratis`,
+    nota: `Versión ${versionPrograma("cloweffect")}`,
   },
 
   // Capturas hechas en Cloweffect con composiciones propias de Abyss

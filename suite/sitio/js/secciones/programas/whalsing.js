@@ -22,7 +22,7 @@ registrarPrograma("whalsing", {
       { icono: "navegador", texto: "Navegador", enlace: "web.html#whalsing" }, // su página en Abyss Web
       { icono: "instalar", texto: "Abyss Suite", enlace: "#abyss-suite" },
     ],
-    nota: `Versión ${versionPrograma("whalsing")} · Gratis`,
+    nota: `Versión ${versionPrograma("whalsing")}`,
   },
 
   // Capturas hechas en Whalsing con una canción propia de Abyss

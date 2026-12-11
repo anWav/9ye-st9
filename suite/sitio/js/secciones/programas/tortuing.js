@@ -22,7 +22,7 @@ registrarPrograma("tortuing", {
       { icono: "navegador", texto: "Navegador", enlace: "web.html#tortuing" }, // su página en Abyss Web
       { icono: "instalar", texto: "Abyss Suite", enlace: "#abyss-suite" },
     ],
-    nota: `Versión ${versionPrograma("tortuing")} · Gratis`,
+    nota: `Versión ${versionPrograma("tortuing")}`,
   },
 
   // Capturas hechas en Tortuing con contenido propio de Abyss

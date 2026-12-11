@@ -22,7 +22,7 @@ registrarPrograma("octoking", {
       { icono: "navegador", texto: "Navegador", enlace: "web.html#octoking" }, // su página en Abyss Web
       { icono: "instalar", texto: "Abyss Suite", enlace: "#abyss-suite" },
     ],
-    nota: `Versión ${versionPrograma("octoking")} · Gratis`,
+    nota: `Versión ${versionPrograma("octoking")}`,
   },
 
   // Capturas hechas en Octoking con ilustraciones propias de Abyss
