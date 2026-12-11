@@ -254,6 +254,15 @@
   grid-template-columns: repeat(3, 1fr);
 }
 
+/* Línea de abajo de lado a lado: si la última fila no se llena (por ejemplo 7 tarjetas en
+   3 columnas), el borde de sus tarjetas queda cortado; esta línea lo completa encima. */
+.catalogo-fichas::after {
+  content: "";
+  grid-column: 1 / -1;
+  margin-top: -1px;
+  border-top: 1px solid var(--linea);
+}
+
 .catalogo-ficha {
   display: flex;
   flex-direction: column;

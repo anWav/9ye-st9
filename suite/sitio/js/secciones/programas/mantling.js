@@ -16,7 +16,7 @@ registrarPrograma("mantling", {
   // Rectángulo de acceso (mismo diseño que la descarga de Abyss Suite)
   acceso: {
     titulo: "Usa Mantling",
-    texto: "Ábrelo ahora en tu navegador, sin instalar nada. Pronto también estará en Abyss Suite para Windows.",
+    texto: "Ábrelo ahora en tu navegador, sin instalar nada, o instálalo en Windows con Abyss Suite.",
     encabezado: "Elige cómo usar",
     opciones: [
       { icono: "navegador", texto: "Navegador", enlace: "web.html#mantling" }, // su página en Abyss Web
@@ -75,7 +75,7 @@ registrarPrograma("mantling", {
     ["Tipo", "Dibujo técnico y diseño asistido (CAD)"],
     ["Categoría", "Arquitectura e ingeniería"],
     ["Versión", versionPrograma("mantling")],
-    ["Disponible en", "Navegador · Windows próximamente"],
+    ["Disponible en", "Navegador · Windows (Abyss Suite)"],
     ["Abre", "DWG, DXF y más"],
     ["Exporta", "DWG, DXF, PDF, SVG y PNG"],
   ],
