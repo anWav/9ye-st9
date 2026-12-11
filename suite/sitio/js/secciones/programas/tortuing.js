@@ -16,7 +16,7 @@ registrarPrograma("tortuing", {
   // Rectángulo de acceso (mismo diseño que la descarga de Abyss Suite)
   acceso: {
     titulo: "Usa Tortuing",
-    texto: "Ábrelo ahora en tu navegador, sin instalar nada. Pronto también estará en Abyss Suite para Windows.",
+    texto: "Ábrelo ahora en tu navegador, sin instalar nada, o instálalo en Windows con Abyss Suite.",
     encabezado: "Elige cómo usar",
     opciones: [
       { icono: "navegador", texto: "Navegador", enlace: "web.html#tortuing" }, // su página en Abyss Web
@@ -75,7 +75,7 @@ registrarPrograma("tortuing", {
     ["Tipo", "Maquetación y diseño editorial"],
     ["Categoría", "Imagen y diseño"],
     ["Versión", versionPrograma("tortuing")],
-    ["Disponible en", "Navegador · Windows próximamente"],
+    ["Disponible en", "Navegador · Windows (Abyss Suite)"],
     ["Abre", "Documentos de Tortuing, IDML, INDD y más"],
     ["Exporta", "PDF (PDF/X-4, PDF/A), PNG, EPUB, PPTX e IDML"],
   ],
