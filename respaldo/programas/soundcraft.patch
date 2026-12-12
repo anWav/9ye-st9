@@ -2009,7 +2009,7 @@ literal 0
 HcmV?d00001
 
 diff --git a/apps/soundcraft/build.rs b/apps/soundcraft/build.rs
-index e893ae29..3ccf608b 100644
+index e893ae29..9e4fe741 100644
 --- a/apps/soundcraft/build.rs
 +++ b/apps/soundcraft/build.rs
 @@ -6,7 +6,7 @@
@@ -2021,20 +2021,23 @@ index e893ae29..3ccf608b 100644
  //! `ProductVersion` (the Launcher checks that field, not FileVersion). An unset, empty or `stable`
  //! channel is the stable build; anything else is a build error.
  
-@@ -55,10 +55,10 @@ fn main() {
+@@ -55,11 +55,11 @@ fn main() {
      }
      let mut res = winresource::WindowsResource::new();
      res.set_icon(build_channel::windows_icon_path(nightly))
 -        .set("ProductName", if nightly { "SoundCraft Nightly" } else { "SoundCraft" })
 -        .set("FileDescription", if nightly { "SoundCraft Nightly digital audio workstation" } else { "SoundCraft digital audio workstation" })
-+        .set("ProductName", if nightly { "Whalsing Nightly" } else { "Whalsing" })
-+        .set("FileDescription", if nightly { "Whalsing Nightly digital audio workstation" } else { "Whalsing digital audio workstation" })
-         .set("CompanyName", "Learning Machines LLC")
+-        .set("CompanyName", "Learning Machines LLC")
 -        .set("LegalCopyright", "Copyright (c) the SoundCraft authors. MIT OR Apache-2.0.")
-+        .set("LegalCopyright", "Copyright (c) the Whalsing authors. MIT OR Apache-2.0.")
-         .set("OriginalFilename", "soundcraft.exe")
+-        .set("OriginalFilename", "soundcraft.exe")
++        .set("ProductName", "Whalsing")
++        .set("FileDescription", "Whalsing, estudio de audio de Abyss")
++        .set("CompanyName", "Abyss")
++        .set("LegalCopyright", "Basado en SoundCraft (c) sus autores. MIT OR Apache-2.0.")
++        .set("OriginalFilename", "Whalsing.exe")
          .set("InternalName", "soundcraft");
      if nightly {
+         // The Launcher verifies the PE ProductVersion against the exact feed identity, not FileVersion.
 diff --git a/apps/soundcraft/src/config.rs b/apps/soundcraft/src/config.rs
 index 018989df..58d6707e 100644
 --- a/apps/soundcraft/src/config.rs
@@ -58723,7 +58726,7 @@ index 5c8cd414..9f45f390 100644
      Spanish,
      #[serde(rename = "zh-Hans")]
 diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
-index d3413044..196d48a6 100644
+index d3413044..3d3d81e1 100644
 --- a/crates/ui-egui/src/menus.rs
 +++ b/crates/ui-egui/src/menus.rs
 @@ -27,7 +27,7 @@ pub const UI_COMMANDS: &[(&str, &str, &str, Option<&str>)] = &[
@@ -58765,12 +58768,15 @@ index d3413044..196d48a6 100644
  const MENU_WINDOWS: &[(&str, &str)] = &[
      ("Setup > Appearance", "window.ui_customization"),
      ("File > Import > Session Data...", "file.import_aaf"),
-@@ -695,7 +695,7 @@ pub fn run_ui_command(app: &mut SoundApp, id: &str, p: &Value) -> Option<Result<
+@@ -694,8 +694,9 @@ pub fn run_ui_command(app: &mut SoundApp, id: &str, p: &Value) -> Option<Result<
+         "app.checkForUpdates" | "help.checkForUpdates" => {
              // A Nightly launch has no in-app updater, so say where its updates come from instead of
              // reporting a check that will never run.
-             if !app.update_services_allowed() {
+-            if !app.update_services_allowed() {
 -                let message = "SoundCraft Nightly is updated by ArtCraft Launcher; this build has no update check".to_owned();
-+                let message = "Whalsing Nightly is updated by ArtCraft Launcher; this build has no update check".to_owned();
++            // Abyss: Whalsing lo actualiza Abyss Suite; aquí nunca se busca.
++            {
++                let message = "Las actualizaciones de Whalsing las instala Abyss Suite.".to_owned();
                  app.ui.status = message.clone();
                  return Some(Err(message));
              }
@@ -58978,6 +58984,21 @@ index df45e2ca..64dbdc18 100644
      ctx.all_styles_mut(|s| {
          s.visuals = v.clone();
          s.spacing.item_spacing = egui::vec2(6.0, 4.0);
+diff --git a/crates/ui-egui/src/updates_ui.rs b/crates/ui-egui/src/updates_ui.rs
+index bdced4e9..7dca93b4 100644
+--- a/crates/ui-egui/src/updates_ui.rs
++++ b/crates/ui-egui/src/updates_ui.rs
+@@ -53,7 +53,9 @@ impl SoundApp {
+     /// Whether the app asks for a newer release when it starts (off until the desktop app turns it on).
+     #[cfg(not(target_arch = "wasm32"))]
+     pub fn set_startup_update_check(&mut self, on: bool) {
+-        self.updates_rt.startup_check = on;
++        // Abyss: Whalsing no busca actualizaciones por su cuenta; las instala Abyss Suite.
++        let _ = on;
++        self.updates_rt.startup_check = false;
+     }
+ 
+     /// Starts the helper of an update that waits for the app to close. Call it when the exit is certain.
 diff --git a/crates/ui-egui/src/widgets.rs b/crates/ui-egui/src/widgets.rs
 index bfb20c4e..55c9f427 100644
 --- a/crates/ui-egui/src/widgets.rs

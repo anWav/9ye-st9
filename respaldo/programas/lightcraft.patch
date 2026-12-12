@@ -2339,25 +2339,28 @@ index 3a02399a7..5f49ce566 100644
  // WebAssembly.Module and the storage backend kind; the module then takes over `onmessage`.
  import init, { worker_main } from "./lightcraft_web.js";
 diff --git a/apps/lightcraft/build.rs b/apps/lightcraft/build.rs
-index 4e93816eb..7b11eb9c8 100644
+index 4e93816eb..dc6edbac5 100644
 --- a/apps/lightcraft/build.rs
 +++ b/apps/lightcraft/build.rs
-@@ -56,12 +56,12 @@ fn main() {
+@@ -56,13 +56,14 @@ fn main() {
      }
      let mut res = winresource::WindowsResource::new();
      res.set_icon(build_channel::windows_icon_path(nightly))
 -        .set("ProductName", if nightly { "LightCraft Nightly" } else { "LightCraft" })
-+        .set("ProductName", if nightly { "Sealroom Nightly" } else { "Sealroom" })
++        .set("ProductName", "Sealroom")
          .set(
              "FileDescription",
 -            if nightly { "LightCraft Nightly photo library and raw developer" } else { "LightCraft photo library and raw developer" },
-+            if nightly { "Sealroom Nightly photo library and raw developer" } else { "Sealroom photo library and raw developer" },
++            "Sealroom, revelado de fotos de Abyss",
          )
 -        .set("LegalCopyright", "Copyright (c) the LightCraft authors. MIT OR Apache-2.0.")
-+        .set("LegalCopyright", "Copyright (c) the Sealroom authors. MIT OR Apache-2.0.")
-         .set("OriginalFilename", "lightcraft.exe")
+-        .set("OriginalFilename", "lightcraft.exe")
++        .set("CompanyName", "Abyss")
++        .set("LegalCopyright", "Basado en LightCraft (c) sus autores. MIT OR Apache-2.0.")
++        .set("OriginalFilename", "Sealroom.exe")
          .set("InternalName", "lightcraft");
      if nightly {
+         // The Launcher verifies the PE ProductVersion against the exact feed identity, not FileVersion.
 diff --git a/apps/lightcraft/src/appkit_defaults.rs b/apps/lightcraft/src/appkit_defaults.rs
 index b2df33a11..50d8208b7 100644
 --- a/apps/lightcraft/src/appkit_defaults.rs
@@ -102655,10 +102658,21 @@ index 8b0f42516..cbf17a010 100644
      );
  }
 diff --git a/crates/ui-egui/src/dialogs/updates_ui.rs b/crates/ui-egui/src/dialogs/updates_ui.rs
-index 409b3d482..43b07ef4c 100644
+index 409b3d482..c401a8dad 100644
 --- a/crates/ui-egui/src/dialogs/updates_ui.rs
 +++ b/crates/ui-egui/src/dialogs/updates_ui.rs
-@@ -95,7 +95,7 @@ pub(crate) fn check(app: &mut LightcraftApp) -> Result<Value, String> {
+@@ -62,7 +62,9 @@ impl LightcraftApp {
+     /// Whether the app asks for a newer release when it starts (off until the desktop app turns it on).
+     #[cfg(not(target_arch = "wasm32"))]
+     pub fn set_startup_update_check(&mut self, on: bool) {
+-        self.updates_rt.startup_check = on;
++        // Abyss: Sealroom no busca actualizaciones por su cuenta; las instala Abyss Suite.
++        let _ = on;
++        self.updates_rt.startup_check = false;
+     }
+ 
+     /// Starts the helper of a ready update, which installs it once the process has exited. Call it
+@@ -95,7 +97,7 @@ pub(crate) fn check(app: &mut LightcraftApp) -> Result<Value, String> {
      {
          if crate::channel::is_nightly() {
              // Also keeps a command-palette or shortcut invocation from asking the stable feed.
@@ -102667,7 +102681,7 @@ index 409b3d482..43b07ef4c 100644
          }
          app.updates_rt.check_requested = true;
          if let Some(ctx) = &app.updates_rt.repaint {
-@@ -156,7 +156,7 @@ fn show_result(ctx: &egui::Context, status: &Status) -> CheckResultResponse {
+@@ -156,7 +158,7 @@ fn show_result(ctx: &egui::Context, status: &Status) -> CheckResultResponse {
      let mut answer = CheckResultResponse::None;
      crate::dialogs::host_ui(ctx, egui::Id::unique("lightcraft.updates.host"), |ui| {
          let (output, record) = craft::ui::runtime::inspect::record(ui, egui::Id::unique("lightcraft.updates.inspect"), |ui| {
@@ -102676,7 +102690,7 @@ index 409b3d482..43b07ef4c 100644
                  .id_salt("lightcraft.updates.result")
                  .opened(Bind::given(true))
                  .buttons(buttons)
-@@ -345,7 +345,7 @@ fn show_web_result(ctx: &egui::Context, message: Option<&str>) -> bool {
+@@ -345,7 +347,7 @@ fn show_web_result(ctx: &egui::Context, message: Option<&str>) -> bool {
              enabled: true,
              primary: true,
          }];
@@ -102685,7 +102699,7 @@ index 409b3d482..43b07ef4c 100644
              .id_salt("lightcraft.updates.web")
              .opened(Bind::given(true))
              .footer(|ui, _| {
-@@ -425,7 +425,7 @@ mod tests {
+@@ -425,7 +427,7 @@ mod tests {
          let release = craft_update::Release {
              tag: "v99.0.0".into(),
              version: craft_update::parse_version("99.0.0"),
@@ -103022,7 +103036,7 @@ index a9f4e0aa4..09c79f2c3 100644
          match app.session.catalog.photo(id).map(|ph| (ph.file_name.clone(), ph.source.clone())) {
              Some((name, lightcraft_engine::catalog::Source::File { path })) => match lightcraft_engine::open_path::openable(&path, &name) {
 diff --git a/crates/ui-egui/src/menus/menubar.rs b/crates/ui-egui/src/menus/menubar.rs
-index 878854a90..de522a630 100644
+index 878854a90..71348c090 100644
 --- a/crates/ui-egui/src/menus/menubar.rs
 +++ b/crates/ui-egui/src/menus/menubar.rs
 @@ -121,7 +121,7 @@ pub fn native_menu_structure(bar: &[(String, Vec<MenuNode>)], keymap: &crate::sh
@@ -103034,7 +103048,17 @@ index 878854a90..de522a630 100644
  
  /// Order and grouping per menu: command ids, `---` separators and `@Submenu` placeholders. Every
  /// command with a menu path has a slot here, or its submenu does (a test checks it); an entry left
-@@ -465,7 +465,7 @@ pub(crate) fn in_normal_album(app: &LightcraftApp) -> bool {
+@@ -441,7 +441,8 @@ pub(crate) fn selection_deleted(app: &LightcraftApp) -> bool {
+ fn host_supports(app: &LightcraftApp, id: &str) -> bool {
+     match id {
+         // Nightly is updated by the ArtCraft Launcher: the Help item would query the stable feed.
+-        "app.checkForUpdates" => !crate::channel::is_nightly(),
++        // Abyss: Sealroom lo actualiza Abyss Suite, así que no hay "Buscar actualizaciones".
++        "app.checkForUpdates" => false,
+         "app.newLibrary" | "app.openLibrary" => app.services.picker.is_some() || app.services.pick_folder.is_some(),
+         "file.importLightroom" => app.services.picker.is_some() || app.services.pick_lightroom_catalog.is_some(),
+         "file.backupLibrary" => app.services.backup_library.is_some(),
+@@ -465,7 +466,7 @@ pub(crate) fn in_normal_album(app: &LightcraftApp) -> bool {
  }
  
  /// The Map view's commands, under Window ▸ Map's panel toggles (Lightroom Classic has a Map module

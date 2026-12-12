@@ -1328,23 +1328,61 @@ index 088de3d2e..be6f654c4 100644
        }
        throw e;
      }
+diff --git a/apps/filmcraft/Cargo.toml b/apps/filmcraft/Cargo.toml
+index db1f2decf..70b225837 100644
+--- a/apps/filmcraft/Cargo.toml
++++ b/apps/filmcraft/Cargo.toml
+@@ -44,7 +44,7 @@ chrono = { workspace = true, features = ["clock"] }
+ objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSProcessInfo", "NSString", "NSArray"] }
+ 
+ # Icon + VERSIONINFO for filmcraft.exe (build.rs); only needed when building on Windows.
+-[target.'cfg(windows)'.build-dependencies]
++[build-dependencies]
+ winresource = "0.1"
+ 
+ [target.'cfg(windows)'.dependencies]
 diff --git a/apps/filmcraft/build.rs b/apps/filmcraft/build.rs
-index aa5863c86..d41ab28ca 100644
+index aa5863c86..0ae0c25fe 100644
 --- a/apps/filmcraft/build.rs
 +++ b/apps/filmcraft/build.rs
-@@ -71,9 +71,9 @@ mod windows {
+@@ -66,15 +66,16 @@ fn main() {
+     windows::embed_resources(nightly, &built_version);
+ }
+ 
+-#[cfg(windows)]
++// Abyss: también al compilar para Windows desde Linux (winresource usa windres de MinGW).
+ mod windows {
      pub fn embed_resources(nightly: bool, version: &str) {
          let mut res = winresource::WindowsResource::new();
          res.set_icon(super::build_channel::windows_icon_path(nightly))
 -            .set("ProductName", if nightly { "FilmCraft Nightly" } else { "FilmCraft" })
 -            .set("FileDescription", if nightly { "FilmCraft Nightly video editor" } else { "FilmCraft video editor" })
 -            .set("LegalCopyright", "Copyright (c) the FilmCraft contributors. MIT OR Apache-2.0.")
-+            .set("ProductName", if nightly { "Crabting Nightly" } else { "Crabting" })
-+            .set("FileDescription", if nightly { "Crabting Nightly video editor" } else { "Crabting video editor" })
-+            .set("LegalCopyright", "Copyright (c) the Crabting contributors. MIT OR Apache-2.0.")
-             .set("OriginalFilename", "filmcraft.exe")
+-            .set("OriginalFilename", "filmcraft.exe")
++            .set("ProductName", "Crabting")
++            .set("FileDescription", "Crabting, editor de video de Abyss")
++            .set("CompanyName", "Abyss")
++            .set("LegalCopyright", "Basado en FilmCraft (c) sus autores. MIT OR Apache-2.0.")
++            .set("OriginalFilename", "Crabting.exe")
              .set("InternalName", "filmcraft");
          if nightly {
+             // The Launcher verifies the PE ProductVersion against the exact feed identity, not FileVersion.
+@@ -89,15 +90,3 @@ mod windows {
+     }
+ }
+ 
+-/// Cross-compiling for Windows from macOS or Linux: `winresource` is not available on this host.
+-#[cfg(not(windows))]
+-mod windows {
+-    pub fn embed_resources(_nightly: bool, _version: &str) {
+-        // The release and nightly builds require the icon and the PE `ProductVersion` the Launcher
+-        // verifies, so a cross-build that cannot embed them fails instead of shipping without.
+-        if std::env::var_os("FILMCRAFT_REQUIRE_WINRES").is_some() {
+-            panic!("FILMCRAFT_REQUIRE_WINRES=1 needs a Windows host: a cross-compiled filmcraft.exe has no icon or ProductVersion");
+-        }
+-        println!("cargo:warning=filmcraft.exe built without icon/version resources (cross-compiled from a non-Windows host)");
+-    }
+-}
 diff --git a/apps/filmcraft/src/app_nap.rs b/apps/filmcraft/src/app_nap.rs
 index 064491104..fce9a159f 100644
 --- a/apps/filmcraft/src/app_nap.rs
@@ -113834,7 +113872,7 @@ index 9d4e831de..a0c0a5cf9 100644
          for clash in clashes {
              log::warn!("the {} shortcut clashes with {}: {}", clash.shortcut.portable(), clash.system, clash.resolution);
 diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
-index eb5f9ab8d..d599a9e48 100644
+index eb5f9ab8d..502c3cf12 100644
 --- a/crates/ui-egui/src/menus.rs
 +++ b/crates/ui-egui/src/menus.rs
 @@ -185,15 +185,10 @@ pub const UI_COMMANDS: &[UiCommand] = &[
@@ -113854,6 +113892,15 @@ index eb5f9ab8d..d599a9e48 100644
      uic!("app.keyboardShortcuts", "Keyboard Shortcuts…", ["Edit"], Some("Cmd+Alt+K")),
      uic!("app.settings.general", "General…", ["Edit", "Preferences"], Some("Cmd+,")),
      uic!("app.settings.appearance", "Appearance…", ["Edit", "Preferences"], None),
+@@ -1099,7 +1094,7 @@ fn route(
+             return Ok(Value::Null);
+         }
+         "app.checkForUpdates" => {
+-            let _ = crate::updates_ui::check(app);
++            // Abyss: Crabting lo actualiza Abyss Suite; aquí nunca se busca.
+             return Ok(serde_json::Value::Null);
+         }
+         "app.about" => {
 @@ -1355,7 +1350,7 @@ fn put_clip_names_on_system_clipboard(app: &FilmcraftApp, ctx: &egui::Context) {
  /// holds the clip names Copy put there. `pasted` is the content the platform delivered with the
  /// paste event (the web); elsewhere the clipboard is read here.
@@ -114498,7 +114545,7 @@ index c8f3cffca..af28eb07a 100644
              closed_floating: vec![],
              dock: crate::dock::workspace("Editing"),
 diff --git a/crates/ui-egui/src/updates_ui.rs b/crates/ui-egui/src/updates_ui.rs
-index 87bbb6b46..753d68c9e 100644
+index 87bbb6b46..ebe840cb9 100644
 --- a/crates/ui-egui/src/updates_ui.rs
 +++ b/crates/ui-egui/src/updates_ui.rs
 @@ -56,7 +56,7 @@ pub(crate) fn check_status(v: &Value) -> Result<crate::control_holds::Apply, Str
@@ -114510,7 +114557,18 @@ index 87bbb6b46..753d68c9e 100644
                  html_url: text(available, "url").unwrap_or_default(),
                  ..Default::default()
              };
-@@ -217,7 +217,7 @@ pub(crate) fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui) {
+@@ -110,7 +110,9 @@ impl FilmcraftApp {
+     /// Whether the app asks for a newer release when it starts (off until the desktop app turns it on).
+     #[cfg(not(target_arch = "wasm32"))]
+     pub fn set_startup_update_check(&mut self, on: bool) {
+-        self.updates_rt.startup_check = on;
++        // Abyss: Crabting no busca actualizaciones por su cuenta; las instala Abyss Suite.
++        let _ = on;
++        self.updates_rt.startup_check = false;
+     }
+ 
+     /// Turn the updater off: a Nightly build is updated by ArtCraft Launcher, and offering stable
+@@ -217,7 +219,7 @@ pub(crate) fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui) {
          use craft::ui::sections::{DialogRole, FooterButton};
  
          let mut still_open = true;

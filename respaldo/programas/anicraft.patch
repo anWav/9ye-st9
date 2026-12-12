@@ -114062,6 +114062,24 @@ z4+cvzCMd1#UNAa^>M~aA)vMZ^WaEN=V2h9KLvy=u_|PzYcYq*9&tSD??+^C$w2P~|
 z2xl-!s_d2)_=vW_t@nVnLlio2&ePM}Dn`p8$r;bz=l>hr{o!6Ag*<rx0000<MNUMn
 GLSTYd){5c)
 
+diff --git a/build.rs b/build.rs
+index d213bc7d..0e4e2f15 100644
+--- a/build.rs
++++ b/build.rs
+@@ -135,8 +135,11 @@ fn windows_icon(nightly: bool, built_version: &str) {
+     }
+     let mut res = winresource::WindowsResource::new();
+     res.set_icon(build_channel::windows_icon_path(nightly))
+-        .set("ProductName", if nightly { "AniCraft Nightly" } else { "AniCraft" })
+-        .set("FileDescription", if nightly { "AniCraft Nightly animation studio" } else { "AniCraft 2D vector animation studio" });
++        .set("ProductName", "Jellyon")
++        .set("FileDescription", "Jellyon, animación 2D de Abyss")
++        .set("CompanyName", "Abyss")
++        .set("LegalCopyright", "Basado en AniCraft (c) sus autores. MIT OR Apache-2.0.")
++        .set("OriginalFilename", "Jellyon.exe");
+     if nightly {
+         res.set("ProductVersion", built_version);
+     }
 diff --git a/crates/actions/src/as3/lower.rs b/crates/actions/src/as3/lower.rs
 index 0e86e055..8215bbf4 100644
 --- a/crates/actions/src/as3/lower.rs
@@ -117154,7 +117172,7 @@ index d4ff8ba4..0ce531e7 100644
          let (imported, said) = open_session(Some(&xfl));
          assert!(matches!(said, Opened::Imported(_)), "{said:?}");
 diff --git a/src/menus.rs b/src/menus.rs
-index cba033c4..4c1649ac 100644
+index cba033c4..0bfc78d1 100644
 --- a/src/menus.rs
 +++ b/src/menus.rs
 @@ -7,7 +7,7 @@
@@ -117196,7 +117214,17 @@ index cba033c4..4c1649ac 100644
          // A web page is closed with its tab.
          "File" if platform::OS != Os::Mac && !platform::WEB => {
              ui.separator();
-@@ -859,7 +859,7 @@ pub(crate) fn menu_contents(app: &mut App, ui: &mut egui::Ui, top: &str, cmds: &
+@@ -841,7 +841,8 @@ pub(crate) fn menu_contents(app: &mut App, ui: &mut egui::Ui, top: &str, cmds: &
+                 app.open_guide_search();
+             }
+             ui.separator();
+-            #[cfg(not(target_arch = "wasm32"))]
++            // Abyss: sin "Buscar actualizaciones"; las instala Abyss Suite.
++            #[cfg(any())]
+             if ui_item(ui, tr!("Check for Updates…"), "", None) {
+                 app.updates.check(ui.ctx());
+             }
+@@ -859,7 +860,7 @@ pub(crate) fn menu_contents(app: &mut App, ui: &mut egui::Ui, top: &str, cmds: &
              if ui_item(ui, tr!("Licenses & Notices"), "", None) {
                  app.show_licenses = true;
              }
@@ -117852,7 +117880,7 @@ index ed441ace..a67e555b 100644
      #[test]
      fn the_guides_sample_theme_is_a_good_theme() {
 diff --git a/src/updates.rs b/src/updates.rs
-index 30048d4e..d8a3b57d 100644
+index 30048d4e..c984987a 100644
 --- a/src/updates.rs
 +++ b/src/updates.rs
 @@ -4,7 +4,7 @@
@@ -117873,7 +117901,16 @@ index 30048d4e..d8a3b57d 100644
      }
      if Pins::load_default().choice(APP.id) == Choice::Stable {
          Ok(())
-@@ -72,7 +72,7 @@ pub fn request(&mut self) {
+@@ -65,14 +65,15 @@ pub fn startup(&mut self) {
+ 
+     /// Queue a check from the command-line panel selector.
+     pub fn request(&mut self) {
+-        self.requested = true;
++        // Abyss: las actualizaciones las instala Abyss Suite.
++        self.requested = false;
+     }
+ 
+     /// Start a manual check off the UI thread; repeated requests share the running check.
      pub fn check(&mut self, ctx: &egui::Context) {
          self.check_using(ctx, || {
              let result = stable_choice()
@@ -117882,7 +117919,7 @@ index 30048d4e..d8a3b57d 100644
                  .and_then(|http| craft_update::check_for_update(&APP, &http, VERSION).map_err(|e| e.to_string()));
              let installable = result
                  .as_ref()
-@@ -109,7 +109,7 @@ fn install(&mut self, ctx: &egui::Context, release: Release) {
+@@ -109,7 +110,7 @@ fn install(&mut self, ctx: &egui::Context, release: Release) {
              let install = self_update::current(&APP)
                  .ok_or(tr!("This installation is managed externally. Update it with its package manager or open Releases."))?;
              let platform = Platform::current().ok_or(tr!("No installer is available for this platform."))?;
@@ -117891,7 +117928,7 @@ index 30048d4e..d8a3b57d 100644
              let paths = Paths::for_app(&APP)?;
              self_update::prepare_update(
                  &APP,
-@@ -201,7 +201,7 @@ pub fn show(&mut self, ctx: &egui::Context, safe_to_install: bool) -> bool {
+@@ -201,7 +202,7 @@ pub fn show(&mut self, ctx: &egui::Context, safe_to_install: bool) -> bool {
                  .default_width(440.0)
                  .max_width((ctx.content_rect().width() - 32.0).max(160.0))
                  .show(ctx, |ui| {

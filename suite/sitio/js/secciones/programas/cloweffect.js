@@ -16,7 +16,7 @@ registrarPrograma("cloweffect", {
   // Rectángulo de acceso (mismo diseño que la descarga de Abyss Suite)
   acceso: {
     titulo: "Usa Cloweffect",
-    texto: "Ábrelo ahora en tu navegador, sin instalar nada. Pronto también estará en Abyss Suite para Windows.",
+    texto: "Ábrelo ahora en tu navegador, sin instalar nada, o instálalo en Windows con Abyss Suite.",
     encabezado: "Elige cómo usar",
     opciones: [
       { icono: "navegador", texto: "Navegador", enlace: "web.html#cloweffect" }, // su página en Abyss Web
@@ -75,7 +75,7 @@ registrarPrograma("cloweffect", {
     ["Tipo", "Animación y efectos visuales"],
     ["Categoría", "Video"],
     ["Versión", versionPrograma("cloweffect")],
-    ["Disponible en", "Navegador · Windows próximamente"],
+    ["Disponible en", "Navegador · Windows (Abyss Suite)"],
     ["Abre", "Proyectos de Cloweffect, video, imágenes, PSD, SVG y más"],
     ["Exporta", "MP4 (H.264, HEVC), WebM, ProRes, GIF, PNG y más"],
   ],

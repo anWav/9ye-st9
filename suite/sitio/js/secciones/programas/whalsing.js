@@ -16,7 +16,7 @@ registrarPrograma("whalsing", {
   // Rectángulo de acceso (mismo diseño que la descarga de Abyss Suite)
   acceso: {
     titulo: "Usa Whalsing",
-    texto: "Ábrelo ahora en tu navegador, sin instalar nada. Pronto también estará en Abyss Suite para Windows.",
+    texto: "Ábrelo ahora en tu navegador, sin instalar nada, o instálalo en Windows con Abyss Suite.",
     encabezado: "Elige cómo usar",
     opciones: [
       { icono: "navegador", texto: "Navegador", enlace: "web.html#whalsing" }, // su página en Abyss Web
@@ -75,7 +75,7 @@ registrarPrograma("whalsing", {
     ["Tipo", "Estación de audio digital (DAW)"],
     ["Categoría", "Audio"],
     ["Versión", versionPrograma("whalsing")],
-    ["Disponible en", "Navegador · Windows próximamente"],
+    ["Disponible en", "Navegador · Windows (Abyss Suite)"],
     ["Abre", "Sesiones de Whalsing, WAV, MP3, FLAC, OGG y MIDI"],
     ["Exporta", "WAV, AIFF, FLAC, MP3, AAC, OGG y más"],
   ],

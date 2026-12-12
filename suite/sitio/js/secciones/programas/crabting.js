@@ -16,7 +16,7 @@ registrarPrograma("crabting", {
   // Rectángulo de acceso (mismo diseño que la descarga de Abyss Suite)
   acceso: {
     titulo: "Usa Crabting",
-    texto: "Ábrelo ahora en tu navegador, sin instalar nada. Pronto también estará en Abyss Suite para Windows.",
+    texto: "Ábrelo ahora en tu navegador, sin instalar nada, o instálalo en Windows con Abyss Suite.",
     encabezado: "Elige cómo usar",
     opciones: [
       { icono: "navegador", texto: "Navegador", enlace: "web.html#crabting" }, // su página en Abyss Web
@@ -75,7 +75,7 @@ registrarPrograma("crabting", {
     ["Tipo", "Edición de video"],
     ["Categoría", "Video"],
     ["Versión", versionPrograma("crabting")],
-    ["Disponible en", "Navegador · Windows próximamente"],
+    ["Disponible en", "Navegador · Windows (Abyss Suite)"],
     ["Abre", "MP4, MOV, MKV, WebM, imágenes y audio"],
     ["Exporta", "MP4 (H.264, HEVC), ProRes, GIF, PNG, WAV, MP3 y más"],
   ],

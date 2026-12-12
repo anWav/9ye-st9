@@ -1675,22 +1675,25 @@ index 2d2c154bb..69d4e1f06 100644
  // - job workers: footage files and jobs (Render Queue, analyses, Roto Brush); the worker replies
  //   with JSON messages and rendered files. With `gpu: true` it opens its own WebGPU device and
 diff --git a/apps/effectcraft/build.rs b/apps/effectcraft/build.rs
-index c66cb075b..ed16b31bf 100644
+index c66cb075b..e1b259690 100644
 --- a/apps/effectcraft/build.rs
 +++ b/apps/effectcraft/build.rs
-@@ -67,9 +67,9 @@ fn main() {
+@@ -67,10 +67,11 @@ fn main() {
      }
      let mut res = winresource::WindowsResource::new();
      res.set_icon(build_channel::windows_icon_path(nightly))
 -        .set("ProductName", if nightly { "EffectCraft Nightly" } else { "EffectCraft" })
 -        .set("FileDescription", if nightly { "EffectCraft Nightly motion graphics" } else { "EffectCraft motion graphics and visual effects" })
 -        .set("LegalCopyright", "Copyright (c) 2026 The EffectCraft contributors. MIT OR Apache-2.0.")
-+        .set("ProductName", if nightly { "Cloweffect Nightly" } else { "Cloweffect" })
-+        .set("FileDescription", if nightly { "Cloweffect Nightly motion graphics" } else { "Cloweffect motion graphics and visual effects" })
-+        .set("LegalCopyright", "Copyright (c) 2026 The Cloweffect contributors. MIT OR Apache-2.0.")
-         .set("OriginalFilename", "effectcraft.exe")
+-        .set("OriginalFilename", "effectcraft.exe")
++        .set("ProductName", "Cloweffect")
++        .set("FileDescription", "Cloweffect, animación y efectos de Abyss")
++        .set("CompanyName", "Abyss")
++        .set("LegalCopyright", "Basado en EffectCraft (c) sus autores. MIT OR Apache-2.0.")
++        .set("OriginalFilename", "Cloweffect.exe")
          .set("InternalName", "effectcraft");
      if nightly {
+         // The Launcher checks the PE ProductVersion against the exact feed identity, not FileVersion.
 diff --git a/apps/effectcraft/src/appimage.rs b/apps/effectcraft/src/appimage.rs
 index f353a7515..303029a82 100644
 --- a/apps/effectcraft/src/appimage.rs
@@ -118503,7 +118506,7 @@ index 8195ff67e..27d12714e 100644
      /// Audio panel VU meters.
      pub meter: audio::Meter,
 diff --git a/crates/ui-egui/src/menus/frontend.rs b/crates/ui-egui/src/menus/frontend.rs
-index 5087d3dbf..24ccc0129 100644
+index 5087d3dbf..eadca3fa1 100644
 --- a/crates/ui-egui/src/menus/frontend.rs
 +++ b/crates/ui-egui/src/menus/frontend.rs
 @@ -6,15 +6,15 @@ const COPY_COMMANDS: &[&str] =
@@ -118534,6 +118537,15 @@ index 5087d3dbf..24ccc0129 100644
      } else {
          n(st.clipboard.len(), "layer", "layers")
      }
+@@ -113,7 +113,7 @@ pub fn frontend(app: &mut EffectcraftApp, ctx: &egui::Context, id: &str, p: Valu
+             json!({"path": path})
+         }
+         "app.checkForUpdates" | "help.checkForUpdates" => {
+-            crate::updates_ui::check(app);
++            // Abyss: Cloweffect lo actualiza Abyss Suite; aquí nunca se busca.
+             Value::Null
+         }
+         "app.about" => {
 @@ -643,7 +643,7 @@ pub(super) fn file_dialog(app: &mut EffectcraftApp, id: &str, params: &Value) ->
      };
      let (key, ask) = match id {
@@ -119308,6 +119320,21 @@ index 1fb3d8bad..a2d57dade 100644
      v.hyperlink_color = t.accent;
      v.window_stroke = Stroke::new(1.0, t.field_border);
      v.window_corner_radius = egui::CornerRadius::same(8);
+diff --git a/crates/ui-egui/src/updates_ui.rs b/crates/ui-egui/src/updates_ui.rs
+index 5042503ce..69f05a2bd 100644
+--- a/crates/ui-egui/src/updates_ui.rs
++++ b/crates/ui-egui/src/updates_ui.rs
+@@ -43,7 +43,9 @@ impl EffectcraftApp {
+     /// Whether the app asks for a newer release when it starts (off until the desktop app turns it on).
+     #[cfg(not(target_arch = "wasm32"))]
+     pub fn set_startup_update_check(&mut self, on: bool) {
+-        self.updates_rt.startup_check = on;
++        // Abyss: Cloweffect no busca actualizaciones por su cuenta; las instala Abyss Suite.
++        let _ = on;
++        self.updates_rt.startup_check = false;
+     }
+ }
+ 
 diff --git a/crates/ui-egui/src/widgets.rs b/crates/ui-egui/src/widgets.rs
 index 19d6f05ce..65dfb95fb 100644
 --- a/crates/ui-egui/src/widgets.rs

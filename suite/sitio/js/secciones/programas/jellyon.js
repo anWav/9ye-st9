@@ -16,7 +16,7 @@ registrarPrograma("jellyon", {
   // Rectángulo de acceso (mismo diseño que la descarga de Abyss Suite)
   acceso: {
     titulo: "Usa Jellyon",
-    texto: "Ábrelo ahora en tu navegador, sin instalar nada. Pronto también estará en Abyss Suite para Windows.",
+    texto: "Ábrelo ahora en tu navegador, sin instalar nada, o instálalo en Windows con Abyss Suite.",
     encabezado: "Elige cómo usar",
     opciones: [
       { icono: "navegador", texto: "Navegador", enlace: "web.html#jellyon" }, // su página en Abyss Web
@@ -75,7 +75,7 @@ registrarPrograma("jellyon", {
     ["Tipo", "Animación 2D"],
     ["Categoría", "Animación"],
     ["Versión", versionPrograma("jellyon")],
-    ["Disponible en", "Navegador · Windows próximamente"],
+    ["Disponible en", "Navegador · Windows (Abyss Suite)"],
     ["Abre", "Proyectos de Jellyon, FLA, XFL, Lottie, SVG e imágenes"],
     ["Exporta", "GIF, APNG, WebP, MP4, WebM, Lottie, SVG y secuencias PNG"],
   ],

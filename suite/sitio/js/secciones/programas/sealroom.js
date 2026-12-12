@@ -16,7 +16,7 @@ registrarPrograma("sealroom", {
   // Rectángulo de acceso (mismo diseño que la descarga de Abyss Suite)
   acceso: {
     titulo: "Usa Sealroom",
-    texto: "Ábrelo ahora en tu navegador, sin instalar nada. Pronto también estará en Abyss Suite para Windows.",
+    texto: "Ábrelo ahora en tu navegador, sin instalar nada, o instálalo en Windows con Abyss Suite.",
     encabezado: "Elige cómo usar",
     opciones: [
       { icono: "navegador", texto: "Navegador", enlace: "web.html#sealroom" }, // su página en Abyss Web
@@ -75,7 +75,7 @@ registrarPrograma("sealroom", {
     ["Tipo", "Revelado y organización de fotos"],
     ["Categoría", "Fotografía"],
     ["Versión", versionPrograma("sealroom")],
-    ["Disponible en", "Navegador · Windows próximamente"],
+    ["Disponible en", "Navegador · Windows (Abyss Suite)"],
     ["Abre", "RAW, JPEG, PNG, TIFF, HEIC y más"],
     ["Exporta", "JPEG, PNG, TIFF y más"],
   ],
