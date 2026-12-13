@@ -38,6 +38,8 @@ mod w {
         pub fn GetWindowThreadProcessId(h: H, pid: *mut u32) -> u32;
         pub fn IsWindowVisible(h: H) -> i32;
         pub fn IsIconic(h: H) -> i32;
+        pub fn IsZoomed(h: H) -> i32;
+        pub fn PostMessageW(h: H, mensaje: u32, w: usize, l: isize) -> i32;
         pub fn GetWindow(h: H, cual: u32) -> H;
         pub fn ShowWindow(h: H, como: i32) -> i32;
         pub fn SetForegroundWindow(h: H) -> i32;
@@ -159,6 +161,9 @@ pub fn traer(_pids: &[u32]) -> bool {
 }
 
 /// Espera (hasta 60 segundos) a que el programa muestre su ventana y la maximiza.
+/// Algunos programas, al terminar de abrir, vuelven a poner el tamaño y la posición que tenían
+/// guardados; por eso se revisa varias veces durante los primeros segundos y, si la ventana ya
+/// no está maximizada, se vuelve a maximizar.
 #[cfg(windows)]
 pub fn maximizar(pid: u32) {
     use w::*;
@@ -176,19 +181,41 @@ pub fn maximizar(pid: u32) {
         }
         1
     }
-    for _ in 0..300 {
+    let ventana = || {
         let mut b = Busqueda { pid, hallada: std::ptr::null_mut() };
-        unsafe {
-            EnumWindows(cada, &mut b as *mut Busqueda as isize);
-            if !b.hallada.is_null() {
-                // Un momento para que el programa termine de acomodar su ventana.
-                std::thread::sleep(std::time::Duration::from_millis(300));
-                ShowWindow(b.hallada, 3); // SW_MAXIMIZE
-                SetForegroundWindow(b.hallada);
-                return;
+        unsafe { EnumWindows(cada, &mut b as *mut Busqueda as isize) };
+        b.hallada
+    };
+    let espera = |ms| std::thread::sleep(std::time::Duration::from_millis(ms));
+    // 1. Esperar a que aparezca la ventana.
+    let mut vista = false;
+    for _ in 0..300 {
+        if !ventana().is_null() {
+            vista = true;
+            break;
+        }
+        espera(200);
+    }
+    if !vista {
+        return;
+    }
+    // 2. Maximizarla y vigilar unos 12 segundos que siga maximizada.
+    let mut al_frente_ya = false;
+    for _ in 0..30 {
+        let h = ventana();
+        if !h.is_null() {
+            unsafe {
+                if IsZoomed(h) == 0 {
+                    // Como si se tocara el botón de maximizar: el programa lo recuerda.
+                    PostMessageW(h, 0x0112, 0xF030, 0); // WM_SYSCOMMAND, SC_MAXIMIZE
+                }
+                if !al_frente_ya {
+                    SetForegroundWindow(h);
+                    al_frente_ya = true;
+                }
             }
         }
-        std::thread::sleep(std::time::Duration::from_millis(200));
+        espera(400);
     }
 }
 
