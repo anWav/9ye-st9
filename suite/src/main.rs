@@ -48,6 +48,10 @@ enum Evento {
     Salir,
     /// Ya se sabe qué página mostrar (la de internet o la copia interna).
     Cargar(String),
+    /// Se abrió un programa: Abyss Suite se oculta mientras se usa.
+    Ocultar,
+    /// Se cerraron los programas: Abyss Suite vuelve a aparecer.
+    Mostrar,
 }
 
 /// Lo que hace un programa ahora mismo.
@@ -232,10 +236,23 @@ impl Suite {
         let abiertos = ventanas::procesos(&p.ejecutable);
         if !abiertos.is_empty() {
             ventanas::traer(&abiertos);
-            self.cambiar(|d| {
-                d.abiertos.entry(p.id.clone()).or_insert(1);
-            });
-            self.avisar(format!("{} ya está abierto.", p.nombre));
+            let ya = self.datos.lock().map(|d| d.abiertos.get(&p.id).copied().unwrap_or(0) > 0).unwrap_or(true);
+            if !ya {
+                // Se abrió por fuera de la suite: se espera a que se cierre para volver a aparecer.
+                self.cambiar(|d| {
+                    d.abiertos.insert(p.id.clone(), 1);
+                });
+                let s = self.clone();
+                let exe = p.ejecutable.clone();
+                let id = p.id.clone();
+                std::thread::spawn(move || {
+                    while !ventanas::procesos(&exe).is_empty() {
+                        std::thread::sleep(Duration::from_secs(2));
+                    }
+                    s.cerrado(&id);
+                });
+            }
+            let _ = self.aviso.send_event(Evento::Ocultar);
             return;
         }
         match instalar::abrir(&p) {
@@ -245,19 +262,33 @@ impl Suite {
                     *d.abiertos.entry(p.id.clone()).or_default() += 1;
                 });
                 self.avisar(format!("Abriendo {}…", p.nombre));
+                // La suite se oculta y el programa se abre maximizado.
+                let _ = self.aviso.send_event(Evento::Ocultar);
+                let pid = hijo.id();
+                std::thread::spawn(move || ventanas::maximizar(pid));
                 let s = self.clone();
                 std::thread::spawn(move || {
                     let _ = hijo.wait();
-                    s.cambiar(|d| {
-                        if let Some(n) = d.abiertos.get_mut(&p.id) {
-                            *n = n.saturating_sub(1);
-                        }
-                    });
+                    s.cerrado(&p.id);
                 });
             }
             Err(e) => self.cambiar(|d| {
                 d.tareas.insert(p.id.clone(), Tarea::Error(e));
             }),
+        }
+    }
+
+    /// Un programa se cerró. Si ya no queda ninguno abierto, Abyss Suite vuelve a aparecer.
+    fn cerrado(&self, id: &str) {
+        let mut ninguno = false;
+        self.cambiar(|d| {
+            if let Some(n) = d.abiertos.get_mut(id) {
+                *n = n.saturating_sub(1);
+            }
+            ninguno = d.abiertos.values().all(|n| *n == 0);
+        });
+        if ninguno {
+            let _ = self.aviso.send_event(Evento::Mostrar);
         }
     }
 
@@ -467,6 +498,12 @@ fn main() {
             }
             Event::UserEvent(Evento::Cargar(url)) => {
                 let _ = vista.load_url(&url);
+            }
+            Event::UserEvent(Evento::Ocultar) => ventana.set_visible(false),
+            Event::UserEvent(Evento::Mostrar) => {
+                ventana.set_visible(true);
+                ventana.set_minimized(false);
+                ventana.set_focus();
             }
             Event::UserEvent(Evento::Salir) => *control = ControlFlow::Exit,
             Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => *control = ControlFlow::Exit,

@@ -78,6 +78,8 @@ pub fn unica(esperar: bool) -> Option<Unica> {
         CloseHandle(h);
         let ventana = FindWindowW(std::ptr::null(), ancho("Abyss Suite").as_ptr());
         if !ventana.is_null() {
+            // Puede estar oculta mientras se usa un programa: se vuelve a mostrar.
+            ShowWindow(ventana, 5); // SW_SHOW
             al_frente(ventana);
         }
         None
@@ -155,3 +157,40 @@ pub fn traer(pids: &[u32]) -> bool {
 pub fn traer(_pids: &[u32]) -> bool {
     false
 }
+
+/// Espera (hasta 60 segundos) a que el programa muestre su ventana y la maximiza.
+#[cfg(windows)]
+pub fn maximizar(pid: u32) {
+    use w::*;
+    struct Busqueda {
+        pid: u32,
+        hallada: H,
+    }
+    unsafe extern "system" fn cada(h: H, dato: isize) -> i32 {
+        let b = &mut *(dato as *mut Busqueda);
+        let mut pid = 0;
+        GetWindowThreadProcessId(h, &mut pid);
+        if pid == b.pid && IsWindowVisible(h) != 0 && GetWindow(h, 4).is_null() {
+            b.hallada = h;
+            return 0;
+        }
+        1
+    }
+    for _ in 0..300 {
+        let mut b = Busqueda { pid, hallada: std::ptr::null_mut() };
+        unsafe {
+            EnumWindows(cada, &mut b as *mut Busqueda as isize);
+            if !b.hallada.is_null() {
+                // Un momento para que el programa termine de acomodar su ventana.
+                std::thread::sleep(std::time::Duration::from_millis(300));
+                ShowWindow(b.hallada, 3); // SW_MAXIMIZE
+                SetForegroundWindow(b.hallada);
+                return;
+            }
+        }
+        std::thread::sleep(std::time::Duration::from_millis(200));
+    }
+}
+
+#[cfg(not(windows))]
+pub fn maximizar(_pid: u32) {}
