@@ -14,10 +14,10 @@ SITIO = AQUI / "suite" / "sitio"
 
 ARCHIVOS = [
     "suite.html",
-    "css/web.css", "css/suite.css",
+    "css/web.css", "css/suite.css", "css/cuenta.css",
     "css/secciones/catalogo.css", "css/secciones/programa.css",
     "js/catalogo-programas.js", "js/plantilla-catalogo.js", "js/plantilla-programa.js",
-    "js/suite.js", "js/warp-text.js",
+    "js/suite.js", "js/warp-text.js", "js/cuenta.js",
 ]
 CARPETAS = ["css/fuentes", "js/secciones/programas", "img/abyss", "img/programas"]
 

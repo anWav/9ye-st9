@@ -49,9 +49,13 @@
 
   // El programa llama a esta función cada vez que algo cambia
   window.abyssEstado = (estado) => {
+    const antes = E;
     E = estado || E;
-    for (const s of Object.values(E.programas || {})) {
+    for (const [id, s] of Object.entries(E.programas || {})) {
       if (s.instalada) s.instalada = VERSIONES_VIEJAS[s.instalada] || s.instalada;
+      // Recién instalado (estaba descargando o instalando): para las estadísticas
+      const t = antes.programas?.[id]?.tarea?.fase;
+      if (s.instalada && !s.tarea && (t === "descargando" || t === "instalando")) window.AbyssCuenta?.evento("instalar", id);
     }
     actualizarPartes();
   };
@@ -98,9 +102,14 @@
 
   const TEXTO_ACCION = { instalar: "Instalar", abrir: "Abrir", actualizar: "Actualizar", proximamente: "Próximamente" };
 
-  function hacer(id, accion) {
+  // Instalar, actualizar o abrir un programa: antes se revisa la cuenta con el servidor
+  async function hacer(id, accion) {
+    if (window.AbyssCuenta && !(await window.AbyssCuenta.verificar())) return;
     if (accion === "instalar" || accion === "actualizar") enviar("instalar", { id });
-    else if (accion === "abrir") enviar("abrir", { id });
+    else if (accion === "abrir") {
+      enviar("abrir", { id });
+      window.AbyssCuenta?.evento("abrir", id); // para las estadísticas
+    }
   }
 
 
@@ -172,11 +181,11 @@
       ${fuera}
       <div data-parte="suite"></div>
       <section class="suite-grupo" data-grupo="instalados" hidden>
-        <h2 class="suite-grupo__titulo">Instalados <span data-cuenta></span></h2>
+        <h2 class="suite-grupo__titulo">Instalados <span data-numero></span></h2>
         <div class="herramientas"></div>
       </section>
       <section class="suite-grupo" data-grupo="sin-instalar">
-        <h2 class="suite-grupo__titulo"><span data-titulo>${enPrograma ? "Sin instalar" : "Programas"}</span> <span data-cuenta></span></h2>
+        <h2 class="suite-grupo__titulo"><span data-titulo>${enPrograma ? "Sin instalar" : "Programas"}</span> <span data-numero></span></h2>
         <div class="herramientas">${bloques}</div>
       </section>`;
   }
@@ -202,7 +211,7 @@
     for (const g of [instalados, resto]) {
       const n = g.querySelectorAll("[data-tarjeta]").length;
       g.hidden = n === 0;
-      g.querySelector("[data-cuenta]").textContent = n;
+      g.querySelector("[data-numero]").textContent = n;
     }
   }
 

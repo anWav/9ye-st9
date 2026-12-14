@@ -176,7 +176,7 @@ button.catalogo-descarga__opcion:hover { background: var(--tinta); color: var(--
   border-top: 1px solid var(--linea);
 }
 
-.suite-grupo__titulo [data-cuenta] {
+.suite-grupo__titulo [data-numero] {
   padding: 4px 7px 3px;
   line-height: 1;
   border: 1px solid var(--linea);
@@ -230,3 +230,16 @@ button.catalogo-descarga__opcion:hover { background: var(--tinta); color: var(--
 
 /* En el programa no hay texto seleccionable por accidente en el menú */
 .lateral, .barra { user-select: none; }
+
+/* Botón "Cuenta" del menú lateral (mismo aspecto que "Abrir Abyss en el navegador") */
+button.lateral__volver {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lateral__volver.con-sesion { color: var(--tinta); }

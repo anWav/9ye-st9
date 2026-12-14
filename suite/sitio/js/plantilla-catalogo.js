@@ -97,6 +97,55 @@ function plantillaDescarga({ etiqueta = "Descarga", titulo, texto, encabezado, o
     </section>`;
 }
 
+// Una tarjeta del catálogo (también la usa el panel para la vista previa de Novedades)
+function fichaCatalogo(e, i) {
+  const numero = String(i + 1).padStart(2, "0");
+  // Solo es enlace si su página ya existe (ej. js/secciones/programas/pholfing.js)
+  const conPagina = e.enlace && typeof SECCIONES !== "undefined" && SECCIONES[e.enlace.replace(/^#/, "")];
+  const etiqueta = conPagina ? "a" : "article";
+  const atributos = conPagina ? ` href="${e.enlace}"` : "";
+
+  return `
+    <${etiqueta} class="catalogo-ficha${conPagina ? " catalogo-ficha--enlace" : ""}"${atributos} style="--acento:${e.acento}">
+      <header class="catalogo-ficha__arriba">
+        <span class="catalogo-ficha__numero">${numero}</span>
+        <span>${e.categoria}</span>
+      </header>
+
+      <div class="catalogo-ficha__titulo">
+        ${logoCatalogo(e, "catalogo-ficha__logo", `Logo de ${e.nombre}`)}
+        <h3>${e.nombre}</h3>
+      </div>
+
+      <p class="catalogo-ficha__descripcion">${e.descripcion}</p>
+
+      <div class="catalogo-ficha__pie">
+        <ul class="catalogo-ficha__etiquetas">
+          <li class="catalogo-ficha__etiqueta--tipo">${e.sigla || e.tipo}</li>
+          <li>${e.estado}</li>
+        </ul>
+        ${conPagina ? `<span class="catalogo-ficha__ver">Ver programa</span>` : ""}
+      </div>
+    </${etiqueta}>`;
+}
+
+// Novedad guardada en el panel → tarjeta del catálogo.
+// El texto se escribe sin HTML; {pholfing}, {octoking}… ponen el programa con su ícono
+// y {todos} pone los 9.
+function novedadAElemento(n) {
+  const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const descripcion = esc(n.descripcion).replace(/\{([a-z]+)\}/g, (todo, id) => {
+    if (id === "todos") return PROGRAMAS.map((p) => emojiPrograma(p.id)).join(" ");
+    return PROGRAMAS.some((p) => p.id === id) ? emojiPrograma(id) : todo;
+  });
+  const logo = n.icono === "abyss" ? "img/abyss/logo.webp"
+    : PROGRAMAS.some((p) => p.id === n.icono) ? imagenesPrograma(n.icono).logo : undefined;
+  return {
+    nombre: esc(n.nombre), logo, acento: n.acento || "#6f6bff",
+    categoria: esc(n.categoria), tipo: `v${esc(n.version)}`, estado: esc(n.estado), descripcion,
+  };
+}
+
 function registrarCatalogo(id, { titulo, intro, unidad, etiqueta, logoTitulo, coloresLogo, sinLogos, tituloCentrado, descarga, elementos }) {
   registrarSeccion(id, {
     titulo,
@@ -130,36 +179,7 @@ function registrarCatalogo(id, { titulo, intro, unidad, etiqueta, logoTitulo, co
 
     // Un bloque de información por elemento
     dibujar() {
-      const fichas = elementos.map((e, i) => {
-        const numero = String(i + 1).padStart(2, "0");
-        // Solo es enlace si su página ya existe (ej. js/secciones/programas/pholfing.js)
-        const conPagina = e.enlace && SECCIONES[e.enlace.replace(/^#/, "")];
-        const etiqueta = conPagina ? "a" : "article";
-        const atributos = conPagina ? ` href="${e.enlace}"` : "";
-
-        return `
-          <${etiqueta} class="catalogo-ficha${conPagina ? " catalogo-ficha--enlace" : ""}"${atributos} style="--acento:${e.acento}">
-            <header class="catalogo-ficha__arriba">
-              <span class="catalogo-ficha__numero">${numero}</span>
-              <span>${e.categoria}</span>
-            </header>
-
-            <div class="catalogo-ficha__titulo">
-              ${logoCatalogo(e, "catalogo-ficha__logo", `Logo de ${e.nombre}`)}
-              <h3>${e.nombre}</h3>
-            </div>
-
-            <p class="catalogo-ficha__descripcion">${e.descripcion}</p>
-
-            <div class="catalogo-ficha__pie">
-              <ul class="catalogo-ficha__etiquetas">
-                <li class="catalogo-ficha__etiqueta--tipo">${e.sigla || e.tipo}</li>
-                <li>${e.estado}</li>
-              </ul>
-              ${conPagina ? `<span class="catalogo-ficha__ver">Ver programa</span>` : ""}
-            </div>
-          </${etiqueta}>`;
-      }).join("");
+      const fichas = elementos.map((e, i) => fichaCatalogo(e, i)).join("");
 
       const bloqueDescarga = descarga ? plantillaDescarga(descarga, coloresLogo) : "";
       return `${bloqueDescarga}<div class="catalogo-fichas">${fichas}</div>`;

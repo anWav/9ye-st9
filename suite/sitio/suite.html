@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-solo-con-cuenta>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="css/secciones/programa.css">
   <!-- Lo propio de Abyss Suite (botones de instalar, progreso, avisos) -->
   <link rel="stylesheet" href="css/suite.css">
+  <link rel="stylesheet" href="css/cuenta.css">
 </head>
 <body>
 
@@ -41,6 +42,10 @@
       <nav class="lateral__nav" id="lateral-nav" aria-label="Herramientas"></nav>
 
       <footer class="lateral__pie">
+        <button class="lateral__volver" type="button" data-cuenta title="Tu cuenta">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+          <span class="lateral__texto" data-cuenta-texto>Cuenta</span>
+        </button>
         <a class="lateral__volver" href="index.html" data-externo title="Abrir la página de Abyss en el navegador">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
           <span class="lateral__texto">Abrir Abyss en el navegador</span>
@@ -97,6 +102,7 @@
   <script src="js/secciones/programas/jellyon.js"></script>
   <script src="js/warp-text.js"></script>
 
+  <script src="js/cuenta.js"></script>
   <script src="js/suite.js"></script>
 </body>
 </html>

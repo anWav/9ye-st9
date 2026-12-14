@@ -1,0 +1,264 @@
+/* ==========================================================
+   ABYSS — Ventanas (cuenta, formularios y avisos del panel)
+   El mismo diseño que la ventana "Desinstalar" de Abyss Suite:
+   etiqueta, título, texto, campos divididos por líneas y
+   botones pegados abajo. Se usa en index, web, suite y panel.
+   ========================================================== */
+
+.ventana {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: var(--margen, 18px);
+  overflow-y: auto;
+  background: rgba(0, 0, 0, .6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.ventana[hidden] { display: none; }
+
+html.ventana-abierta { overflow: hidden; }
+
+.ventana__caja {
+  position: relative;
+  width: min(480px, 100%);
+  border: 1px solid var(--linea, rgba(255, 255, 255, .18));
+  background: var(--panel, #0b0b0c);
+  color: var(--tinta, #f2f2f2);
+  font-family: var(--fuente-texto, Inter, system-ui, sans-serif);
+  text-align: left;
+}
+
+.ventana__caja--ancha { width: min(640px, 100%); }
+
+.ventana__cerrar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gris, #8a8a8a);
+  cursor: pointer;
+  transition: color .2s ease, background .2s ease;
+}
+
+.ventana__cerrar[hidden] { display: none; }
+
+.ventana__cerrar:hover { color: var(--tinta, #f2f2f2); background: var(--resalte, rgba(255, 255, 255, .06)); }
+
+.ventana__cerrar svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.ventana__etiqueta {
+  margin: 0;
+  padding: 22px 22px 0;
+  font-family: var(--fuente-boton, "Space Mono", monospace);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--tinta, #f2f2f2);
+}
+
+.ventana__titulo {
+  margin: 0;
+  padding: 8px 54px 10px 22px;
+  font-family: var(--fuente-titulo, "Amarante", serif);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.ventana__texto {
+  margin: 0;
+  padding: 0 22px 22px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--tinta-suave, rgba(242, 242, 242, .8));
+}
+
+.ventana__texto strong { color: var(--tinta, #f2f2f2); font-weight: 500; }
+
+.ventana__texto code,
+.ventana__nota code {
+  padding: 1px 5px;
+  border: 1px solid var(--linea, rgba(255, 255, 255, .18));
+  font-family: var(--fuente-boton, monospace);
+  font-size: 11px;
+}
+
+/* Campos: uno debajo del otro, divididos por líneas */
+.ventana__campos { border-top: 1px solid var(--linea, rgba(255, 255, 255, .18)); }
+
+.ventana__fila {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.ventana__fila > * + * { border-left: 1px solid var(--linea, rgba(255, 255, 255, .18)); }
+
+.ventana__campos > * + * { border-top: 1px solid var(--linea, rgba(255, 255, 255, .18)); }
+
+.ventana__campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px 22px;
+  cursor: text;
+  transition: background .2s ease;
+}
+
+.ventana__campo:focus-within { background: var(--resalte, rgba(255, 255, 255, .06)); }
+
+.ventana__campo > span:first-child {
+  font-family: var(--fuente-boton, "Space Mono", monospace);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gris, #8a8a8a);
+}
+
+.ventana__campo input,
+.ventana__campo select,
+.ventana__campo textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--tinta, #f2f2f2);
+  font: 15px/1.4 var(--fuente-texto, Inter, system-ui, sans-serif);
+  outline: none;
+}
+
+.ventana__campo textarea { resize: vertical; min-height: 84px; }
+.ventana__campo select { cursor: pointer; }
+.ventana__campo select option { background: #0b0b0c; }
+.ventana__campo input::placeholder,
+.ventana__campo textarea::placeholder { color: rgba(242, 242, 242, .3); }
+.ventana__campo input[type="color"] { height: 22px; cursor: pointer; }
+
+/* Cuenta con el @ fijo a la derecha */
+.ventana__sufijo {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.ventana__sufijo em {
+  flex-shrink: 0;
+  font-style: normal;
+  font-size: 15px;
+  color: var(--gris, #8a8a8a);
+}
+
+.ventana__nota {
+  margin: 0;
+  padding: 12px 22px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--gris, #8a8a8a);
+}
+
+.ventana__error {
+  margin: 0;
+  font-size: 13px;
+  color: #ff8a8a;
+}
+
+.ventana__error:not(:empty) { padding: 12px 22px; border-top: 1px solid var(--linea, rgba(255, 255, 255, .18)); }
+
+/* Botones pegados, divididos por líneas; el principal en blanco */
+.ventana__botones {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  border-top: 1px solid var(--linea, rgba(255, 255, 255, .18));
+}
+
+.ventana__botones > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 15px 10px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--tinta, #f2f2f2);
+  font-family: var(--fuente-boton, "Space Mono", monospace);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease;
+}
+
+.ventana__botones > * + * { border-left: 1px solid var(--linea, rgba(255, 255, 255, .18)); }
+.ventana__botones > *:hover { background: var(--resalte, rgba(255, 255, 255, .06)); }
+
+.ventana__botones .ventana__principal {
+  background: var(--tinta, #f2f2f2);
+  color: var(--fondo, #000);
+}
+
+.ventana__botones .ventana__principal:hover { background: transparent; color: var(--tinta, #f2f2f2); }
+.ventana__botones > *:disabled { opacity: .5; cursor: progress; }
+
+.ventana__botones svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Datos (cuenta y contraseña temporal) divididos por líneas */
+.ventana__dato {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 22px;
+}
+
+.ventana__dato > span {
+  font-family: var(--fuente-boton, "Space Mono", monospace);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gris, #8a8a8a);
+}
+
+.ventana__dato strong { font-size: 15px; font-weight: 500; }
+
+.ventana__dato code {
+  font-family: ui-monospace, monospace;
+  font-size: 18px;
+  user-select: all;
+}
+
+@media (max-width: 560px) {
+  .ventana__fila { grid-template-columns: 1fr; }
+  .ventana__fila > * + * { border-left: 0; border-top: 1px solid var(--linea, rgba(255, 255, 255, .18)); }
+  .ventana__botones { grid-auto-flow: row; }
+  .ventana__botones > * + * { border-left: 0; border-top: 1px solid var(--linea, rgba(255, 255, 255, .18)); }
+}
