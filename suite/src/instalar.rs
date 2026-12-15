@@ -221,7 +221,7 @@ pub fn instalar(p: &Programa, mut progreso: impl FnMut(u64, u64)) -> Result<(), 
         let _ = fs::remove_dir_all(&vieja);
     }
     fs::rename(&nueva, &destino).map_err(disco)?;
-    acceso_directo(&p.nombre, &destino.join(&p.ejecutable), false);
+    acceso_directo_programa(p, &destino.join(&p.ejecutable));
     Ok(())
 }
 
@@ -234,13 +234,15 @@ pub fn desinstalar(p: &Programa) -> Result<(), String> {
     Ok(())
 }
 
-pub fn abrir(p: &Programa) -> Result<std::process::Child, String> {
+/// Abre un programa con el pase que dio el servidor (`ABYSS_PASE`): sin él, el programa no se
+/// abre (ver `respaldo/abyss_pase.rs`).
+pub fn abrir(p: &Programa, pase: &str) -> Result<std::process::Child, String> {
     let dir = carpeta(&p.id);
     let exe = dir.join(&p.ejecutable);
     if !exe.exists() {
         return Err(format!("No se encontró {}. Vuelve a instalarlo.", p.ejecutable));
     }
-    std::process::Command::new(&exe).current_dir(&dir).spawn().map_err(|_| format!("No se pudo abrir {}. Vuelve a instalarlo.", p.nombre))
+    std::process::Command::new(&exe).current_dir(&dir).env("ABYSS_PASE", pase).spawn().map_err(|_| format!("No se pudo abrir {}. Vuelve a instalarlo.", p.nombre))
 }
 
 /// Carpeta "Abyss" del menú Inicio.
@@ -249,8 +251,22 @@ fn menu_inicio() -> Option<PathBuf> {
     Some(PathBuf::from(appdata).join(r"Microsoft\Windows\Start Menu\Programs\Abyss"))
 }
 
+/// Pide abrir un programa al arrancar: `Abyss.exe --abrir <id>` (lo usan los accesos directos).
+pub const ABRIR: &str = "--abrir";
+
+/// El acceso directo de un programa abre Abyss Suite, que revisa la cuenta y abre el programa
+/// (abrir el .exe directo ya no funciona: le falta el pase). Lleva el ícono del programa.
+fn acceso_directo_programa(p: &Programa, exe: &Path) {
+    let suite = base().join("suite").join(NOMBRE_EXE);
+    acceso_directo_con(&p.nombre, &suite, &format!("{ABRIR} {}", p.id), Some(exe), false);
+}
+
 /// Crea un acceso directo en el menú Inicio (y en el escritorio si `escritorio`).
 pub fn acceso_directo(nombre: &str, destino: &Path, escritorio: bool) {
+    acceso_directo_con(nombre, destino, "", None, escritorio);
+}
+
+fn acceso_directo_con(nombre: &str, destino: &Path, argumentos: &str, icono: Option<&Path>, escritorio: bool) {
     if !cfg!(windows) {
         return;
     }
@@ -264,12 +280,19 @@ pub fn acceso_directo(nombre: &str, destino: &Path, escritorio: bool) {
     }
     for lnk in lugares {
         let comillas = |p: &Path| p.display().to_string().replace('\'', "''");
-        let script = format!(
-            "$s=(New-Object -ComObject WScript.Shell).CreateShortcut('{}');$s.TargetPath='{}';$s.WorkingDirectory='{}';$s.Save()",
+        let mut script = format!(
+            "$s=(New-Object -ComObject WScript.Shell).CreateShortcut('{}');$s.TargetPath='{}';$s.WorkingDirectory='{}';",
             comillas(&lnk),
             comillas(destino),
             comillas(destino.parent().unwrap_or(destino))
         );
+        if !argumentos.is_empty() {
+            script.push_str(&format!("$s.Arguments='{}';", argumentos.replace('\'', "''")));
+        }
+        if let Some(icono) = icono {
+            script.push_str(&format!("$s.IconLocation='{},0';", comillas(icono)));
+        }
+        script.push_str("$s.Save()");
         powershell(&script);
     }
 }

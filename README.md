@@ -17,6 +17,16 @@ Código de **Abyss Suite** (el lanzador de escritorio de Abyss) y las versiones 
 - **Releases**: cada programa de Windows se publica como un Release con la etiqueta
   `<programa>-v<versión>` (por ejemplo `pholfing-v0.1.0`) y un `.zip` adjunto.
 
+## Solo con cuenta (pase)
+Los programas no se abren solos: Abyss Suite le pide a la página (`/api/pase`) un pase firmado
+—solo con la sesión abierta— y abre el programa con él en la variable `ABYSS_PASE`. Cada programa
+lo revisa al arrancar con `respaldo/abyss_pase.rs` (ya incluido en los parches); si se abre el
+`.exe` directo, avisa que se abre desde Abyss Suite y se cierra. La llave privada que firma los
+pases es el Secret `ABYSS_LLAVE_PASES` de Cloudflare; la pública está dentro de `abyss_pase.rs`.
+Si se cambia la llave, hay que volver a compilar los 9 programas.
+
+Los accesos directos del menú Inicio abren `Abyss.exe --abrir <programa>`.
+
 ## Versiones
 Van por fecha: `año.mes.número` (por ejemplo `26.12.1` = 2026, diciembre, primera versión del
 mes; la siguiente de ese mes es `26.12.2`). Abyss Suite y cada programa llevan la suya. Lo que se

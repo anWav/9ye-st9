@@ -2338,6 +2338,18 @@ index 3a02399a7..5f49ce566 100644
  // by the page (see apps/lightcraft-web/src/workers.rs). The first message carries the compiled
  // WebAssembly.Module and the storage backend kind; the module then takes over `onmessage`.
  import init, { worker_main } from "./lightcraft_web.js";
+diff --git a/apps/lightcraft/Cargo.toml b/apps/lightcraft/Cargo.toml
+index f26694a71..7e8e40f49 100644
+--- a/apps/lightcraft/Cargo.toml
++++ b/apps/lightcraft/Cargo.toml
+@@ -45,6 +45,7 @@ winresource = "0.1"
+ winit = { version = "0.30", default-features = false, features = ["x11"] }
+ 
+ [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
++ed25519-dalek = "2"
+ rfd = { workspace = true }
+ 
+ [target.'cfg(target_os = "linux")'.dependencies]
 diff --git a/apps/lightcraft/build.rs b/apps/lightcraft/build.rs
 index 4e93816eb..dc6edbac5 100644
 --- a/apps/lightcraft/build.rs
@@ -2361,6 +2373,103 @@ index 4e93816eb..dc6edbac5 100644
          .set("InternalName", "lightcraft");
      if nightly {
          // The Launcher verifies the PE ProductVersion against the exact feed identity, not FileVersion.
+diff --git a/apps/lightcraft/src/abyss_pase.rs b/apps/lightcraft/src/abyss_pase.rs
+new file mode 100644
+index 000000000..de159ed4b
+--- /dev/null
++++ b/apps/lightcraft/src/abyss_pase.rs
+@@ -0,0 +1,91 @@
++//! Abyss: este programa solo se abre desde Abyss Suite, con una cuenta.
++//!
++//! Al pulsar **Abrir**, Abyss Suite le pide al servidor de Abyss (`/api/pase`) un pase firmado
++//! que solo se da a una cuenta con la sesión abierta, y abre el programa con ese pase en la
++//! variable `ABYSS_PASE`. Aquí se revisa la firma (Ed25519, con la llave pública de abajo), que el
++//! pase sea para este programa y que no haya vencido. Si no, se avisa y el programa no se abre.
++//!
++//! El pase es `base64url(texto).base64url(firma)` y el texto `abyss1|programa|cuenta|vence`
++//! (`vence` en segundos desde 1970).
++
++use std::time::{SystemTime, UNIX_EPOCH};
++
++use ed25519_dalek::{Signature, VerifyingKey};
++
++/// La llave pública de los pases (la privada está en Cloudflare: `ABYSS_LLAVE_PASES`).
++const LLAVE: [u8; 32] = [0xb1, 0xc2, 0x32, 0xaf, 0x6a, 0x92, 0x76, 0x37, 0x2b, 0x37, 0x16, 0xe7, 0xff, 0xfd, 0xd0, 0x59, 0x29, 0x44, 0xe2, 0x6c, 0x85, 0x9e, 0x4c, 0xbe, 0xbf, 0x48, 0xea, 0xbb, 0x88, 0xf0, 0x3a, 0x81];
++/// Margen por si el reloj de la computadora no está a la hora (segundos).
++const MARGEN: u64 = 600;
++
++/// Sale del programa si no se abrió desde Abyss Suite con un pase válido.
++pub fn revisar(programa: &str, nombre: &str) {
++    if pase_valido(programa).is_some() {
++        return;
++    }
++    let abrir_suite = rfd::MessageDialog::new()
++        .set_level(rfd::MessageLevel::Info)
++        .set_title(nombre)
++        .set_description(format!(
++            "{nombre} se abre desde Abyss Suite.\n\nAbre Abyss Suite, entra con tu cuenta y pulsa Abrir en {nombre}."
++        ))
++        .set_buttons(rfd::MessageButtons::OkCancelCustom("Abrir Abyss Suite".into(), "Cerrar".into()))
++        .show();
++    if matches!(abrir_suite, rfd::MessageDialogResult::Custom(ref t) if t == "Abrir Abyss Suite")
++        || matches!(abrir_suite, rfd::MessageDialogResult::Ok)
++    {
++        abrir_abyss_suite();
++    }
++    std::process::exit(0);
++}
++
++fn pase_valido(programa: &str) -> Option<()> {
++    let pase = std::env::var("ABYSS_PASE").ok()?;
++    let (texto, firma) = pase.trim().split_once('.')?;
++    let texto = base64url(texto)?;
++    let firma: [u8; 64] = base64url(firma)?.try_into().ok()?;
++    let llave = VerifyingKey::from_bytes(&LLAVE).ok()?;
++    llave.verify_strict(&texto, &Signature::from_bytes(&firma)).ok()?;
++
++    let texto = String::from_utf8(texto).ok()?;
++    let mut partes = texto.split('|');
++    (partes.next()? == "abyss1").then_some(())?;
++    (partes.next()? == programa).then_some(())?;
++    let _cuenta = partes.next()?;
++    let vence: u64 = partes.next()?.parse().ok()?;
++    let ahora = SystemTime::now().duration_since(UNIX_EPOCH).ok()?.as_secs();
++    (ahora <= vence.saturating_add(MARGEN)).then_some(())
++}
++
++/// Abre Abyss Suite (`%LOCALAPPDATA%\Abyss\suite\Abyss.exe`) si está instalada.
++fn abrir_abyss_suite() {
++    let Some(base) = std::env::var_os("LOCALAPPDATA") else { return };
++    let dir = std::path::PathBuf::from(base).join("Abyss").join("suite");
++    let exe = dir.join("Abyss.exe");
++    if exe.is_file() {
++        let _ = std::process::Command::new(exe).current_dir(dir).spawn();
++    }
++}
++
++/// base64url sin relleno (el que usa el servidor).
++fn base64url(texto: &str) -> Option<Vec<u8>> {
++    let mut salida = Vec::with_capacity(texto.len() * 3 / 4);
++    let (mut acumulado, mut bits) = (0u32, 0u32);
++    for c in texto.bytes() {
++        let v = match c {
++            b'A'..=b'Z' => c - b'A',
++            b'a'..=b'z' => c - b'a' + 26,
++            b'0'..=b'9' => c - b'0' + 52,
++            b'-' => 62,
++            b'_' => 63,
++            b'=' => continue,
++            _ => return None,
++        };
++        acumulado = (acumulado << 6) | u32::from(v);
++        bits += 6;
++        if bits >= 8 {
++            bits -= 8;
++            salida.push(((acumulado >> bits) & 0xff) as u8);
++        }
++    }
++    Some(salida)
++}
 diff --git a/apps/lightcraft/src/appkit_defaults.rs b/apps/lightcraft/src/appkit_defaults.rs
 index b2df33a11..50d8208b7 100644
 --- a/apps/lightcraft/src/appkit_defaults.rs
@@ -2517,7 +2626,7 @@ index 7202939f1..0c7abf5e8 100644
  pub fn filter_spec(lightcraft_log: Option<&str>, rust_log: Option<&str>) -> String {
      let set = |v: Option<&str>| v.map(str::trim).filter(|v| !v.is_empty()).map(str::to_owned);
 diff --git a/apps/lightcraft/src/main.rs b/apps/lightcraft/src/main.rs
-index 9ac5eded2..7a79e0290 100644
+index 9ac5eded2..c583102fe 100644
 --- a/apps/lightcraft/src/main.rs
 +++ b/apps/lightcraft/src/main.rs
 @@ -1,11 +1,11 @@
@@ -2534,7 +2643,16 @@ index 9ac5eded2..7a79e0290 100644
  //! ([`lightcraft_ui_egui::panels::library_problem::launch_plan`]); a new library starts with the
  //! procedural demo photos unless `--no-demo` or files are given. Files and folders on the command
  //! line are imported (duplicates are skipped). `--memory` runs an in-memory session that writes
-@@ -88,7 +88,7 @@ fn app_id() -> &'static str {
+@@ -24,6 +24,8 @@
+ #![forbid(unsafe_code)]
+ #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
+ 
++#[cfg(all(not(target_arch = "wasm32"), not(debug_assertions)))]
++mod abyss_pase;
+ mod alloc_release;
+ mod appearance;
+ #[cfg(target_os = "macos")]
+@@ -88,7 +90,7 @@ fn app_id() -> &'static str {
  }
  
  /// Agents in the open window: while the ArtCraft Launcher's switch (Settings › AI agents) names
@@ -2543,7 +2661,7 @@ index 9ac5eded2..7a79e0290 100644
  /// `agent-connection.json` in the settings folder (`lightcraft_ui_egui::agents`). `--control`
  /// manages its own server for the whole run instead. Nightly is not the app the launcher's switch
  /// names and has no control server, so it takes no agents this way.
-@@ -104,7 +104,7 @@ fn agents(control_port: Option<u16>, ctx: &egui::Context) -> lightcraft_ui_egui:
+@@ -104,7 +106,7 @@ fn agents(control_port: Option<u16>, ctx: &egui::Context) -> lightcraft_ui_egui:
      let switch = AgentSwitch::watch(LAUNCHER_APP_ID, move || wake.request_repaint());
      match control_port {
          Some(port) => Agents::managed_by_launch(port, switch, settings_dir),
@@ -2552,7 +2670,7 @@ index 9ac5eded2..7a79e0290 100644
      }
  }
  
-@@ -351,13 +351,13 @@ fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, maco
+@@ -351,13 +353,13 @@ fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, maco
  /// A launcher script has no terminal: say why it refused, in a native dialog on a Windows or
  /// X11/Wayland desktop session. macOS gets the console line only (`refusal_dialog`).
  fn report_launch_profile_error(error: &str) {
@@ -2568,7 +2686,7 @@ index 9ac5eded2..7a79e0290 100644
              return;
          }
          let _ = rfd::MessageDialog::new()
-@@ -391,7 +391,7 @@ fn prepare_launch() -> Option<Vec<String>> {
+@@ -391,7 +393,7 @@ fn prepare_launch() -> Option<Vec<String>> {
      // A bare nightly version query needs no profile directory or home environment.
      if nightly_build && matches!(argv.as_slice(), [arg] if arg == "--version" || arg == "-V") {
          use std::io::Write as _;
@@ -2577,7 +2695,7 @@ index 9ac5eded2..7a79e0290 100644
          return None;
      }
      let early = launch_profile::prepare(build_flavor::COMPILED, argv).unwrap_or_else(|error| {
-@@ -401,7 +401,7 @@ fn prepare_launch() -> Option<Vec<String>> {
+@@ -401,7 +403,7 @@ fn prepare_launch() -> Option<Vec<String>> {
      if early.is_version_query() {
          use std::io::Write as _;
          if nightly_build {
@@ -2586,7 +2704,17 @@ index 9ac5eded2..7a79e0290 100644
          } else {
              let _ = writeln!(std::io::stdout(), "lightcraft {}", env!("CARGO_PKG_VERSION"));
          }
-@@ -530,7 +530,7 @@ fn main() -> eframe::Result {
+@@ -496,6 +498,9 @@ fn main() -> eframe::Result {
+     {
+         std::process::exit(i32::from(result.is_err()));
+     }
++    // Abyss: solo se abre desde Abyss Suite, con una cuenta (ver abyss_pase.rs).
++    #[cfg(all(not(target_arch = "wasm32"), not(debug_assertions)))]
++    abyss_pase::revisar("sealroom", "Sealroom");
+     // First, so every start-up record is kept for the log file (`logging`).
+     let logger = logging::install();
+     alloc_release::install();
+@@ -530,7 +535,7 @@ fn main() -> eframe::Result {
          control_port = control_port_from("--control", Some(value));
      }
      // Like the log file, after the arguments: `--version`, `--help` and a usage error create no
@@ -2595,7 +2723,7 @@ index 9ac5eded2..7a79e0290 100644
      // standard error).
      install_panic_hooks(logger, in_memory);
      // The log file: opened after the arguments, so `--version`, `--help` and a usage error leave
-@@ -541,7 +541,7 @@ fn main() -> eframe::Result {
+@@ -541,7 +546,7 @@ fn main() -> eframe::Result {
          match log_dir().filter(|_| !in_memory) {
              Some(dir) => match logger.attach_dir(&dir) {
                  Ok(path) => {
@@ -2604,7 +2732,7 @@ index 9ac5eded2..7a79e0290 100644
                      log_file = Some(path);
                  }
                  // The file sink has given up by now, so this goes to standard error only.
-@@ -591,7 +591,7 @@ fn main() -> eframe::Result {
+@@ -591,7 +596,7 @@ fn main() -> eframe::Result {
      let window_gpu::Chosen { renderer, wgpu_options, which: window_renderer, notice: window_notice } = window_gpu::choose(&win_files, compose_window);
      win_files.arm(window_renderer);
      let win_files_app = win_files.clone();
@@ -2613,7 +2741,7 @@ index 9ac5eded2..7a79e0290 100644
      let came_up = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
      let came_up_app = came_up.clone();
      // Nightly session health: after the profile is validated and before the window loop, so an
-@@ -679,12 +679,12 @@ fn main() -> eframe::Result {
+@@ -679,12 +684,12 @@ fn main() -> eframe::Result {
                  app.disk_space_notice = true;
                  if session_broken {
                      app.notices.push(
@@ -2628,7 +2756,7 @@ index 9ac5eded2..7a79e0290 100644
                              .to_string(),
                      );
                      notice_shown_in_callback.store(true, std::sync::atomic::Ordering::Relaxed);
-@@ -766,7 +766,7 @@ fn main() -> eframe::Result {
+@@ -766,7 +771,7 @@ fn main() -> eframe::Result {
          )
      }));
      if came_up.load(std::sync::atomic::Ordering::Relaxed) {
@@ -2637,7 +2765,7 @@ index 9ac5eded2..7a79e0290 100644
          // window's renderer after the graphics driver reset the GPU (issue #1337: egui-wgpu panics
          // on the lost device). Not a failed start: no other renderer is tried, and the message
          // says what happened.
-@@ -800,7 +800,7 @@ fn main() -> eframe::Result {
+@@ -800,7 +805,7 @@ fn main() -> eframe::Result {
          // session instead of joining this one's doomed record as a secondary.
          let finish = || nightly_session::finish_once(&session_state, notice_shown.load(std::sync::atomic::Ordering::Relaxed));
          if window_gpu::relaunch_after_failure(&win_files, finish) {

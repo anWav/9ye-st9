@@ -88,6 +88,8 @@ struct Datos {
     aviso_n: u64,
     instalados: HashMap<String, String>,
     suite: Option<Tarea>,
+    /// Un acceso directo pidió abrir este programa (`--abrir <id>`): la página lo abre.
+    abrir: Option<String>,
 }
 
 /// El estado compartido entre la ventana y los hilos que descargan.
@@ -157,6 +159,7 @@ impl Suite {
             "aviso": d.aviso,
             "suite": suite.unwrap_or(json!({})),
             "programas": programas,
+            "abrir": d.abrir,
         })
     }
 
@@ -230,7 +233,7 @@ impl Suite {
     }
 
     /// Abre el programa y espera (en otro hilo) a que se cierre, para saber si sigue abierto.
-    fn abrir(&self, id: &str) {
+    fn abrir(&self, id: &str, pase: &str) {
         let Some(p) = self.programa(id) else { return };
         // Cada programa se abre una sola vez: si ya está abierto, se trae su ventana al frente.
         let abiertos = ventanas::procesos(&p.ejecutable);
@@ -255,7 +258,7 @@ impl Suite {
             let _ = self.aviso.send_event(Evento::Ocultar);
             return;
         }
-        match instalar::abrir(&p) {
+        match instalar::abrir(&p, pase) {
             Ok(mut hijo) => {
                 self.cambiar(|d| {
                     d.tareas.remove(&p.id);
@@ -365,7 +368,8 @@ impl Suite {
             }
             "buscar" => self.buscar(),
             "instalar" => self.instalar(id),
-            "abrir" => self.abrir(id),
+            "abrir" => self.abrir(id, m.get("pase").and_then(Value::as_str).unwrap_or_default()),
+            "pendiente-visto" => self.cambiar(|d| d.abrir = None),
             "desinstalar" => self.desinstalar(id),
             "actualizar-suite" => self.actualizar_suite(),
             "enlace" => {
@@ -413,6 +417,11 @@ fn pagina_inicial() -> String {
     }
 }
 
+/// Donde un acceso directo deja anotado qué programa abrir.
+fn pedido_de_abrir() -> std::path::PathBuf {
+    instalar::base().join("abrir.txt")
+}
+
 fn icono() -> Option<Icon> {
     let i = image::load_from_memory(include_bytes!("../assets/icono.png")).ok()?.to_rgba8();
     let (w, h) = (i.width(), i.height());
@@ -422,6 +431,12 @@ fn icono() -> Option<Icon> {
 fn main() {
     if instalar::instalarse(VERSION) {
         return;
+    }
+    // `--abrir <id>` (accesos directos): se deja anotado en un archivo; lo atiende esta Abyss
+    // Suite o la que ya estaba abierta, que lo revisa cada momento.
+    let mut args = std::env::args().skip_while(|a| a != instalar::ABRIR).skip(1);
+    if let Some(id) = args.next() {
+        let _ = std::fs::write(pedido_de_abrir(), id);
     }
     // Una sola Abyss Suite: si ya hay una abierta, se trae al frente y esta se cierra.
     let Some(_unica) = ventanas::unica(instalar::recien_actualizada()) else { return };
@@ -484,6 +499,16 @@ fn main() {
     };
 
     suite.buscar();
+    let s_pedidos = suite.clone();
+    std::thread::spawn(move || loop {
+        if let Ok(id) = std::fs::read_to_string(pedido_de_abrir()) {
+            let _ = std::fs::remove_file(pedido_de_abrir());
+            let id = id.trim().to_string();
+            s_pedidos.cambiar(|d| d.abrir = Some(id));
+            let _ = s_pedidos.aviso.send_event(Evento::Mostrar);
+        }
+        std::thread::sleep(Duration::from_millis(700));
+    });
     let proxy = bucle.create_proxy();
     std::thread::spawn(move || {
         let _ = proxy.send_event(Evento::Cargar(pagina_inicial()));

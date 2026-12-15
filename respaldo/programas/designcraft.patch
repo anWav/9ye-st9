@@ -888,6 +888,18 @@ kiJLl8TYNN9|MK<!0llO5GPFE>P5=M^07*qoM6N<$f)e&=EdT%j
 literal 0
 HcmV?d00001
 
+diff --git a/apps/designcraft/Cargo.toml b/apps/designcraft/Cargo.toml
+index dd31f5b..3ad4405 100644
+--- a/apps/designcraft/Cargo.toml
++++ b/apps/designcraft/Cargo.toml
+@@ -29,6 +29,7 @@ thiserror = { workspace = true }
+ winresource = "0.1"
+ 
+ [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
++ed25519-dalek = "2"
+ # The launcher's switch and the stale connection file at start.
+ craft-control = { workspace = true, features = ["agents"] }
+ # Not called here: craft-dialogs shows the dialogs. rfd's default features keep its Wayland
 diff --git a/apps/designcraft/build.rs b/apps/designcraft/build.rs
 index 60abb38..8a2d74c 100644
 --- a/apps/designcraft/build.rs
@@ -909,6 +921,103 @@ index 60abb38..8a2d74c 100644
          .set("InternalName", "designcraft");
      if nightly {
          // The Launcher checks the PE ProductVersion against the exact feed identity, not FileVersion.
+diff --git a/apps/designcraft/src/abyss_pase.rs b/apps/designcraft/src/abyss_pase.rs
+new file mode 100644
+index 0000000..de159ed
+--- /dev/null
++++ b/apps/designcraft/src/abyss_pase.rs
+@@ -0,0 +1,91 @@
++//! Abyss: este programa solo se abre desde Abyss Suite, con una cuenta.
++//!
++//! Al pulsar **Abrir**, Abyss Suite le pide al servidor de Abyss (`/api/pase`) un pase firmado
++//! que solo se da a una cuenta con la sesión abierta, y abre el programa con ese pase en la
++//! variable `ABYSS_PASE`. Aquí se revisa la firma (Ed25519, con la llave pública de abajo), que el
++//! pase sea para este programa y que no haya vencido. Si no, se avisa y el programa no se abre.
++//!
++//! El pase es `base64url(texto).base64url(firma)` y el texto `abyss1|programa|cuenta|vence`
++//! (`vence` en segundos desde 1970).
++
++use std::time::{SystemTime, UNIX_EPOCH};
++
++use ed25519_dalek::{Signature, VerifyingKey};
++
++/// La llave pública de los pases (la privada está en Cloudflare: `ABYSS_LLAVE_PASES`).
++const LLAVE: [u8; 32] = [0xb1, 0xc2, 0x32, 0xaf, 0x6a, 0x92, 0x76, 0x37, 0x2b, 0x37, 0x16, 0xe7, 0xff, 0xfd, 0xd0, 0x59, 0x29, 0x44, 0xe2, 0x6c, 0x85, 0x9e, 0x4c, 0xbe, 0xbf, 0x48, 0xea, 0xbb, 0x88, 0xf0, 0x3a, 0x81];
++/// Margen por si el reloj de la computadora no está a la hora (segundos).
++const MARGEN: u64 = 600;
++
++/// Sale del programa si no se abrió desde Abyss Suite con un pase válido.
++pub fn revisar(programa: &str, nombre: &str) {
++    if pase_valido(programa).is_some() {
++        return;
++    }
++    let abrir_suite = rfd::MessageDialog::new()
++        .set_level(rfd::MessageLevel::Info)
++        .set_title(nombre)
++        .set_description(format!(
++            "{nombre} se abre desde Abyss Suite.\n\nAbre Abyss Suite, entra con tu cuenta y pulsa Abrir en {nombre}."
++        ))
++        .set_buttons(rfd::MessageButtons::OkCancelCustom("Abrir Abyss Suite".into(), "Cerrar".into()))
++        .show();
++    if matches!(abrir_suite, rfd::MessageDialogResult::Custom(ref t) if t == "Abrir Abyss Suite")
++        || matches!(abrir_suite, rfd::MessageDialogResult::Ok)
++    {
++        abrir_abyss_suite();
++    }
++    std::process::exit(0);
++}
++
++fn pase_valido(programa: &str) -> Option<()> {
++    let pase = std::env::var("ABYSS_PASE").ok()?;
++    let (texto, firma) = pase.trim().split_once('.')?;
++    let texto = base64url(texto)?;
++    let firma: [u8; 64] = base64url(firma)?.try_into().ok()?;
++    let llave = VerifyingKey::from_bytes(&LLAVE).ok()?;
++    llave.verify_strict(&texto, &Signature::from_bytes(&firma)).ok()?;
++
++    let texto = String::from_utf8(texto).ok()?;
++    let mut partes = texto.split('|');
++    (partes.next()? == "abyss1").then_some(())?;
++    (partes.next()? == programa).then_some(())?;
++    let _cuenta = partes.next()?;
++    let vence: u64 = partes.next()?.parse().ok()?;
++    let ahora = SystemTime::now().duration_since(UNIX_EPOCH).ok()?.as_secs();
++    (ahora <= vence.saturating_add(MARGEN)).then_some(())
++}
++
++/// Abre Abyss Suite (`%LOCALAPPDATA%\Abyss\suite\Abyss.exe`) si está instalada.
++fn abrir_abyss_suite() {
++    let Some(base) = std::env::var_os("LOCALAPPDATA") else { return };
++    let dir = std::path::PathBuf::from(base).join("Abyss").join("suite");
++    let exe = dir.join("Abyss.exe");
++    if exe.is_file() {
++        let _ = std::process::Command::new(exe).current_dir(dir).spawn();
++    }
++}
++
++/// base64url sin relleno (el que usa el servidor).
++fn base64url(texto: &str) -> Option<Vec<u8>> {
++    let mut salida = Vec::with_capacity(texto.len() * 3 / 4);
++    let (mut acumulado, mut bits) = (0u32, 0u32);
++    for c in texto.bytes() {
++        let v = match c {
++            b'A'..=b'Z' => c - b'A',
++            b'a'..=b'z' => c - b'a' + 26,
++            b'0'..=b'9' => c - b'0' + 52,
++            b'-' => 62,
++            b'_' => 63,
++            b'=' => continue,
++            _ => return None,
++        };
++        acumulado = (acumulado << 6) | u32::from(v);
++        bits += 6;
++        if bits >= 8 {
++            bits -= 8;
++            salida.push(((acumulado >> bits) & 0xff) as u8);
++        }
++    }
++    Some(salida)
++}
 diff --git a/apps/designcraft/src/apple_events.rs b/apps/designcraft/src/apple_events.rs
 index 71bb6a5..431af40 100644
 --- a/apps/designcraft/src/apple_events.rs
@@ -1069,7 +1178,7 @@ index 03303a4..e81ead8 100644
  //! `warn,designcraft_render=trace`, `wgpu_core=info`. A directive ending in `*` matches every
  //! target that starts with it (`designcraft*=debug`).
 diff --git a/apps/designcraft/src/main.rs b/apps/designcraft/src/main.rs
-index db92bdc..f68ac80 100644
+index db92bdc..3c42911 100644
 --- a/apps/designcraft/src/main.rs
 +++ b/apps/designcraft/src/main.rs
 @@ -1,4 +1,4 @@
@@ -1078,7 +1187,16 @@ index db92bdc..f68ac80 100644
  //!
  //! Usage: `designcraft [--control <port>] [--sample] [files…]`
  //!
-@@ -178,7 +178,7 @@ fn prefs_path() -> Option<std::path::PathBuf> {
+@@ -13,6 +13,8 @@
+ #![cfg_attr(all(target_os = "windows", not(debug_assertions)), windows_subsystem = "windows")]
+ #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
+ 
++#[cfg(all(not(target_arch = "wasm32"), not(debug_assertions)))]
++mod abyss_pase;
+ #[cfg(target_os = "macos")]
+ mod apple_events;
+ // The build script includes this file by path; the crate needs it only for its tests.
+@@ -178,7 +180,7 @@ fn prefs_path() -> Option<std::path::PathBuf> {
  static KEEP_UI_PREFS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
  
  /// Copy an unreadable (or partly unreadable) `ui.json` beside it, as `ui.unreadable.json` or the
@@ -1087,7 +1205,7 @@ index db92bdc..f68ac80 100644
  /// have written it.
  fn keep_unreadable_prefs(path: &std::path::Path, bytes: &[u8]) {
      use std::io::Write as _;
-@@ -290,9 +290,9 @@ fn agents(ctx: &egui::Context, control_port: Option<u16>) -> designcraft_ui_egui
+@@ -290,9 +292,9 @@ fn agents(ctx: &egui::Context, control_port: Option<u16>) -> designcraft_ui_egui
      let save_dir = dir.clone();
      let save: designcraft_ui_egui::agents::SaveFn = Box::new(move |settings| match &save_dir {
          Some(dir) => cli::write_settings(dir, settings).map_err(|e| format!("couldn't save the agent settings: {e}")),
@@ -1099,7 +1217,7 @@ index db92bdc..f68ac80 100644
      let agents = designcraft_ui_egui::agents::Agents::new(dir, app, switch, settings, save, Box::new(agent_scope));
      match control_port {
          Some(port) => agents.launched_with_control(port),
-@@ -364,11 +364,11 @@ fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, maco
+@@ -364,11 +366,11 @@ fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, maco
  /// A Nightly launch that is refused before the window: say why where the user looks.
  #[allow(clippy::disallowed_types, reason = "native refusal before any window exists")]
  fn report_launch_profile_error(error: &str) {
@@ -1113,7 +1231,17 @@ index db92bdc..f68ac80 100644
              .set_description(error)
              .set_level(rfd::MessageLevel::Error)
              .set_buttons(rfd::MessageButtons::Ok)
-@@ -507,7 +507,7 @@ fn main() -> std::process::ExitCode {
+@@ -492,6 +494,9 @@ fn main() -> std::process::ExitCode {
+     {
+         std::process::exit(i32::from(result.is_err()));
+     }
++    // Abyss: solo se abre desde Abyss Suite, con una cuenta (ver abyss_pase.rs).
++    #[cfg(all(not(target_arch = "wasm32"), not(debug_assertions)))]
++    abyss_pase::revisar("tortuing", "Tortuing");
+     // First, so every start-up record (and the engine's panic hook, installed with the first
+     // Session) is captured; see `logging`.
+     let logger = logging::install();
+@@ -507,7 +512,7 @@ fn main() -> std::process::ExitCode {
          if launch.nightly { None } else { control_port_from("DESIGNCRAFT_CONTROL_PORT", std::env::var("DESIGNCRAFT_CONTROL_PORT").ok()) }
      });
      let AppCommand { sample, files, skip, .. } = command;
@@ -1122,7 +1250,7 @@ index db92bdc..f68ac80 100644
      // instead (see `profile`), and the user is told, in the log and in the status bar.
      let portable_note = profile::unwritable_portable_dir().map(|dir| {
          log::warn!("portable mode is off: {} cannot be written; settings and recovery use the usual folders", dir.display());
-@@ -532,7 +532,7 @@ fn main() -> std::process::ExitCode {
+@@ -532,7 +537,7 @@ fn main() -> std::process::ExitCode {
              .with_fullsize_content_view(true)
              .with_titlebar_shown(false)
              .with_title_shown(false),
@@ -1131,7 +1259,7 @@ index db92bdc..f68ac80 100644
          // provider would put its discovery ahead of that order and change line metrics.
          system_font_fallback: false,
          ..Default::default()
-@@ -643,7 +643,7 @@ fn main() -> std::process::ExitCode {
+@@ -643,7 +648,7 @@ fn main() -> std::process::ExitCode {
                          // A processor chosen by `WGPU_POWER_PREF` can be the one that can't show the window.
                          let hint = if chosen_gpu { " (without WGPU_POWER_PREF it uses the one that drives your display)" } else { "" };
                          restarted = Some(format!(
@@ -1140,7 +1268,7 @@ index db92bdc..f68ac80 100644
                              info.name.trim(),
                              info.backend,
                              info.device_type
-@@ -661,12 +661,9 @@ fn main() -> std::process::ExitCode {
+@@ -661,12 +666,9 @@ fn main() -> std::process::ExitCode {
                  // The craft UI framework's runtime, before the context's first pass (it refuses to install
                  // inside one): the whole interface is the framework's.
                  app.install_framework(&cc.egui_ctx);
@@ -1156,7 +1284,7 @@ index db92bdc..f68ac80 100644
                  if let Some(line) = restarted.or_else(|| created.status_line()) {
                      app.status(line);
                  }
-@@ -682,9 +679,9 @@ fn main() -> std::process::ExitCode {
+@@ -682,9 +684,9 @@ fn main() -> std::process::ExitCode {
                  // Last, so the interruption is the line the user reads. Showing it is also what
                  // lets this session clear the record instead of passing it on.
                  if unclean_notice_shown {
@@ -1168,7 +1296,7 @@ index db92bdc..f68ac80 100644
                  }
                  // The custom title bar's undecorated window must stay borderless, or its caption
                  // and border offset the content and the pointer on some Windows systems (#1295).
-@@ -694,7 +691,7 @@ fn main() -> std::process::ExitCode {
+@@ -694,7 +696,7 @@ fn main() -> std::process::ExitCode {
                      app = app.with_control(rx);
                  }
                  // Agents in the open window: while the ArtCraft Launcher's switch (Settings › AI
@@ -1177,7 +1305,7 @@ index db92bdc..f68ac80 100644
                  // Nightly session, which the launcher doesn't list. With `--control` the launch
                  // options manage the connection for the whole run instead.
                  if !nightly {
-@@ -737,7 +734,7 @@ fn main() -> std::process::ExitCode {
+@@ -737,7 +739,7 @@ fn main() -> std::process::ExitCode {
      match gpu::finish(run, &startup) {
          Ok(()) => std::process::ExitCode::SUCCESS,
          Err(e) => {

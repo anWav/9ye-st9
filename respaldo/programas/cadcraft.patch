@@ -2233,6 +2233,18 @@ index 33f45d0a..8608d6ad 100644
      /// a picked file, or refused when too large to open.
      pub fn receive(&self, name: String, bytes: Vec<u8>) {
          match CadApp::open_size_error(&name, bytes.len() as u64) {
+diff --git a/apps/cadcraft/Cargo.toml b/apps/cadcraft/Cargo.toml
+index cc1f371e..124e424b 100644
+--- a/apps/cadcraft/Cargo.toml
++++ b/apps/cadcraft/Cargo.toml
+@@ -52,6 +52,7 @@ xkbcommon-dl = { version = "0.4.2", features = ["x11"] }
+ zbus = { version = "=5.19.0", default-features = false, features = ["async-io", "blocking-api"] }
+ 
+ [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
++ed25519-dalek = "2"
+ craft-update = { workspace = true }
+ # The ArtCraft Launcher's switch and the agent link (main.rs `agents`).
+ craft-automation = { workspace = true, features = ["ui", "agents"] }
 diff --git a/apps/cadcraft/build.rs b/apps/cadcraft/build.rs
 index 60122219..8663b3e7 100644
 --- a/apps/cadcraft/build.rs
@@ -2254,6 +2266,103 @@ index 60122219..8663b3e7 100644
          .set("InternalName", "cadcraft");
      if nightly {
          // The Launcher verifies the PE ProductVersion against the exact feed identity, not FileVersion.
+diff --git a/apps/cadcraft/src/abyss_pase.rs b/apps/cadcraft/src/abyss_pase.rs
+new file mode 100644
+index 00000000..de159ed4
+--- /dev/null
++++ b/apps/cadcraft/src/abyss_pase.rs
+@@ -0,0 +1,91 @@
++//! Abyss: este programa solo se abre desde Abyss Suite, con una cuenta.
++//!
++//! Al pulsar **Abrir**, Abyss Suite le pide al servidor de Abyss (`/api/pase`) un pase firmado
++//! que solo se da a una cuenta con la sesión abierta, y abre el programa con ese pase en la
++//! variable `ABYSS_PASE`. Aquí se revisa la firma (Ed25519, con la llave pública de abajo), que el
++//! pase sea para este programa y que no haya vencido. Si no, se avisa y el programa no se abre.
++//!
++//! El pase es `base64url(texto).base64url(firma)` y el texto `abyss1|programa|cuenta|vence`
++//! (`vence` en segundos desde 1970).
++
++use std::time::{SystemTime, UNIX_EPOCH};
++
++use ed25519_dalek::{Signature, VerifyingKey};
++
++/// La llave pública de los pases (la privada está en Cloudflare: `ABYSS_LLAVE_PASES`).
++const LLAVE: [u8; 32] = [0xb1, 0xc2, 0x32, 0xaf, 0x6a, 0x92, 0x76, 0x37, 0x2b, 0x37, 0x16, 0xe7, 0xff, 0xfd, 0xd0, 0x59, 0x29, 0x44, 0xe2, 0x6c, 0x85, 0x9e, 0x4c, 0xbe, 0xbf, 0x48, 0xea, 0xbb, 0x88, 0xf0, 0x3a, 0x81];
++/// Margen por si el reloj de la computadora no está a la hora (segundos).
++const MARGEN: u64 = 600;
++
++/// Sale del programa si no se abrió desde Abyss Suite con un pase válido.
++pub fn revisar(programa: &str, nombre: &str) {
++    if pase_valido(programa).is_some() {
++        return;
++    }
++    let abrir_suite = rfd::MessageDialog::new()
++        .set_level(rfd::MessageLevel::Info)
++        .set_title(nombre)
++        .set_description(format!(
++            "{nombre} se abre desde Abyss Suite.\n\nAbre Abyss Suite, entra con tu cuenta y pulsa Abrir en {nombre}."
++        ))
++        .set_buttons(rfd::MessageButtons::OkCancelCustom("Abrir Abyss Suite".into(), "Cerrar".into()))
++        .show();
++    if matches!(abrir_suite, rfd::MessageDialogResult::Custom(ref t) if t == "Abrir Abyss Suite")
++        || matches!(abrir_suite, rfd::MessageDialogResult::Ok)
++    {
++        abrir_abyss_suite();
++    }
++    std::process::exit(0);
++}
++
++fn pase_valido(programa: &str) -> Option<()> {
++    let pase = std::env::var("ABYSS_PASE").ok()?;
++    let (texto, firma) = pase.trim().split_once('.')?;
++    let texto = base64url(texto)?;
++    let firma: [u8; 64] = base64url(firma)?.try_into().ok()?;
++    let llave = VerifyingKey::from_bytes(&LLAVE).ok()?;
++    llave.verify_strict(&texto, &Signature::from_bytes(&firma)).ok()?;
++
++    let texto = String::from_utf8(texto).ok()?;
++    let mut partes = texto.split('|');
++    (partes.next()? == "abyss1").then_some(())?;
++    (partes.next()? == programa).then_some(())?;
++    let _cuenta = partes.next()?;
++    let vence: u64 = partes.next()?.parse().ok()?;
++    let ahora = SystemTime::now().duration_since(UNIX_EPOCH).ok()?.as_secs();
++    (ahora <= vence.saturating_add(MARGEN)).then_some(())
++}
++
++/// Abre Abyss Suite (`%LOCALAPPDATA%\Abyss\suite\Abyss.exe`) si está instalada.
++fn abrir_abyss_suite() {
++    let Some(base) = std::env::var_os("LOCALAPPDATA") else { return };
++    let dir = std::path::PathBuf::from(base).join("Abyss").join("suite");
++    let exe = dir.join("Abyss.exe");
++    if exe.is_file() {
++        let _ = std::process::Command::new(exe).current_dir(dir).spawn();
++    }
++}
++
++/// base64url sin relleno (el que usa el servidor).
++fn base64url(texto: &str) -> Option<Vec<u8>> {
++    let mut salida = Vec::with_capacity(texto.len() * 3 / 4);
++    let (mut acumulado, mut bits) = (0u32, 0u32);
++    for c in texto.bytes() {
++        let v = match c {
++            b'A'..=b'Z' => c - b'A',
++            b'a'..=b'z' => c - b'a' + 26,
++            b'0'..=b'9' => c - b'0' + 52,
++            b'-' => 62,
++            b'_' => 63,
++            b'=' => continue,
++            _ => return None,
++        };
++        acumulado = (acumulado << 6) | u32::from(v);
++        bits += 6;
++        if bits >= 8 {
++            bits -= 8;
++            salida.push(((acumulado >> bits) & 0xff) as u8);
++        }
++    }
++    Some(salida)
++}
 diff --git a/apps/cadcraft/src/apple_events.rs b/apps/cadcraft/src/apple_events.rs
 index 7a9df457..5e14e4bc 100644
 --- a/apps/cadcraft/src/apple_events.rs
@@ -2349,7 +2458,7 @@ index e4e86c98..48868e1f 100644
          assert!(logger.enabled(&log::Metadata::builder().level(log::Level::Info).target("cadcraft_ui_egui::gpu").build()));
          assert!(!logger.enabled(&log::Metadata::builder().level(log::Level::Info).target("naga").build()));
 diff --git a/apps/cadcraft/src/main.rs b/apps/cadcraft/src/main.rs
-index 3b0f0556..dadbb11b 100644
+index 3b0f0556..b91e15d2 100644
 --- a/apps/cadcraft/src/main.rs
 +++ b/apps/cadcraft/src/main.rs
 @@ -1,4 +1,4 @@
@@ -2358,7 +2467,16 @@ index 3b0f0556..dadbb11b 100644
  //!
  //! Usage: `cadcraft [--control <port>] [--sample] [--new-window] [files…]` (`cadcraft --help` lists the rest; see [`launch_args`])
  //!
-@@ -55,7 +55,7 @@ struct App {
+@@ -14,6 +14,8 @@
+ #![cfg_attr(all(target_os = "windows", not(debug_assertions)), windows_subsystem = "windows")]
+ #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
+ 
++#[cfg(all(not(target_arch = "wasm32"), not(debug_assertions)))]
++mod abyss_pase;
+ #[cfg(any(target_os = "macos", test))]
+ mod apple_events;
+ #[cfg(test)]
+@@ -55,7 +57,7 @@ struct App {
      system_animations: system_animations::SystemAnimations,
      workspace: workspace::Workspace,
      workspace_error: Option<String>,
@@ -2367,7 +2485,7 @@ index 3b0f0556..dadbb11b 100644
      single_instance: Option<single_instance::Server>,
      #[cfg(target_os = "macos")]
      native_menu: Option<native_menu::NativeMenu>,
-@@ -80,7 +80,7 @@ impl App {
+@@ -80,7 +82,7 @@ impl App {
          };
          if let Err(error) = result {
              if self.workspace_error.as_ref() != Some(&error) {
@@ -2376,7 +2494,7 @@ index 3b0f0556..dadbb11b 100644
                  self.cad.set_status(format!("Workspace could not be saved: {error}"));
                  self.workspace_error = Some(error);
              }
-@@ -378,7 +378,7 @@ fn window_options(restoring: bool, stencil: u8, frame: Option<&cadcraft_ui_egui:
+@@ -378,7 +380,7 @@ fn window_options(restoring: bool, stencil: u8, frame: Option<&cadcraft_ui_egui:
          // (#1129); later launches go back where the window was (eframe would centre over that).
          // Wayland compositors place windows themselves.
          centered: !restoring,
@@ -2385,7 +2503,7 @@ index 3b0f0556..dadbb11b 100644
          // system-font discovery as a hidden fallback.
          system_font_fallback: false,
          // A stencil buffer clips the contents of clipped layout viewports on the GPU.
-@@ -412,7 +412,7 @@ fn version_string() -> String {
+@@ -412,7 +414,7 @@ fn version_string() -> String {
  /// The Nightly identity line every nightly script checks: `<App> <version> (nightly-v1)`, with the
  /// prepared nightly version embedded at build time. The app name never gains a "Nightly".
  fn nightly_version_line() -> String {
@@ -2394,7 +2512,7 @@ index 3b0f0556..dadbb11b 100644
  }
  
  /// The identity this build reports in its log: the Nightly line on that channel, stable's otherwise.
-@@ -429,7 +429,7 @@ fn log_version() -> String {
+@@ -429,7 +431,7 @@ fn log_version() -> String {
  }
  
  /// Agents in the open window: while the ArtCraft Launcher's switch (Settings › AI agents) names
@@ -2403,7 +2521,7 @@ index 3b0f0556..dadbb11b 100644
  /// `agent-connection.json` in the settings folder (`cadcraft_ui_egui::agents`). `--control` manages
  /// its own server for the whole run instead. A Nightly build is not the app the launcher's switch
  /// names, so it takes no agents this way.
-@@ -443,12 +443,12 @@ fn agents(control_port: Option<u16>, settings_dir: Option<std::path::PathBuf>, c
+@@ -443,12 +445,12 @@ fn agents(control_port: Option<u16>, settings_dir: Option<std::path::PathBuf>, c
          remove_stale_connection(dir);
      }
      let wake = ctx.clone();
@@ -2418,7 +2536,7 @@ index 3b0f0556..dadbb11b 100644
              cadcraft_ui_egui::agents::Agents::new(link, switch, settings_dir)
          }
      }
-@@ -475,13 +475,13 @@ fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, maco
+@@ -475,13 +477,13 @@ fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, maco
  /// loop (Windows, X11/Wayland), and with the reason on standard error everywhere else: a headless
  /// runner must never wait for a modal, and on macOS one opened before the event loop never appears.
  fn report_launch_profile_error(error: &str) {
@@ -2434,7 +2552,7 @@ index 3b0f0556..dadbb11b 100644
              return;
          }
          let _ = rfd::MessageDialog::new()
-@@ -575,7 +575,7 @@ fn main() -> eframe::Result {
+@@ -575,11 +577,14 @@ fn main() -> eframe::Result {
          && let Some(done) = craft_update::self_update::finish(&cadcraft_ui_egui::UPDATE_APP, &arguments)
      {
          if let Err(e) = done {
@@ -2443,7 +2561,14 @@ index 3b0f0556..dadbb11b 100644
              std::process::exit(1);
          }
          return Ok(());
-@@ -591,7 +591,7 @@ fn main() -> eframe::Result {
+     }
++    // Abyss: solo se abre desde Abyss Suite, con una cuenta (ver abyss_pase.rs).
++    #[cfg(all(not(target_arch = "wasm32"), not(debug_assertions)))]
++    abyss_pase::revisar("mantling", "Mantling");
+     // `--help` and `--version` print to standard output and exit 0. A usage error (an unknown or
+     // repeated flag, a missing or bad value, a bad CADCRAFT_CONTROL_PORT) names the argument on
+     // standard error and exits 2 before the window opens.
+@@ -591,7 +596,7 @@ fn main() -> eframe::Result {
      // the nightly profile is not part of the protocol.
      let control_port = if is_nightly() {
          if control_port.is_some() {
@@ -2452,7 +2577,7 @@ index 3b0f0556..dadbb11b 100644
          }
          None
      } else {
-@@ -609,7 +609,7 @@ fn main() -> eframe::Result {
+@@ -609,7 +614,7 @@ fn main() -> eframe::Result {
              }
          }
      }
@@ -2461,7 +2586,7 @@ index 3b0f0556..dadbb11b 100644
      let handed = single_instance::absolute(&files);
      let may_hand_off = handed.is_some() && !launch.new_window && !files.is_empty() && control_port.is_none() && !sample;
      let instance = match single_instance::claim(handed.as_deref().unwrap_or_default(), may_hand_off, launch_profile::current().root()) {
-@@ -625,7 +625,7 @@ fn main() -> eframe::Result {
+@@ -625,7 +630,7 @@ fn main() -> eframe::Result {
          match nightly_session::Session::begin_with_health(launch_profile::current().root(), built_version(), option_env!("CADCRAFT_BUILD_SHA")) {
              Ok((watch, unavailable)) => {
                  if unavailable {
@@ -2470,7 +2595,7 @@ index 3b0f0556..dadbb11b 100644
                  }
                  let unclean = watch.as_ref().is_some_and(nightly_session::Session::previous_unclean);
                  (std::sync::Arc::new(std::sync::Mutex::new(watch)), unclean)
-@@ -636,7 +636,7 @@ fn main() -> eframe::Result {
+@@ -636,7 +641,7 @@ fn main() -> eframe::Result {
              }
          };
      if previous_unclean {
@@ -2479,7 +2604,7 @@ index 3b0f0556..dadbb11b 100644
      }
      if let Some(dir) = &vars.config_dir {
          cadcraft_ui_egui::fault::install_report_hook(dir.join(cadcraft_ui_egui::fault::REPORT_DIR));
-@@ -718,7 +718,7 @@ fn main() -> eframe::Result {
+@@ -718,7 +723,7 @@ fn main() -> eframe::Result {
              // it, so nothing after `run_native` can be relied on there.
              app.services.at_exit = Some(Box::new(move || nightly_session::finish_once(&exit_watch, previous_unclean)));
              if previous_unclean {
@@ -2488,7 +2613,7 @@ index 3b0f0556..dadbb11b 100644
              }
              // File dialogs are sheets on macOS: a modal loop inside the event handler crashes the
              // app when the dialog is resized (#1527).
-@@ -752,7 +752,7 @@ fn main() -> eframe::Result {
+@@ -752,7 +757,7 @@ fn main() -> eframe::Result {
              #[cfg(target_os = "macos")]
              app.set_native_menus(vars.no_native_menu != Switch::On);
              if let Some(error) = &workspace_error {
@@ -2497,7 +2622,7 @@ index 3b0f0556..dadbb11b 100644
                  app.set_status(error);
              }
              app.system_languages = vars.locale.map(|s| vec![s]).unwrap_or_else(|| sys_locale::get_locales().collect());
-@@ -983,7 +983,7 @@ mod tests {
+@@ -983,7 +988,7 @@ mod tests {
      #[test]
      fn the_version_lines_name_the_app_and_its_channel() {
          let nightly = nightly_version_line();

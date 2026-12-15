@@ -7,12 +7,16 @@
 
    Comunicación con el programa:
    - la página manda:  window.ipc.postMessage(JSON) con { accion, id }
-       acciones: "listo", "instalar", "abrir", "desinstalar",
-                 "actualizar-suite", "buscar", "enlace" (con url)
+       acciones: "listo", "instalar", "abrir" (con pase), "desinstalar",
+                 "actualizar-suite", "buscar", "enlace" (con url),
+                 "pendiente-visto"
+   - "abrir" lleva el pase que da el servidor (/api/pase) solo con la sesión
+     abierta; el programa no se abre sin él (desde la 26.12.4)
    - el programa responde llamando a window.abyssEstado(estado):
        { version, cargando, sinConexion, error, aviso,
          suite: { version, nueva, tarea },
-         programas: { id: { disponible, tamano, instalada, tarea, abierto } } }
+         programas: { id: { disponible, tamano, instalada, tarea, abierto } },
+         abrir: id o null (un acceso directo pidió abrir ese programa) }
        tarea: null | { fase: "descargando", hecho, total }
                    | { fase: "instalando" } | { fase: "desinstalando" }
                    | { fase: "error", mensaje }
@@ -47,6 +51,8 @@
   // es el mismo programa que su primera versión por fecha, así que no se pide actualizarlo.
   const VERSIONES_VIEJAS = { "0.1.0": "26.12.1" };
 
+  let pedidoVisto = null; // el último --abrir atendido (para no abrirlo dos veces)
+
   // El programa llama a esta función cada vez que algo cambia
   window.abyssEstado = (estado) => {
     const antes = E;
@@ -55,7 +61,18 @@
       if (s.instalada) s.instalada = VERSIONES_VIEJAS[s.instalada] || s.instalada;
       // Recién instalado (estaba descargando o instalando): para las estadísticas
       const t = antes.programas?.[id]?.tarea?.fase;
-      if (s.instalada && !s.tarea && (t === "descargando" || t === "instalando")) window.AbyssCuenta?.evento("instalar", id);
+      if (s.instalada && !s.tarea && (t === "descargando" || t === "instalando")) {
+        window.AbyssCuenta?.evento("instalar", id);
+        if (abrirAlTerminar.delete(id)) hacer(id, "abrir");
+      }
+    }
+    // Un acceso directo del menú Inicio pidió abrir un programa (Abyss.exe --abrir <id>)
+    if (E.abrir && programa(E.abrir) && E.abrir !== pedidoVisto) {
+      const id = (pedidoVisto = E.abrir);
+      setTimeout(() => { pedidoVisto = null; }, 3000);
+      enviar("pendiente-visto");
+      if (E.programas?.[id]?.instalada) hacer(id, "abrir");
+      else location.hash = id;
     }
     actualizarPartes();
   };
@@ -102,14 +119,56 @@
 
   const TEXTO_ACCION = { instalar: "Instalar", abrir: "Abrir", actualizar: "Actualizar", proximamente: "Próximamente" };
 
+  // Desde esta versión Abyss.exe le pasa el pase al programa (las anteriores no saben hacerlo)
+  const SUITE_CON_PASE = "26.12.4";
+  const abrirAlTerminar = new Set(); // programas que se abren solos al terminar de actualizarse
+
   // Instalar, actualizar o abrir un programa: antes se revisa la cuenta con el servidor
-  async function hacer(id, accion) {
-    if (window.AbyssCuenta && !(await window.AbyssCuenta.verificar())) return;
-    if (accion === "instalar" || accion === "actualizar") enviar("instalar", { id });
-    else if (accion === "abrir") {
-      enviar("abrir", { id });
-      window.AbyssCuenta?.evento("abrir", id); // para las estadísticas
+  let trasEntrar = null; // lo que se pidió sin sesión: se hace en cuanto entra
+  window.AbyssCuenta?.alCambiar(() => {
+    if (trasEntrar && window.AbyssCuenta.conSesion()) {
+      const { id, accion } = trasEntrar;
+      trasEntrar = null;
+      hacer(id, accion);
     }
+  });
+
+  async function hacer(id, accion) {
+    if (window.AbyssCuenta && !(await window.AbyssCuenta.verificar())) {
+      trasEntrar = { id, accion };
+      return;
+    }
+    const p = programa(id);
+    // Una versión vieja del programa se actualiza antes de abrirse, y después se abre sola
+    if (accion === "abrir" && accionDe(id) === "actualizar") {
+      abrirAlTerminar.add(id);
+      avisar(`Primero se actualiza ${p.nombre}; se abre al terminar.`);
+      accion = "actualizar";
+    }
+    if (accion === "instalar" || accion === "actualizar") return enviar("instalar", { id });
+    if (accion !== "abrir") return;
+    if (esMasNueva(SUITE_CON_PASE, E.version || "0")) {
+      avisar("Primero se actualiza Abyss Suite. Después vuelve a pulsar Abrir.");
+      return enviar("actualizar-suite");
+    }
+    // El pase lo da el servidor solo con la sesión abierta; sin él, el programa no abre
+    let pase;
+    try {
+      ({ pase } = await window.AbyssCuenta.pedir("/pase", { cuerpo: { programa: id } }));
+    } catch (e) {
+      return avisar(`No se pudo abrir ${p.nombre}: ${e.message}`);
+    }
+    enviar("abrir", { id, pase });
+    window.AbyssCuenta.evento("abrir", id); // para las estadísticas
+  }
+
+  // Un aviso de la página en la barra (como los de Abyss.exe), se quita solo
+  let avisoPagina = "", relojPagina = 0;
+  function avisar(texto) {
+    avisoPagina = texto;
+    clearTimeout(relojPagina);
+    relojPagina = setTimeout(() => { avisoPagina = ""; actualizarPartes(); }, 7000);
+    actualizarPartes();
   }
 
 
@@ -406,7 +465,7 @@
       clearTimeout(avisoReloj);
       if (E.aviso) avisoReloj = setTimeout(() => { avisoOculto = true; actualizarPartes(); }, 5000);
     }
-    const aviso = E.sinConexion ? "Sin conexión: mostrando la última lista" : (E.error && textoError(E.error)) || (avisoOculto ? "" : E.aviso) || "";
+    const aviso = avisoPagina || (E.sinConexion ? "Sin conexión: mostrando la última lista" : (E.error && textoError(E.error)) || (avisoOculto ? "" : E.aviso) || "");
     $("#barra-aviso").textContent = aviso;
     $("#buscar").textContent = E.cargando ? "Buscando…" : "Buscar actualizaciones";
   }

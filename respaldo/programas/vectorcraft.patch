@@ -429,6 +429,19 @@ index 1e07e2c..f88989b 100644
      }
  }
  
+diff --git a/apps/vectorcraft/Cargo.toml b/apps/vectorcraft/Cargo.toml
+index 9925f60..e62f1ed 100644
+--- a/apps/vectorcraft/Cargo.toml
++++ b/apps/vectorcraft/Cargo.toml
+@@ -30,6 +30,8 @@ serde_json = { workspace = true }
+ log = { workspace = true }
+ 
+ [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
++ed25519-dalek = "2"
++rfd = "0.17"
+ # wayland-data-control: native Wayland clipboard (Linux; X11 through XWayland only sees what X11 apps copied).
+ arboard = { workspace = true, features = ["image-data", "wayland-data-control"] }
+ image = { workspace = true }
 diff --git a/apps/vectorcraft/build.rs b/apps/vectorcraft/build.rs
 index 4bac638..f23c9a8 100644
 --- a/apps/vectorcraft/build.rs
@@ -450,6 +463,103 @@ index 4bac638..f23c9a8 100644
          .set("InternalName", "vectorcraft");
      if nightly {
          // The Launcher verifies the PE ProductVersion against the exact feed identity, not FileVersion.
+diff --git a/apps/vectorcraft/src/abyss_pase.rs b/apps/vectorcraft/src/abyss_pase.rs
+new file mode 100644
+index 0000000..de159ed
+--- /dev/null
++++ b/apps/vectorcraft/src/abyss_pase.rs
+@@ -0,0 +1,91 @@
++//! Abyss: este programa solo se abre desde Abyss Suite, con una cuenta.
++//!
++//! Al pulsar **Abrir**, Abyss Suite le pide al servidor de Abyss (`/api/pase`) un pase firmado
++//! que solo se da a una cuenta con la sesión abierta, y abre el programa con ese pase en la
++//! variable `ABYSS_PASE`. Aquí se revisa la firma (Ed25519, con la llave pública de abajo), que el
++//! pase sea para este programa y que no haya vencido. Si no, se avisa y el programa no se abre.
++//!
++//! El pase es `base64url(texto).base64url(firma)` y el texto `abyss1|programa|cuenta|vence`
++//! (`vence` en segundos desde 1970).
++
++use std::time::{SystemTime, UNIX_EPOCH};
++
++use ed25519_dalek::{Signature, VerifyingKey};
++
++/// La llave pública de los pases (la privada está en Cloudflare: `ABYSS_LLAVE_PASES`).
++const LLAVE: [u8; 32] = [0xb1, 0xc2, 0x32, 0xaf, 0x6a, 0x92, 0x76, 0x37, 0x2b, 0x37, 0x16, 0xe7, 0xff, 0xfd, 0xd0, 0x59, 0x29, 0x44, 0xe2, 0x6c, 0x85, 0x9e, 0x4c, 0xbe, 0xbf, 0x48, 0xea, 0xbb, 0x88, 0xf0, 0x3a, 0x81];
++/// Margen por si el reloj de la computadora no está a la hora (segundos).
++const MARGEN: u64 = 600;
++
++/// Sale del programa si no se abrió desde Abyss Suite con un pase válido.
++pub fn revisar(programa: &str, nombre: &str) {
++    if pase_valido(programa).is_some() {
++        return;
++    }
++    let abrir_suite = rfd::MessageDialog::new()
++        .set_level(rfd::MessageLevel::Info)
++        .set_title(nombre)
++        .set_description(format!(
++            "{nombre} se abre desde Abyss Suite.\n\nAbre Abyss Suite, entra con tu cuenta y pulsa Abrir en {nombre}."
++        ))
++        .set_buttons(rfd::MessageButtons::OkCancelCustom("Abrir Abyss Suite".into(), "Cerrar".into()))
++        .show();
++    if matches!(abrir_suite, rfd::MessageDialogResult::Custom(ref t) if t == "Abrir Abyss Suite")
++        || matches!(abrir_suite, rfd::MessageDialogResult::Ok)
++    {
++        abrir_abyss_suite();
++    }
++    std::process::exit(0);
++}
++
++fn pase_valido(programa: &str) -> Option<()> {
++    let pase = std::env::var("ABYSS_PASE").ok()?;
++    let (texto, firma) = pase.trim().split_once('.')?;
++    let texto = base64url(texto)?;
++    let firma: [u8; 64] = base64url(firma)?.try_into().ok()?;
++    let llave = VerifyingKey::from_bytes(&LLAVE).ok()?;
++    llave.verify_strict(&texto, &Signature::from_bytes(&firma)).ok()?;
++
++    let texto = String::from_utf8(texto).ok()?;
++    let mut partes = texto.split('|');
++    (partes.next()? == "abyss1").then_some(())?;
++    (partes.next()? == programa).then_some(())?;
++    let _cuenta = partes.next()?;
++    let vence: u64 = partes.next()?.parse().ok()?;
++    let ahora = SystemTime::now().duration_since(UNIX_EPOCH).ok()?.as_secs();
++    (ahora <= vence.saturating_add(MARGEN)).then_some(())
++}
++
++/// Abre Abyss Suite (`%LOCALAPPDATA%\Abyss\suite\Abyss.exe`) si está instalada.
++fn abrir_abyss_suite() {
++    let Some(base) = std::env::var_os("LOCALAPPDATA") else { return };
++    let dir = std::path::PathBuf::from(base).join("Abyss").join("suite");
++    let exe = dir.join("Abyss.exe");
++    if exe.is_file() {
++        let _ = std::process::Command::new(exe).current_dir(dir).spawn();
++    }
++}
++
++/// base64url sin relleno (el que usa el servidor).
++fn base64url(texto: &str) -> Option<Vec<u8>> {
++    let mut salida = Vec::with_capacity(texto.len() * 3 / 4);
++    let (mut acumulado, mut bits) = (0u32, 0u32);
++    for c in texto.bytes() {
++        let v = match c {
++            b'A'..=b'Z' => c - b'A',
++            b'a'..=b'z' => c - b'a' + 26,
++            b'0'..=b'9' => c - b'0' + 52,
++            b'-' => 62,
++            b'_' => 63,
++            b'=' => continue,
++            _ => return None,
++        };
++        acumulado = (acumulado << 6) | u32::from(v);
++        bits += 6;
++        if bits >= 8 {
++            bits -= 8;
++            salida.push(((acumulado >> bits) & 0xff) as u8);
++        }
++    }
++    Some(salida)
++}
 diff --git a/apps/vectorcraft/src/app.rs b/apps/vectorcraft/src/app.rs
 index 7d0b233..2be33d4 100644
 --- a/apps/vectorcraft/src/app.rs
@@ -741,7 +851,7 @@ index a98f76e..58400e6 100644
  //!
  //! CoreText is a C API with no safe binding, hence the scoped `unsafe_code` allowance.
 diff --git a/apps/vectorcraft/src/main.rs b/apps/vectorcraft/src/main.rs
-index c6ecbd8..f9f361e 100644
+index c6ecbd8..5ffc868 100644
 --- a/apps/vectorcraft/src/main.rs
 +++ b/apps/vectorcraft/src/main.rs
 @@ -1,4 +1,4 @@
@@ -759,7 +869,16 @@ index c6ecbd8..f9f361e 100644
  //! (Windows and Linux; `single_instance`).
  //!
  //! `--in-window-menus` (or `VECTORCRAFT_IN_WINDOW_MENUS=1`) keeps the menus inside the window on
-@@ -274,7 +274,7 @@ struct App {
+@@ -27,6 +27,8 @@
+ //! how the window's frames reach the display (`presentation`).
+ #![cfg_attr(all(target_os = "windows", not(debug_assertions)), windows_subsystem = "windows")]
+ 
++#[cfg(all(not(target_arch = "wasm32"), not(debug_assertions)))]
++mod abyss_pase;
+ mod agent_settings;
+ mod automation_args;
+ #[cfg(test)]
+@@ -274,7 +276,7 @@ struct App {
  const USAGE: &str = "\
  Usage: vectorcraft [options] [files…]
  
@@ -768,7 +887,7 @@ index c6ecbd8..f9f361e 100644
  
  Options:
    --control <port>               Start the localhost JSON-lines control server on <port>
-@@ -289,10 +289,10 @@ Options:
+@@ -289,10 +291,10 @@ Options:
                                   (may be given more than once)
    --in-window-menus              Keep the menus inside the window on macOS
                                   (or VECTORCRAFT_IN_WINDOW_MENUS=1)
@@ -781,7 +900,7 @@ index c6ecbd8..f9f361e 100644
                                   files open in a new window, as with --new-instance
    --present-mode <mode>          How frames reach the display: fifo (vsync),
                                   autovsync (the default; relaxed vsync where the
-@@ -364,7 +364,7 @@ fn read_command_line(
+@@ -364,7 +366,7 @@ fn read_command_line(
                  let line = match build_flavor::COMPILED {
                      build_flavor::BuildFlavor::Stable => format!("vectorcraft {}\n", vectorcraft_ui_egui::os_window::version()),
                      build_flavor::BuildFlavor::NightlyV1 => {
@@ -790,7 +909,7 @@ index c6ecbd8..f9f361e 100644
                      }
                  };
                  let _ = std::io::Write::write_all(&mut std::io::stdout(), line.as_bytes());
-@@ -472,12 +472,12 @@ fn channel_name() -> &'static str {
+@@ -472,12 +474,12 @@ fn channel_name() -> &'static str {
  /// app has no message box of its own before eframe starts (its dialogs are egui windows), so the
  /// text goes to standard error, which a Launcher launch records.
  fn report_launch_profile_error(error: &str) {
@@ -805,7 +924,7 @@ index c6ecbd8..f9f361e 100644
      let _ = std::io::stdout().write_all(line.as_bytes());
  }
  
-@@ -539,7 +539,7 @@ fn launch_arguments(nightly: bool, arguments: &[std::ffi::OsString]) -> Vec<Stri
+@@ -539,7 +541,7 @@ fn launch_arguments(nightly: bool, arguments: &[std::ffi::OsString]) -> Vec<Stri
  }
  
  /// Agents in the open window (`vectorcraft_ui_egui::agents`): while the ArtCraft Launcher's switch
@@ -814,7 +933,7 @@ index c6ecbd8..f9f361e 100644
  /// settings folder, where `vectorcraft-cli mcp` finds it. A connection file a crashed run left is
  /// removed first. With `--control` (`control_port`, served by `launched`) that channel serves the
  /// whole run and the link stays off. A nightly and a run without preferences have no link.
-@@ -556,7 +556,7 @@ fn agents_link(ctx: &egui::Context, control_port: Option<u16>, launched: Option<
+@@ -556,7 +558,7 @@ fn agents_link(ctx: &egui::Context, control_port: Option<u16>, launched: Option<
      let save: SaveFn = Box::new(move |settings| {
          agent_settings::write_settings(&save_dir, settings).map_err(|e| format!("couldn't save the agent settings in {}: {e}", save_dir.display()))
      });
@@ -823,7 +942,7 @@ index c6ecbd8..f9f361e 100644
      let agents = Agents::new(Some(dir.clone()), version, switch, agent_settings::read_settings(&dir), save);
      // The port it listens on (the one the system picked for `--control 0`), none when it couldn't.
      Some(if control_port.is_some() { agents.launched_with_control(launched.map(|l| l.addr.port())) } else { agents })
-@@ -601,7 +601,7 @@ fn previous_nightly_session_was_unclean(nightly: bool) -> bool {
+@@ -601,7 +603,7 @@ fn previous_nightly_session_was_unclean(nightly: bool) -> bool {
  
  /// The first log lines: the version and channel, then a nightly's profile root.
  fn log_startup(nightly: bool) {
@@ -832,7 +951,17 @@ index c6ecbd8..f9f361e 100644
      if nightly {
          log::info!("nightly profile: {}", nightly_root().map(|root| root.display().to_string()).unwrap_or_default());
      }
-@@ -658,7 +658,7 @@ fn main() -> std::process::ExitCode {
+@@ -633,6 +635,9 @@ fn main() -> std::process::ExitCode {
+     let nightly = launch_profile::current().is_nightly();
+     #[cfg(windows)]
+     finish_pending_update(nightly);
++    // Abyss: solo se abre desde Abyss Suite, con una cuenta (ver abyss_pase.rs).
++    #[cfg(all(not(target_arch = "wasm32"), not(debug_assertions)))]
++    abyss_pase::revisar("octoking", "Octoking");
+     // Before any thread starts: the pointer must find a cursor theme on Wayland (#2450).
+     #[cfg(target_os = "linux")]
+     cursor_theme::apply();
+@@ -658,7 +663,7 @@ fn main() -> std::process::ExitCode {
      // Before desktop services, so every start-up warning is recorded (`logging`).
      let logger = logging::install();
      log_startup(nightly);
@@ -841,7 +970,7 @@ index c6ecbd8..f9f361e 100644
      // the log file is attached: a launch that hands its files over leaves the running app's log be.
      #[cfg(not(target_os = "macos"))]
      // A launch that sets the presentation runs as its own app: a running app keeps its own surface.
-@@ -676,7 +676,7 @@ fn main() -> std::process::ExitCode {
+@@ -676,7 +681,7 @@ fn main() -> std::process::ExitCode {
      system_fonts::install();
      #[cfg(target_os = "macos")]
      mac_fonts::install();
@@ -850,7 +979,7 @@ index c6ecbd8..f9f361e 100644
      prefs_dir::install_fonts();
      // Language packs: installs and index fetches run on their own threads, so the window keeps
      // working while a pack downloads.
-@@ -689,7 +689,7 @@ fn main() -> std::process::ExitCode {
+@@ -689,7 +694,7 @@ fn main() -> std::process::ExitCode {
      if let Some(logger) = logger {
          match log_dir().filter(|_| prefs_enabled()) {
              Some(dir) => match logging::attach(logger, &dir) {
@@ -859,7 +988,7 @@ index c6ecbd8..f9f361e 100644
                  // Standard error only by now (`attach_dir` gave up on the file); unlike `eprintln!`, never panics.
                  Err(e) => log::warn!("no log file: {e}"),
              },
-@@ -1030,27 +1030,27 @@ fn main() -> std::process::ExitCode {
+@@ -1030,27 +1035,27 @@ fn main() -> std::process::ExitCode {
                      if gpu::software_start() && !cfg!(target_os = "macos") {
                          // No graphics processor could show the window, so Mesa draws it on the CPU (#2654).
                          app.status(format!(
@@ -892,7 +1021,7 @@ index c6ecbd8..f9f361e 100644
                              ),
                          });
                      }
-@@ -1067,7 +1067,7 @@ fn main() -> std::process::ExitCode {
+@@ -1067,7 +1072,7 @@ fn main() -> std::process::ExitCode {
                      log::info!("rendering with {summary}");
                      created.created(&cc.egui_ctx);
                      app.status(format!(
@@ -901,7 +1030,7 @@ index c6ecbd8..f9f361e 100644
                      ));
                      app.graphics_adapter = Some(summary);
                  }
-@@ -1115,7 +1115,7 @@ fn main() -> std::process::ExitCode {
+@@ -1115,7 +1120,7 @@ fn main() -> std::process::ExitCode {
                      // A graphics, plug-in or hang message may be up already: keep it, as above.
                      if app.ui.status.is_empty() {
                          app.status(
@@ -910,7 +1039,7 @@ index c6ecbd8..f9f361e 100644
                          );
                      }
                      nightly_session::mark_notice_shown();
-@@ -1166,7 +1166,7 @@ fn main() -> std::process::ExitCode {
+@@ -1166,7 +1171,7 @@ fn main() -> std::process::ExitCode {
                  // status messages do not replace it.
                  #[cfg(all(target_os = "macos", feature = "wgpu"))]
                  if let Some(e) = &handoff_error {
@@ -919,7 +1048,7 @@ index c6ecbd8..f9f361e 100644
                  }
                  // With General › Run Startup Scripts on and Safe Mode off, the startup scripts run
                  // now, as the person's own; in Safe Mode they wait for the choice that ends it.
-@@ -1219,7 +1219,7 @@ fn main() -> std::process::ExitCode {
+@@ -1219,7 +1224,7 @@ fn main() -> std::process::ExitCode {
      match outcome {
          Ok(()) => std::process::ExitCode::SUCCESS,
          Err(e) => {

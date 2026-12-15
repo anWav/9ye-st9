@@ -1329,10 +1329,18 @@ index 088de3d2e..be6f654c4 100644
        throw e;
      }
 diff --git a/apps/filmcraft/Cargo.toml b/apps/filmcraft/Cargo.toml
-index db1f2decf..70b225837 100644
+index db1f2decf..a3796b3fe 100644
 --- a/apps/filmcraft/Cargo.toml
 +++ b/apps/filmcraft/Cargo.toml
-@@ -44,7 +44,7 @@ chrono = { workspace = true, features = ["clock"] }
+@@ -18,6 +18,7 @@ whisper = ["filmcraft-engine/whisper", "filmcraft-engine/speech-download"]
+ neural-voices = ["filmcraft-engine/neural-voices"]
+ 
+ [dependencies]
++ed25519-dalek = "2"
+ # Agents in the open window: the agent link and the ArtCraft Launcher's switch (`automation-agents`).
+ craft = { workspace = true, features = ["ui-app", "automation", "automation-agents", "control-protocol", "dialogs", "gpu-startup", "platform-clipboard-system", "font-catalog", "update", "nightly"] }
+ filmcraft-engine = { workspace = true }
+@@ -44,7 +45,7 @@ chrono = { workspace = true, features = ["clock"] }
  objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSProcessInfo", "NSString", "NSArray"] }
  
  # Icon + VERSIONINFO for filmcraft.exe (build.rs); only needed when building on Windows.
@@ -1383,6 +1391,103 @@ index aa5863c86..0ae0c25fe 100644
 -        println!("cargo:warning=filmcraft.exe built without icon/version resources (cross-compiled from a non-Windows host)");
 -    }
 -}
+diff --git a/apps/filmcraft/src/abyss_pase.rs b/apps/filmcraft/src/abyss_pase.rs
+new file mode 100644
+index 000000000..de159ed4b
+--- /dev/null
++++ b/apps/filmcraft/src/abyss_pase.rs
+@@ -0,0 +1,91 @@
++//! Abyss: este programa solo se abre desde Abyss Suite, con una cuenta.
++//!
++//! Al pulsar **Abrir**, Abyss Suite le pide al servidor de Abyss (`/api/pase`) un pase firmado
++//! que solo se da a una cuenta con la sesión abierta, y abre el programa con ese pase en la
++//! variable `ABYSS_PASE`. Aquí se revisa la firma (Ed25519, con la llave pública de abajo), que el
++//! pase sea para este programa y que no haya vencido. Si no, se avisa y el programa no se abre.
++//!
++//! El pase es `base64url(texto).base64url(firma)` y el texto `abyss1|programa|cuenta|vence`
++//! (`vence` en segundos desde 1970).
++
++use std::time::{SystemTime, UNIX_EPOCH};
++
++use ed25519_dalek::{Signature, VerifyingKey};
++
++/// La llave pública de los pases (la privada está en Cloudflare: `ABYSS_LLAVE_PASES`).
++const LLAVE: [u8; 32] = [0xb1, 0xc2, 0x32, 0xaf, 0x6a, 0x92, 0x76, 0x37, 0x2b, 0x37, 0x16, 0xe7, 0xff, 0xfd, 0xd0, 0x59, 0x29, 0x44, 0xe2, 0x6c, 0x85, 0x9e, 0x4c, 0xbe, 0xbf, 0x48, 0xea, 0xbb, 0x88, 0xf0, 0x3a, 0x81];
++/// Margen por si el reloj de la computadora no está a la hora (segundos).
++const MARGEN: u64 = 600;
++
++/// Sale del programa si no se abrió desde Abyss Suite con un pase válido.
++pub fn revisar(programa: &str, nombre: &str) {
++    if pase_valido(programa).is_some() {
++        return;
++    }
++    let abrir_suite = rfd::MessageDialog::new()
++        .set_level(rfd::MessageLevel::Info)
++        .set_title(nombre)
++        .set_description(format!(
++            "{nombre} se abre desde Abyss Suite.\n\nAbre Abyss Suite, entra con tu cuenta y pulsa Abrir en {nombre}."
++        ))
++        .set_buttons(rfd::MessageButtons::OkCancelCustom("Abrir Abyss Suite".into(), "Cerrar".into()))
++        .show();
++    if matches!(abrir_suite, rfd::MessageDialogResult::Custom(ref t) if t == "Abrir Abyss Suite")
++        || matches!(abrir_suite, rfd::MessageDialogResult::Ok)
++    {
++        abrir_abyss_suite();
++    }
++    std::process::exit(0);
++}
++
++fn pase_valido(programa: &str) -> Option<()> {
++    let pase = std::env::var("ABYSS_PASE").ok()?;
++    let (texto, firma) = pase.trim().split_once('.')?;
++    let texto = base64url(texto)?;
++    let firma: [u8; 64] = base64url(firma)?.try_into().ok()?;
++    let llave = VerifyingKey::from_bytes(&LLAVE).ok()?;
++    llave.verify_strict(&texto, &Signature::from_bytes(&firma)).ok()?;
++
++    let texto = String::from_utf8(texto).ok()?;
++    let mut partes = texto.split('|');
++    (partes.next()? == "abyss1").then_some(())?;
++    (partes.next()? == programa).then_some(())?;
++    let _cuenta = partes.next()?;
++    let vence: u64 = partes.next()?.parse().ok()?;
++    let ahora = SystemTime::now().duration_since(UNIX_EPOCH).ok()?.as_secs();
++    (ahora <= vence.saturating_add(MARGEN)).then_some(())
++}
++
++/// Abre Abyss Suite (`%LOCALAPPDATA%\Abyss\suite\Abyss.exe`) si está instalada.
++fn abrir_abyss_suite() {
++    let Some(base) = std::env::var_os("LOCALAPPDATA") else { return };
++    let dir = std::path::PathBuf::from(base).join("Abyss").join("suite");
++    let exe = dir.join("Abyss.exe");
++    if exe.is_file() {
++        let _ = std::process::Command::new(exe).current_dir(dir).spawn();
++    }
++}
++
++/// base64url sin relleno (el que usa el servidor).
++fn base64url(texto: &str) -> Option<Vec<u8>> {
++    let mut salida = Vec::with_capacity(texto.len() * 3 / 4);
++    let (mut acumulado, mut bits) = (0u32, 0u32);
++    for c in texto.bytes() {
++        let v = match c {
++            b'A'..=b'Z' => c - b'A',
++            b'a'..=b'z' => c - b'a' + 26,
++            b'0'..=b'9' => c - b'0' + 52,
++            b'-' => 62,
++            b'_' => 63,
++            b'=' => continue,
++            _ => return None,
++        };
++        acumulado = (acumulado << 6) | u32::from(v);
++        bits += 6;
++        if bits >= 8 {
++            bits -= 8;
++            salida.push(((acumulado >> bits) & 0xff) as u8);
++        }
++    }
++    Some(salida)
++}
 diff --git a/apps/filmcraft/src/app_nap.rs b/apps/filmcraft/src/app_nap.rs
 index 064491104..fce9a159f 100644
 --- a/apps/filmcraft/src/app_nap.rs
@@ -1485,7 +1590,7 @@ index a4f25a09d..2138f26c1 100644
          msg.push_str(&format!("\nDetails are in {}", log.display()));
      }
 diff --git a/apps/filmcraft/src/main.rs b/apps/filmcraft/src/main.rs
-index f6ec0ed76..612d816ae 100644
+index f6ec0ed76..7a5deb54c 100644
 --- a/apps/filmcraft/src/main.rs
 +++ b/apps/filmcraft/src/main.rs
 @@ -1,4 +1,4 @@
@@ -1494,7 +1599,16 @@ index f6ec0ed76..612d816ae 100644
  //!
  //! Usage: `filmcraft [--control <port>] [--demo|--empty] [--recover|--no-recover] [--data-dir <dir>]
  //! [project.fcproj | media files…]`; `--help` prints the options, `--version` the version. An
-@@ -119,7 +119,7 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
+@@ -23,6 +23,8 @@
+ #![cfg_attr(all(target_os = "windows", not(debug_assertions)), windows_subsystem = "windows")]
+ #![cfg_attr(not(test), deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable))]
+ 
++#[cfg(all(not(target_arch = "wasm32"), not(debug_assertions)))]
++mod abyss_pase;
+ mod app_nap;
+ mod args;
+ mod audio;
+@@ -119,7 +121,7 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
      // Bare version queries do not resolve a profile or depend on HOME/LOCALAPPDATA.
      if build_flavor::COMPILED == build_flavor::BuildFlavor::NightlyV1 && matches!(argv.as_slice(), [arg] if arg == "--version" || arg == "-V") {
          use std::io::Write as _;
@@ -1503,7 +1617,7 @@ index f6ec0ed76..612d816ae 100644
          return None;
      }
      // The graphics test child is an internal re-entry of this same program
-@@ -135,7 +135,7 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
+@@ -135,7 +137,7 @@ fn prepare_launch() -> Option<Vec<std::ffi::OsString>> {
      // -- --version`: answered before process identity, logging or any window.
      if build_flavor::COMPILED == build_flavor::BuildFlavor::NightlyV1 && !internal && early.is_version_query() {
          use std::io::Write as _;
@@ -1512,7 +1626,7 @@ index f6ec0ed76..612d816ae 100644
          return None;
      }
      if let Err(error) = initialize_nightly_process_identity() {
-@@ -177,7 +177,7 @@ fn nightly_cli_override_error(nightly: bool, launch: &Launch) -> Option<&'static
+@@ -177,7 +179,7 @@ fn nightly_cli_override_error(nightly: bool, launch: &Launch) -> Option<&'static
          return None;
      }
      if launch.control.port.is_some() || launch.control_input_only {
@@ -1521,7 +1635,17 @@ index f6ec0ed76..612d816ae 100644
      }
      if launch.data_dir.is_some() {
          return Some("filmcraft: nightly-v1 cannot be combined with --data-dir; use --launch-profile nightly-v1 --profile-root <dir>");
-@@ -278,7 +278,7 @@ fn main() -> eframe::Result {
+@@ -214,6 +216,9 @@ fn main() -> eframe::Result {
+     if let Some(code) = probe::child_main(&args, test_setup) {
+         std::process::exit(code);
+     }
++    // Abyss: solo se abre desde Abyss Suite, con una cuenta (ver abyss_pase.rs).
++    #[cfg(all(not(target_arch = "wasm32"), not(debug_assertions)))]
++    abyss_pase::revisar("crabting", "Crabting");
+     // First, so the panic hook and every start-up record are logged.
+     let logger = craft::platform::logs::install(craft::platform::logs::LogNames::new("filmcraft"));
+     // A Nightly start inherits no stable control server: the Launcher protocol has no per-launch
+@@ -278,7 +283,7 @@ fn main() -> eframe::Result {
      let mut graphics = Start::begin(data_root.as_deref(), launch.graphics, version_text());
      // Windows: test the mode in a child process first when anything changed since the last start
      // that worked, so a driver that hangs moves on to the next mode, or ends in a message saying
@@ -1530,7 +1654,7 @@ index f6ec0ed76..612d816ae 100644
      // A Nightly's test child runs under the same private profile: its arguments follow the mode, and
      // `prepare_launch` reads them there.
      let child_args = launch_profile::current().root().map(|root| launch_profile::launch_arguments(root, &[])).unwrap_or_default();
-@@ -288,7 +288,7 @@ fn main() -> eframe::Result {
+@@ -288,7 +293,7 @@ fn main() -> eframe::Result {
          log::error!("{msg}");
          craft::platform::logs::crash::record(&msg);
          graphics.abandon();
@@ -1539,7 +1663,7 @@ index f6ec0ed76..612d816ae 100644
          std::process::exit(1);
      }
      // The GPU export renderer creates its own wgpu instance with every backend; after a start
-@@ -326,7 +326,7 @@ fn main() -> eframe::Result {
+@@ -326,7 +331,7 @@ fn main() -> eframe::Result {
          warning: session_health_warning,
          shown: unclean_notice_shown.clone(),
      });
@@ -1548,7 +1672,7 @@ index f6ec0ed76..612d816ae 100644
      let mut next_saved = false;
      let started = loop {
          let mut options = native_options(launch.control.port.is_some());
-@@ -399,7 +399,7 @@ fn main() -> eframe::Result {
+@@ -399,7 +404,7 @@ fn main() -> eframe::Result {
          }
          log::error!("{msg}");
          craft::platform::logs::crash::record(&msg);
@@ -1557,7 +1681,7 @@ index f6ec0ed76..612d816ae 100644
      }
      started
  }
-@@ -446,10 +446,10 @@ fn native_options(agent: bool) -> eframe::NativeOptions {
+@@ -446,10 +451,10 @@ fn native_options(agent: bool) -> eframe::NativeOptions {
  
  /// Who draws the main window's frame: the window opens with it (`native_options`) and the runtime is told it
  /// (`app_creator`), so the header keeps the room of the macOS traffic lights over a full-size content view. Where
@@ -1570,7 +1694,7 @@ index f6ec0ed76..612d816ae 100644
      // bar's height, flush with the window's edge, a line, a square and a cross, Close red under the pointer.
      craft::window::policy::decide_for_family(
          craft::window::Prefix::new("FILMCRAFT"),
-@@ -563,9 +563,9 @@ fn app_creator(launch: Launch, graphics: Arc<Mutex<Start>>, created: Arc<AtomicB
+@@ -563,9 +568,9 @@ fn app_creator(launch: Launch, graphics: Arc<Mutex<Start>>, created: Arc<AtomicB
              app.disable_updates();
              if health.previous_unclean || health.warning {
                  let message = if health.previous_unclean {
@@ -1582,7 +1706,7 @@ index f6ec0ed76..612d816ae 100644
                  };
                  let mut notice = filmcraft_ui_egui::notices::Notice::new(filmcraft_ui_egui::os_window::name(), vec![message.to_owned()]);
                  // Cleared only once a kept pass drew the notice: closing before that keeps the
-@@ -618,7 +618,7 @@ fn app_creator(launch: Launch, graphics: Arc<Mutex<Start>>, created: Arc<AtomicB
+@@ -618,7 +623,7 @@ fn app_creator(launch: Launch, graphics: Arc<Mutex<Start>>, created: Arc<AtomicB
      })
  }
  
@@ -1591,7 +1715,7 @@ index f6ec0ed76..612d816ae 100644
  /// suite's `AI-MCP` flag the ArtCraft Launcher's switch, Settings › AI agents), the agent link serves the control channel for `filmcraft-cli mcp` and publishes
  /// `agent-connection.json` in the data folder (`filmcraft_ui_egui::agents`). `--control` manages its
  /// own server for the whole run instead. A Nightly build is not the app the launcher's switch names,
-@@ -633,11 +633,11 @@ fn agents(control_port: Option<u16>, data_dir: Option<std::path::PathBuf>, ctx:
+@@ -633,11 +638,11 @@ fn agents(control_port: Option<u16>, data_dir: Option<std::path::PathBuf>, ctx:
          remove_stale_connection(dir);
      }
      let wake = ctx.clone();
@@ -1605,7 +1729,7 @@ index f6ec0ed76..612d816ae 100644
      }
  }
  
-@@ -723,7 +723,7 @@ mod tests {
+@@ -723,7 +728,7 @@ mod tests {
          let child = os(&["--test-graphics-start", "default", "--launch-profile", "nightly-v1", "--profile-root", root, "--"]);
          let launch = crate::launch_profile::parse_startup(crate::build_flavor::BuildFlavor::NightlyV1, child[2..].to_vec()).unwrap();
          assert_eq!(super::runnable_argv(true, child.clone(), &launch), child);
