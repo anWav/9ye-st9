@@ -126,7 +126,7 @@
   // Instalar, actualizar o abrir un programa: antes se revisa la cuenta con el servidor
   let trasEntrar = null; // lo que se pidió sin sesión: se hace en cuanto entra
   window.AbyssCuenta?.alCambiar(() => {
-    if (trasEntrar && window.AbyssCuenta.conSesion()) {
+    if (trasEntrar && window.AbyssCuenta.puedeUsar()) {
       const { id, accion } = trasEntrar;
       trasEntrar = null;
       hacer(id, accion);

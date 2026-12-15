@@ -122,6 +122,8 @@ html.ventana-abierta { overflow: hidden; }
   transition: background .2s ease;
 }
 
+.ventana__campo[hidden] { display: none; }
+
 .ventana__campo:focus-within { background: var(--resalte, rgba(255, 255, 255, .06)); }
 
 .ventana__campo > span:first-child {

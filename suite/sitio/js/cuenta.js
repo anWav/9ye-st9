@@ -21,6 +21,8 @@
      AbyssCuenta.alCambiar(fn)     → fn(estado) cada vez que cambia
      AbyssCuenta.abrir()           → muestra la ventana
      AbyssCuenta.conSesion()       → true si hay una sesión lista para usar
+     AbyssCuenta.puedeUsar()       → true si además puede usar esta página (Web y
+                                     Suite piden membresía activa; el equipo de Abyss no)
      AbyssCuenta.verificar()       → pregunta al servidor si la sesión sigue; si no, pide entrar
      AbyssCuenta.evento(e, prog)   → cuenta algo para las estadísticas
    ========================================================== */
@@ -67,6 +69,10 @@
   }
 
   const conSesion = () => Boolean(estado.usuario && !estado.usuario.cambiarContrasena);
+  // Membresía activa (o del equipo de Abyss, que no la necesita)
+  const conMembresia = () => ["equipo", "activa"].includes(estado.usuario?.membresia?.estado);
+  // En Abyss Web y Abyss Suite hace falta la membresía; en el panel basta la sesión
+  const puedeUsar = () => conSesion() && (enPanel || conMembresia());
 
   // Antes de abrir o instalar un programa: ¿la sesión sigue abierta en el servidor?
   // Si no hay internet en ese momento, vale la sesión que ya se había revisado.
@@ -78,14 +84,14 @@
     } catch {
       /* sin conexión: se queda la sesión de antes */
     }
-    if (conSesion()) return true;
+    if (puedeUsar()) return true;
     abrir();
     return false;
   }
 
   function avisar() {
     actualizarBotones();
-    if (soloConCuenta && !conSesion() && fondo.hidden) abrir();
+    if (soloConCuenta && !puedeUsar() && fondo.hidden) abrir();
     oyentes.forEach((fn) => fn(estado));
     if (!fondo.hidden) dibujar();
   }
@@ -154,6 +160,48 @@
   const textoPanel = (u) => (u.rol === "admin" || u.rol === "desarrollador") ? "Abrir el panel"
     : u.rol === "instituto" || u.rol === "administracion" ? "Mi instituto" : "Mi cuenta";
 
+  const fechaLarga = (f) => new Date(f).toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" });
+
+  // Cómo está la membresía, en una frase corta
+  function textoMembresia(m) {
+    if (m.estado === "activa") return `Activa hasta el ${fechaLarga(m.vence)}${m.pendiente ? " · tiene otra por activar" : ""}`;
+    if (m.estado === "sin-activar") return `Sin activar (${m.pendiente.meses} ${m.pendiente.meses === 1 ? "mes" : "meses"})`;
+    if (m.estado === "vencida") return `Vencida el ${fechaLarga(m.vencio)}`;
+    return "Sin membresía";
+  }
+
+  // Abyss Web y Abyss Suite sin membresía activa: activarla o pedirla al instituto
+  function vistaSinMembresia(u) {
+    const m = u.membresia || {};
+    const textos = {
+      "sin-activar": ["Activa tu membresía", `${esc(u.instituto)} te dio una licencia de ${m.pendiente?.meses} ${m.pendiente?.meses === 1 ? "mes" : "meses"}. Empieza a contar desde que la actives.`],
+      vencida: ["Tu membresía venció", `Venció el ${fechaLarga(m.vencio)}. Para seguir usando ${nombrePagina}, pide una licencia nueva a ${esc(u.instituto)}.`],
+      "sin-membresia": ["Sin membresía", `Para usar ${nombrePagina} tu cuenta necesita una licencia. Pídela a ${esc(u.instituto)}.`],
+    }[m.estado] || ["Sin membresía", ""];
+    return `
+      ${cabeza(esc(u.cuenta), textos[0], textos[1])}
+      <p class="ventana__error" role="alert"></p>
+      <div class="ventana__botones">
+        <button type="button" data-salir>Cerrar sesión</button>
+        ${m.estado === "sin-activar" ? `<button type="button" class="ventana__principal" data-activar>Activar ${FLECHA}</button>` : `<button type="button" data-reintentar>Ya la tengo</button>`}
+      </div>`;
+  }
+
+  async function activarMembresia(boton) {
+    const mal = cuerpo.querySelector(".ventana__error");
+    boton.disabled = true;
+    try {
+      const r = await pedir("/membresia", { metodo: "POST", cuerpo: {} });
+      estado.usuario = r.usuario;
+      avisar();
+      if (soloConCuenta && puedeUsar() && !enPanel) cerrar();
+      else dibujar();
+    } catch (err) {
+      if (mal) mal.textContent = err.message;
+      boton.disabled = false;
+    }
+  }
+
   function vista() {
     if (!estado.listo) return cabeza("Cuenta", "Cargando…", "");
     if (!estado.disponible) {
@@ -169,7 +217,9 @@
         + campo("repetir", "Repite la contraseña nueva", "password", 'autocomplete="new-password" minlength="10"'),
         "Guardar contraseña");
     }
+    if (u && !enPanel && soloConCuenta && !conMembresia()) return vistaSinMembresia(u);
     if (u) {
+      const m = u.membresia || {};
       return `
         ${cabeza(esc(u.instituto), esc(u.nombre), "")}
         <div class="ventana__campos">
@@ -177,9 +227,12 @@
             <div class="ventana__dato"><span>Cuenta</span><strong>${esc(u.cuenta)}</strong></div>
             <div class="ventana__dato"><span>Rol</span><strong>${esc(u.nombreRol)}</strong></div>
           </div>
+          ${m.estado === "equipo" ? "" : `<div class="ventana__dato"><span>Membresía</span><strong>${textoMembresia(m)}</strong></div>`}
         </div>
+        <p class="ventana__error" role="alert"></p>
         <div class="ventana__botones">
           <button type="button" data-salir>Cerrar sesión</button>
+          ${m.pendiente ? `<button type="button" data-activar${enPanel ? ' class="ventana__principal"' : ""}>Activar ${m.pendiente.meses} ${m.pendiente.meses === 1 ? "mes" : "meses"}</button>` : ""}
           ${enPanel ? "" : `<a class="ventana__principal" href="panel.html">${textoPanel(u)} ${FLECHA}</a>`}
         </div>`;
     }
@@ -204,7 +257,7 @@
 
   function dibujar() {
     // Donde la cuenta es obligatoria, la ventana no se puede cerrar sin sesión
-    fondo.querySelector(".ventana__cerrar").hidden = soloConCuenta && !conSesion();
+    fondo.querySelector(".ventana__cerrar").hidden = soloConCuenta && !puedeUsar();
     cuerpo.innerHTML = vista();
     cuerpo.querySelector("input")?.focus();
   }
@@ -217,7 +270,7 @@
   }
 
   function cerrar() {
-    if (soloConCuenta && !conSesion()) return; // aquí hay que entrar
+    if (soloConCuenta && !puedeUsar()) return; // aquí hay que entrar (y tener membresía)
     fondo.hidden = true;
     document.documentElement.classList.remove("ventana-abierta");
   }
@@ -225,6 +278,7 @@
   fondo.addEventListener("click", (e) => {
     if (e.target === fondo || e.target.closest("[data-cerrar]")) cerrar();
     if (e.target.closest("[data-salir]")) salir();
+    if (e.target.closest("[data-activar]")) activarMembresia(e.target.closest("[data-activar]"));
     if (e.target.closest("[data-reintentar]")) {
       estado.listo = false;
       dibujar();
@@ -272,7 +326,7 @@
       }
       avisar();
       dibujar();
-      if (soloConCuenta && conSesion()) cerrar();
+      if (soloConCuenta && puedeUsar()) cerrar();
     } catch (err) {
       mal.textContent = err.message;
       boton.disabled = false;
@@ -311,6 +365,7 @@
     abrir,
     cerrar,
     conSesion,
+    puedeUsar,
     verificar,
     recargar: cargar,
     alCambiar(fn) {
