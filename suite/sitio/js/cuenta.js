@@ -167,17 +167,17 @@
     if (m.estado === "activa") return `Activa hasta el ${fechaLarga(m.vence)}${m.pendiente ? " · tiene otra por activar" : ""}`;
     if (m.estado === "sin-activar") return `Sin activar (${m.pendiente.meses} ${m.pendiente.meses === 1 ? "mes" : "meses"})`;
     if (m.estado === "vencida") return `Vencida el ${fechaLarga(m.vencio)}`;
-    return "Sin membresía";
+    return "Sin licencia";
   }
 
   // Abyss Web y Abyss Suite sin membresía activa: activarla o pedirla al instituto
   function vistaSinMembresia(u) {
     const m = u.membresia || {};
     const textos = {
-      "sin-activar": ["Activa tu membresía", `${esc(u.instituto)} te dio una licencia de ${m.pendiente?.meses} ${m.pendiente?.meses === 1 ? "mes" : "meses"}. Empieza a contar desde que la actives.`],
-      vencida: ["Tu membresía venció", `Venció el ${fechaLarga(m.vencio)}. Para seguir usando ${nombrePagina}, comunícate con administración.`],
-      "sin-membresia": ["Sin membresía", `Para usar ${nombrePagina} tu cuenta necesita una licencia. Comunícate con administración.`],
-    }[m.estado] || ["Sin membresía", ""];
+      "sin-activar": ["Activa tu licencia", `${esc(u.instituto)} te dio una licencia de ${m.pendiente?.meses} ${m.pendiente?.meses === 1 ? "mes" : "meses"}. Empieza a contar desde que la actives.`],
+      vencida: ["Tu licencia venció", `Venció el ${fechaLarga(m.vencio)}. Para seguir usando ${nombrePagina}, comunícate con administración.`],
+      "sin-membresia": ["Sin licencia", `Para usar ${nombrePagina} tu cuenta necesita una licencia. Comunícate con administración.`],
+    }[m.estado] || ["Sin licencia", ""];
     return `
       ${cabeza(esc(u.cuenta), textos[0], textos[1])}
       <p class="ventana__error" role="alert"></p>
@@ -227,7 +227,7 @@
             <div class="ventana__dato"><span>Cuenta</span><strong>${esc(u.cuenta)}</strong></div>
             <div class="ventana__dato"><span>Rol</span><strong>${esc(u.nombreRol)}</strong></div>
           </div>
-          ${m.estado === "equipo" ? "" : `<div class="ventana__dato"><span>Membresía</span><strong>${textoMembresia(m)}</strong></div>`}
+          ${m.estado === "equipo" ? "" : `<div class="ventana__dato"><span>Licencia</span><strong>${textoMembresia(m)}</strong></div>`}
         </div>
         <p class="ventana__error" role="alert"></p>
         <div class="ventana__botones">
