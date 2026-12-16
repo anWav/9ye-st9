@@ -175,8 +175,8 @@
     const m = u.membresia || {};
     const textos = {
       "sin-activar": ["Activa tu membresía", `${esc(u.instituto)} te dio una licencia de ${m.pendiente?.meses} ${m.pendiente?.meses === 1 ? "mes" : "meses"}. Empieza a contar desde que la actives.`],
-      vencida: ["Tu membresía venció", `Venció el ${fechaLarga(m.vencio)}. Para seguir usando ${nombrePagina}, pide una licencia nueva a ${esc(u.instituto)}.`],
-      "sin-membresia": ["Sin membresía", `Para usar ${nombrePagina} tu cuenta necesita una licencia. Pídela a ${esc(u.instituto)}.`],
+      vencida: ["Tu membresía venció", `Venció el ${fechaLarga(m.vencio)}. Para seguir usando ${nombrePagina}, comunícate con administración.`],
+      "sin-membresia": ["Sin membresía", `Para usar ${nombrePagina} tu cuenta necesita una licencia. Comunícate con administración.`],
     }[m.estado] || ["Sin membresía", ""];
     return `
       ${cabeza(esc(u.cuenta), textos[0], textos[1])}
