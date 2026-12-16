@@ -375,3 +375,80 @@ html.ventana-abierta { overflow: hidden; }
   .ventana__botones { grid-auto-flow: row; }
   .ventana__botones > * + * { border-left: 0; border-top: 1px solid var(--linea, rgba(255, 255, 255, .18)); }
 }
+
+/* Menú de opciones en una ventana (Opciones de una cuenta) */
+.ventana__menu { border-top: 1px solid var(--linea, rgba(255, 255, 255, .18)); }
+
+.ventana__menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 15px 22px;
+  border: 0;
+  border-bottom: 1px solid var(--linea, rgba(255, 255, 255, .18));
+  background: none;
+  color: var(--tinta, #f2f2f2);
+  font: 15px var(--fuente-texto, Inter, system-ui, sans-serif);
+  text-align: left;
+  cursor: pointer;
+  transition: background .2s ease;
+}
+
+.ventana__menu button:last-child { border-bottom: 0; }
+.ventana__menu button:hover { background: rgba(255, 255, 255, .06); }
+.ventana__menu button svg { width: 16px; height: 16px; fill: none; stroke: var(--gris, #8a8a8a); stroke-width: 1.6; }
+.ventana__menu .ventana__menu-peligro { color: #ff8a8a; }
+
+/* Botón pequeño dentro de un campo (Otra contraseña) */
+.ventana__mini {
+  flex-shrink: 0;
+  padding: 4px 9px;
+  border: 1px solid var(--linea, rgba(255, 255, 255, .18));
+  background: none;
+  color: var(--gris, #8a8a8a);
+  font-family: var(--fuente-boton, monospace);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.ventana__mini:hover { color: var(--tinta, #f2f2f2); border-color: var(--tinta, #f2f2f2); }
+
+/* Lista de errores (crear en lote) */
+.ventana__lista { max-height: 180px; margin: 0; padding: 12px 22px 12px 40px; overflow-y: auto; font-size: 13px; color: var(--gris, #8a8a8a); border-top: 1px solid var(--linea, rgba(255, 255, 255, .18)); }
+.ventana__lista strong { color: var(--tinta, #f2f2f2); font-weight: 500; }
+
+/* Elegir archivo (Crear en lote): botón con el estilo de la página */
+.ventana__campo input[type="file"] { padding: 4px 0; color: var(--gris, #8a8a8a); font: 13px var(--fuente-texto, Inter, system-ui, sans-serif); }
+.ventana__campo input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 7px 12px;
+  border: 1px solid var(--linea, rgba(255, 255, 255, .18));
+  background: none;
+  color: var(--tinta, #f2f2f2);
+  font-family: var(--fuente-boton, monospace);
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.ventana__campo input[type="file"]::file-selector-button:hover { border-color: var(--tinta, #f2f2f2); }
+
+/* Ejemplo de la plantilla (Crear en lote): una hoja de Excel en pequeño */
+.ventana__ejemplo { padding: 16px 22px; border-top: 1px solid var(--linea, rgba(255, 255, 255, .18)); font-size: 13px; color: var(--gris, #8a8a8a); }
+.ventana__ejemplo-cabeza { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.ventana__ejemplo-cabeza span { font-family: var(--fuente-boton, monospace); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+.ventana__ejemplo table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ventana__ejemplo th,
+.ventana__ejemplo td { padding: 7px 10px; border: 1px solid var(--linea, rgba(255, 255, 255, .18)); text-align: left; color: var(--tinta, #f2f2f2); }
+/* Letras de columna y números de fila, como en Excel */
+.ventana__ejemplo th,
+.ventana__ejemplo td:first-child { background: rgba(255, 255, 255, .05); color: var(--gris, #8a8a8a); font: 10px var(--fuente-boton, monospace); text-align: center; }
+.ventana__ejemplo th:first-child,
+.ventana__ejemplo td:first-child { width: 1%; }
+.ventana__ejemplo em { font-style: normal; color: var(--gris, #8a8a8a); }
+.ventana__ejemplo strong { font-weight: 600; }
+.ventana__ejemplo p { margin-top: 12px; line-height: 1.5; }
+.ventana__ejemplo p strong { color: var(--tinta, #f2f2f2); font-weight: 500; }

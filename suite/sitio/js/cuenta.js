@@ -255,6 +255,7 @@
       `${soloConCuenta ? `Para usar ${nombrePagina} necesitas tu cuenta. ` : ""}Entra con la cuenta que te dio tu instituto o Abyss. Si no tienes una, pídesela a tu instituto.`,
       campo("cuenta", "Cuenta", "text", 'autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="nombre@instituto.edu"')
       + campo("contrasena", "Contraseña", "password", 'autocomplete="current-password"')
+      + `<p class="ventana__nota"><strong>¿Olvidaste tu contraseña?</strong> Pídele a la administración de tu instituto que te ponga una nueva desde el panel.</p>`
       + `<p class="ventana__nota">Al entrar aceptas los <a href="${WEB_LEGAL}#terminos" target="_blank" rel="noopener">Términos de uso</a> y el <a href="${WEB_LEGAL}#privacidad" target="_blank" rel="noopener">Aviso de privacidad</a>.</p>`,
       "Entrar");
   }
