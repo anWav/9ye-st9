@@ -148,6 +148,9 @@
     <h2 class="ventana__titulo" id="cuenta-titulo">${titulo}</h2>
     ${texto ? `<p class="ventana__texto">${texto}</p>` : ""}`;
 
+  // Términos y privacidad: en la página, junto a esta; en Abyss Suite (archivos locales), en la web
+  const WEB_LEGAL = /^https?:$/.test(location.protocol) && !/^(127\.|localhost$|tauri\.)/.test(location.hostname) ? "/" : "https://abyss-cv5.pages.dev/";
+
   const formulario = (tipo, etiqueta, titulo, texto, campos, boton) => `
     <form data-form="${tipo}">
       ${cabeza(etiqueta, titulo, texto)}
@@ -251,7 +254,8 @@
     return formulario("entrar", "Cuenta", "Iniciar sesión",
       `${soloConCuenta ? `Para usar ${nombrePagina} necesitas tu cuenta. ` : ""}Entra con la cuenta que te dio tu instituto o Abyss. Si no tienes una, pídesela a tu instituto.`,
       campo("cuenta", "Cuenta", "text", 'autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="nombre@instituto.edu"')
-      + campo("contrasena", "Contraseña", "password", 'autocomplete="current-password"'),
+      + campo("contrasena", "Contraseña", "password", 'autocomplete="current-password"')
+      + `<p class="ventana__nota">Al entrar aceptas los <a href="${WEB_LEGAL}terminos.html" target="_blank" rel="noopener">Términos de uso</a> y el <a href="${WEB_LEGAL}privacidad.html" target="_blank" rel="noopener">Aviso de privacidad</a>.</p>`,
       "Entrar");
   }
 

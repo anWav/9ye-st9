@@ -285,6 +285,9 @@ html.ventana-abierta { overflow: hidden; }
   color: var(--gris, #8a8a8a);
 }
 
+.ventana__nota a { color: var(--tinta, #f2f2f2); text-underline-offset: 3px; }
+.ventana__campos + .ventana__nota, .ventana__campos .ventana__nota { border-top: 1px solid var(--linea, rgba(255, 255, 255, .18)); }
+
 .ventana__error {
   margin: 0;
   font-size: 13px;
