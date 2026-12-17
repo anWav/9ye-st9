@@ -106,3 +106,13 @@ function imagenesPrograma(id) {
     emoji: `img/programas/${id}/emoji.webp`, // ilustración pequeña, sin fondo
   };
 }
+
+
+/* Etiquetas cortas para las tarjetas de programa (Abyss Web, Abyss Suite y el panel):
+   sigla (ej. Pf), categoría y versión. Van en lugar de "Photoshop", "Illustrator", etc. */
+function etiquetasTarjeta(p) {
+  return `<ul class="tarjeta-etiquetas"><li class="tarjeta-etiquetas__sigla">${p.sigla}</li><li>${p.categoria}</li><li>${p.estado}</li></ul>`;
+}
+
+/* Número de la tarjeta: 01 / 09 */
+const posicionTarjeta = (i) => `${String(i + 1).padStart(2, "0")} / ${String(PROGRAMAS.length).padStart(2, "0")}`;

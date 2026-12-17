@@ -448,6 +448,31 @@ body {
   color: var(--acento);
 }
 
+/* Etiquetas bajo el nombre del programa: sigla, categoría y versión */
+.tarjeta-etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+  list-style: none;
+  font-family: var(--fuente-boton);
+  font-size: 9px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.tarjeta-etiquetas li {
+  padding: 3px 6px;
+  border: 1px solid var(--linea);
+  color: var(--gris);
+  white-space: nowrap;
+}
+
+.tarjeta-etiquetas .tarjeta-etiquetas__sigla {
+  border-color: color-mix(in srgb, var(--acento) 60%, transparent);
+  color: var(--acento);
+}
+
 .herramienta__descripcion {
   font-size: 14px;
   line-height: 1.55;

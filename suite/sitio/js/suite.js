@@ -207,17 +207,17 @@
   // Instalado: la tarjeta va a color y al tocarla abre el programa.
   // Sin instalar: va en blanco y negro y lleva a su página para instalarlo.
   function vistaInicio() {
-    const bloques = PROGRAMAS.map((p) => `
+    const bloques = PROGRAMAS.map((p, i) => `
       <a class="herramienta" href="#${p.id}" data-tarjeta="${p.id}" style="--acento:${p.acento}">
         <header class="herramienta__arriba">
-          <span>${p.categoria}</span>
+          <span>${posicionTarjeta(i)}</span>
           <span data-parte="estado" data-id="${p.id}">${p.estado}</span>
         </header>
         <div class="herramienta__titulo">
           <img src="${imagenesPrograma(p.id).logo}" alt="">
           <div>
             <h3>${p.nombre}</h3>
-            <p>${p.tipo}</p>
+            ${etiquetasTarjeta(p)}
           </div>
         </div>
         <p class="herramienta__descripcion">${p.descripcion}</p>
