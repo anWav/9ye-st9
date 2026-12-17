@@ -715,9 +715,6 @@ body {
   .herramienta,
   .herramienta:nth-child(3n) { border-right: 0; }
 
-  .ficha__info { flex-direction: column; align-items: flex-start; }
-  .ficha__info > .boton-abrir { margin-left: 0; align-self: flex-start; }
-
   .barra__completa { padding: 0 16px; }
   .barra__completa span { display: none; }   /* solo el ícono */
 
